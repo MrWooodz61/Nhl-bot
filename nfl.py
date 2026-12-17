@@ -18,6 +18,8 @@ import numpy as np
 import pandas as pd
 import streamlit as st
 
+import ui
+
 TZ = ZoneInfo("America/Toronto")
 ESPN = "https://site.api.espn.com/apis/site/v2/sports/football/nfl"
 PROPLINE = "https://api.prop-line.com/v1/sports/football_nfl"
@@ -157,6 +159,13 @@ def blessures(_get_json) -> pd.DataFrame:
     return pd.DataFrame(lignes)
 
 
+@st.cache_data(ttl=15 * 60, show_spinner=False)
+def evenements_propline(cle: str, _get_json) -> list[dict]:
+    evts = _get_json(f"{PROPLINE}/events", {"apiKey": cle}) or []
+    return [{"visiteur": e.get("away_team"), "domicile": e.get("home_team"), "début": e.get("commence_time")}
+            for e in evts if isinstance(e, dict)]
+
+
 @st.cache_data(ttl=15 * 60, show_spinner="Cotes NFL…")
 def cotes(cle: str, matchs: tuple[tuple[str, str, str, str], ...], _get_json) -> pd.DataFrame:
     evts = _get_json(f"{PROPLINE}/events", {"apiKey": cle}) or []
@@ -242,8 +251,9 @@ def regler(r, m):
 
 def page(cle: str, get_json, gh_lire, gh_ecrire, secret):
     aujourdhui = datetime.now(TZ).date()
-    poids = st.slider("Poids de ton modèle (NFL)", 0.0, 1.0, 0.3, 0.1, key="poids_nfl",
-                      help="0 = 100 % marché, 1 = 100 % ton modèle.")
+    with st.expander("⚙️ Réglages"):
+        poids = st.slider("Poids de ton modèle (NFL)", 0.0, 1.0, 0.3, 0.1, key="poids_nfl",
+                          help="0 = 100 % marché, 1 = 100 % ton modèle.")
 
     saison = charger_saison(aujourdhui.isoformat(), get_json)
     if saison.empty:
@@ -282,7 +292,8 @@ def page(cle: str, get_json, gh_lire, gh_ecrire, secret):
     # ---- candidats
     cts = cotes(cle, tuple((m["vis"], m["dom"], m["nom_vis"], m["nom_dom"]) for _, m in a_venir.iterrows()),
                 get_json) if not a_venir.empty else pd.DataFrame()
-    mes_sites = st.session_state["choisir_sites"](list(cts["book"]) if not cts.empty else [], "sites_nfl")
+    mon_site = st.session_state["choisir_mon_site"](list(cts["book"]) if not cts.empty else [], "site_nfl")
+    jouable = st.session_state["jouable"]
     candidats, lignes_matchs = [], []
     for _, m in a_venir.iterrows():
         dom, vis = m["dom"], m["vis"]
@@ -318,10 +329,10 @@ def page(cle: str, get_json, gh_lire, gh_ecrire, secret):
                 if not pm[x]:
                     continue
                 gs = gp[gp["sel"] == x]
-                gs_sites = gs[gs["book"].isin(mes_sites)] if mes_sites else gs
-                if gs_sites.empty:
-                    continue
-                best = gs_sites.loc[gs_sites["cote"].apply(cote_en_decimal).idxmax()]
+                best = gs.loc[gs["cote"].apply(cote_en_decimal).idxmax()]
+                chez_moi = gs[(gs["book"] == mon_site) & (gs["point"] == best["point"])] if mon_site else gs.iloc[0:0]
+                if marche == "h2h" and mon_site:
+                    chez_moi = gs[gs["book"] == mon_site]
                 if marche == "h2h":
                     p_dom = phi(marge / sigma)
                     p_mod, etq, txt, pt = (p_dom if x == dom else 1 - p_dom), "Gagnant", x, None
@@ -337,6 +348,7 @@ def page(cle: str, get_json, gh_lire, gh_ecrire, secret):
                 candidats.append({"Quand": quand, "Match": match, "Marché": etq, "Sélection": txt, "point": pt,
                                   "Cote": int(best["cote"]), "Book": best["book"], "p_marche": p_m,
                                   "p_bot": melanger(p_m, p_mod, poids), "date_espn": m["date_espn"],
+                                  "Cote mon site": int(chez_moi["cote"].iloc[0]) if not chez_moi.empty else None,
                                   "note_qb": note_qb})
 
     cand = pd.DataFrame(candidats)
@@ -346,26 +358,33 @@ def page(cle: str, get_json, gh_lire, gh_ecrire, secret):
         cand["Cote min."] = [proba_vers_us(min(0.999, p / (1 + EDGE_MIN))) for p in cand["p_bot"]]
         cand["Note"] = [(("⚠️ edge trop beau, revérifier la cote" if e > EDGE_SUSPECT else "") +
                          (" · " + n if n else "")).strip(" ·") for e, n in zip(cand["Edge"], cand["note_qb"])]
+        cand["Jouable"] = [jouable(c, mn) for c, mn in zip(cand["Cote mon site"], cand["Cote min."])]
         ok = cand[(cand["Cote"] >= COTE_MIN_US) & (cand["Cote"] <= COTE_MAX_US) & (cand["Edge"] >= EDGE_MIN)]
         top = ok.sort_values("Edge", ascending=False).drop_duplicates("Match").head(NB_PICKS)
 
     t_top, t_matchs, t_bank, t_bless, t_forces = st.tabs(["Top picks", "Matchs", "Bankroll", "Blessés", "Forces"])
-    cols = ["Quand", "Match", "Marché", "Sélection", "Cote", "Book", "p_marche", "p_bot", "Edge", "Cote min.", "Note"]
+    cols = ["Quand", "Match", "Marché", "Sélection", "Cote", "Book", "Cote mon site", "Jouable",
+            "p_marche", "p_bot", "Edge", "Cote min.", "Note"]
     fmt = {"Marché %": "{:.1%}", "Bot %": "{:.1%}", "Edge": "{:+.1%}"}
-    ren = {"p_marche": "Marché %", "p_bot": "Bot %"}
+    ren = {"p_marche": "Marché %", "p_bot": "Bot %", "Cote mon site": f"Cote {mon_site or 'mon site'}"}
 
     with t_top:
-        st.caption(f"Matchs des 7 prochains jours. Règles : cotes de {COTE_MIN_US} à +{COTE_MAX_US}, "
-                   f"edge min. {EDGE_MIN:.0%}, un seul pari par match. Argent FICTIF.")
+        ui.bandeau(f"7 prochains jours · cotes de {COTE_MIN_US} à +{COTE_MAX_US} · edge min. {EDGE_MIN:.0%} "
+                   "· 1 pari par match")
         if cand.empty:
-            st.info("Pas encore de cotes pour les prochains matchs.")
+            ui.vide("Pas encore de cotes", "PropLine n'a pas de cotes pour les prochains matchs.")
+            with st.expander("Diagnostic des cotes"):
+                evts = evenements_propline(cle, get_json)
+                st.write(f"Matchs NFL à venir (ESPN) : {len(a_venir)}")
+                st.write(f"Événements NFL chez PropLine : {len(evts)}")
+                if evts:
+                    st.write(pd.DataFrame(evts[:15]))
         elif top.empty:
-            st.success("Le marché est juste : aucun pari ne passe les règles.")
-            st.caption("Les plus proches :")
-            st.dataframe(cand.sort_values("Edge", ascending=False).head(5)[cols].rename(columns=ren).style.format(fmt),
-                         hide_index=True, width="stretch")
+            ui.vide("Le marché est juste", "Aucun pari ne passe les règles. Les plus proches :")
+            st.write("")
+            ui.cartes(cand.sort_values("Edge", ascending=False).head(3), mon_site, "Quand", "🏈", attenue=True)
         else:
-            st.dataframe(top[cols].rename(columns=ren).style.format(fmt), hide_index=True, width="stretch")
+            ui.cartes(top, mon_site, "Quand", "🏈")
             st.caption("Vérifie que le quart-arrière titulaire joue avant de miser.")
 
     with t_matchs:
@@ -413,10 +432,10 @@ def page(cle: str, get_json, gh_lire, gh_ecrire, secret):
         autre, _ = gh_lire("bankroll_lnh.csv")
         gain_lnh = autre.loc[autre["statut"].isin(["Gagné", "Perdu", "Remboursé", "Annulé"]), "gain"].astype(float).sum() \
             if not autre.empty else 0.0
-        c1, c2, c3 = st.columns(3)
-        c1.metric("Solde NFL fictif", f"{BANKROLL_DEPART + gain(reg):,.2f} $", f"{gain(reg):+.2f} $")
-        c2.metric("7 jours", fiche(s7), f"ROI {gain(s7) / mise7:+.1%}" if mise7 else None)
-        c3.metric("Total LNH + NFL", f"{gain(reg) + gain_lnh:+.2f} $")
+        couleur = lambda x: ui.VERT if x > 0 else ui.ROUGE if x < 0 else None
+        ui.stats([("Solde NFL", f"{BANKROLL_DEPART + gain(reg):,.0f} $", couleur(gain(reg))),
+                  ("ROI 7 jours", f"{gain(s7) / mise7:+.1%}" if mise7 else "—", couleur(gain(s7))),
+                  ("LNH + NFL", f"{gain(reg) + gain_lnh:+.0f} $", couleur(gain(reg) + gain_lnh))])
         attente = bk[bk["statut"] == "En attente"]
         st.markdown(f"**En attente ({len(attente)})**")
         if len(attente):

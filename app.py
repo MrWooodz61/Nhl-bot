@@ -42,25 +42,31 @@ MISE = 10.0
 BANKROLL_DEPART = 1000.0
 PRIOR_MATCHS = 20
 PRIOR_PROP = 15
-SITES_PREFERES = ("bet365", "betway", "stake")   # cochés par défaut s'ils sont dans les données
+SITES_PREFERES = ("mise", "loto", "bet365", "betway", "stake")   # proposés d'office comme « Mon site »
 
 
-def choisir_sites(livres, cle_widget):
-    """Menu « Mes sites » : la meilleure cote est cherchée seulement chez ces sites."""
+def choisir_mon_site(livres, cle_widget):
+    """Menu « Mon site » : le site où tu paries. La meilleure cote reste celle de tout le marché."""
     livres = sorted({str(b) for b in livres if b})
     if not livres:
-        return set()
-    pref = [b for b in livres if any(p in b.lower() for p in SITES_PREFERES)]
-    choix = st.multiselect("Mes sites (pour la meilleure cote)", livres, default=pref or livres, key=cle_widget)
-    if not pref:
-        st.caption("bet365, Betway et Stake ne sont pas fournis par PropLine aujourd'hui : tous les sites sont utilisés.")
-    return set(choix) or set(livres)
+        return None
+    defaut = next((b for p in SITES_PREFERES for b in livres if p in b.lower()), None)
+    options = ["(aucun)"] + livres
+    choix = st.selectbox("Mon site (où je parie)", options,
+                         index=options.index(defaut) if defaut else 0, key=cle_widget)
+    return None if choix == "(aucun)" else choix
 
 
-def meilleure_ligne(df, sites):
-    """Ligne avec la meilleure cote parmi mes sites (None si aucun de mes sites n'a ce pari)."""
-    d = df[df["book"].isin(sites)] if sites else df
-    return None if d.empty else d.loc[d["cote"].apply(cote_en_decimal).idxmax()]
+def jouable(cote_site, cote_min):
+    """✅ si la cote de mon site est égale ou meilleure que la cote minimale."""
+    if cote_site is None or pd.isna(cote_site) or cote_min is None:
+        return "—"
+    return "✅" if cote_en_decimal(float(cote_site)) >= cote_en_decimal(float(cote_min)) - 1e-9 else "❌"
+
+
+def meilleure_ligne(df, sites=None):
+    """Ligne avec la meilleure cote de tout le marché."""
+    return None if df.empty else df.loc[df["cote"].apply(cote_en_decimal).idxmax()]
 
 st.set_page_config(page_title="Bot de paris", page_icon="🏒", layout="centered")
 
@@ -393,27 +399,36 @@ def regler(r, g, box):
 aujourdhui = datetime.now(TZ).date()
 cle = secret("PROPLINE_API_KEY")
 
-st.title("🏒🏈 Bot de paris")
-st.caption(f"{aujourdhui:%A %d %B %Y}  ·  Ce n'est pas un conseil financier : mise petit, ou pas du tout pendant le test.")
+import ui
+ui.style()
+JOURS = ["lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"]
+MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre",
+        "novembre", "décembre"]
+ui.entete(f"{JOURS[aujourdhui.weekday()].capitalize()} {aujourdhui.day} {MOIS[aujourdhui.month - 1]}")
 
-sport = st.radio("Sport", ["🏒 LNH", "🏈 NFL"], horizontal=True, label_visibility="collapsed")
-st.session_state["choisir_sites"] = choisir_sites
+try:
+    sport = st.segmented_control("Sport", ["🏒 LNH", "🏈 NFL"], default="🏒 LNH", label_visibility="collapsed") \
+        or "🏒 LNH"
+except AttributeError:   # vieille version de Streamlit
+    sport = st.radio("Sport", ["🏒 LNH", "🏈 NFL"], horizontal=True, label_visibility="collapsed")
+st.session_state["choisir_mon_site"] = choisir_mon_site
+st.session_state["jouable"] = jouable
 if sport == "🏈 NFL":
     if not cle:
         st.error("Ajoute PROPLINE_API_KEY dans les Secrets de l'app.")
         st.stop()
     import nfl
-    if st.button("🔄 Rafraîchir les données", key="refresh_nfl"):
+    if st.button("🔄 Rafraîchir les données", key="refresh_nfl", width="stretch"):
         st.cache_data.clear()
         st.rerun()
     nfl.page(cle, get_json, gh_lire, gh_ecrire, secret)
     st.stop()
 
-col1, col2 = st.columns(2)
-poids = col1.slider("Poids de ton modèle", 0.0, 1.0, 0.3, 0.1,
-                    help="0 = 100 % marché, 1 = 100 % ton modèle. Le journal te dira la bonne valeur.")
-avec_props = col2.toggle("Player props", value=False, help="Utilise plus de requêtes PropLine.")
-if st.button("🔄 Rafraîchir les données"):
+with st.expander("⚙️ Réglages"):
+    poids = st.slider("Poids de ton modèle", 0.0, 1.0, 0.3, 0.1,
+                      help="0 = 100 % marché, 1 = 100 % ton modèle. Le journal te dira la bonne valeur.")
+    avec_props = st.toggle("Player props", value=False, help="Utilise plus de requêtes PropLine.")
+if st.button("🔄 Rafraîchir les données", width="stretch"):
     st.cache_data.clear()
     st.rerun()
 
@@ -440,8 +455,9 @@ for m in reps:
 
 cotes = cotes_du_jour(cle, tuple((m.away.abbrev, m.home.abbrev, m.away.name, m.home.name) for m in reps))
 tot = cotes_totaux(cle, tuple((m.away.abbrev, m.home.abbrev, m.away.name, m.home.name) for m in reps))
-mes_sites = choisir_sites(list(cotes["book"] if not cotes.empty else []) + list(tot["book"] if not tot.empty else []),
-                          "sites_lnh")
+mon_site = choisir_mon_site(list(cotes["book"] if not cotes.empty else []) + list(tot["book"] if not tot.empty else []),
+                            "site_lnh")
+mes_sites = set()
 
 # --- calcul des paris
 lignes_journal, paris = [], []
@@ -478,6 +494,7 @@ candidats = []
 for p in paris:
     candidats.append({"Match": p["Match"], "Heure": p["Heure"], "type": "équipe", "Marché": "Gagnant",
                       "Sélection": p["Pari"], "point": None, "joueur": None, "Cote": p["Cote"], "Book": p["Book"],
+                      "marche_brut": "h2h", "sel_brut": p["Pari"],
                       "p_marche": p["Marché"], "p_bot": p["Bot"]})
 
 heures = {f"{m.away.abbrev} @ {m.home.abbrev}": m.start_local for m in reps}
@@ -516,6 +533,7 @@ if not tot.empty:
                 p_m = float(np.mean(pm[x]))
                 candidats.append({"Match": match, "Heure": heures.get(match, ""), "type": "équipe", "Marché": etq,
                                   "Sélection": txt, "point": float(best["point"]), "joueur": None,
+                                  "marche_brut": marche, "sel_brut": x,
                                   "Cote": int(best["cote"]), "Book": best["book"], "p_marche": p_m,
                                   "p_bot": melanger(p_m, min(0.98, max(0.02, p_mod)), poids)})
 
@@ -530,6 +548,7 @@ for m in reps:
         candidats.append({"Match": f"{m.away.abbrev} @ {m.home.abbrev}", "Heure": m.start_local, "type": "prop",
                           "Marché": pr.market, "Sélection": f"{pr.player} plus de {pr.line:g}", "point": pr.line,
                           "joueur": pr.player, "Cote": int(pr.over), "Book": pr.book, "p_marche": p_m,
+                          "marche_brut": "prop", "sel_brut": None,
                           "p_bot": (pr.games * p_hist + PRIOR_PROP * p_m) / (pr.games + PRIOR_PROP)})
 
 cand = pd.DataFrame(candidats)
@@ -547,6 +566,23 @@ if not cand.empty:
             n = (n + " · gardien à confirmer").strip(" ·")
         notes.append(n)
     cand["Note"] = notes
+
+    def cote_mon_site(r):
+        if not mon_site:
+            return None
+        if r["marche_brut"] == "h2h" and not cotes.empty:
+            d = cotes[(cotes["match"] == r["Match"]) & (cotes["equipe"] == r["sel_brut"]) & (cotes["book"] == mon_site)]
+        elif r["marche_brut"] in ("totals", "spreads") and not tot.empty:
+            d = tot[(tot["match"] == r["Match"]) & (tot["marche"] == r["marche_brut"]) & (tot["sel"] == r["sel_brut"])
+                    & (tot["point"] == r["point"]) & (tot["book"] == mon_site)]
+        elif r["marche_brut"] == "prop" and r["Book"] == mon_site:
+            return r["Cote"]
+        else:
+            return None
+        return None if d.empty else int(d["cote"].iloc[0])
+
+    cand["Cote mon site"] = [cote_mon_site(r) for _, r in cand.iterrows()]
+    cand["Jouable"] = [jouable(c, m) for c, m in zip(cand["Cote mon site"], cand["Cote min."])]
     ok = cand[(cand["Cote"] >= COTE_MIN_US) & (cand["Cote"] <= COTE_MAX_US) & (cand["Edge"] >= cand["edge_min"])]
     top = pd.concat([ok[ok["type"] == "équipe"].sort_values("Edge", ascending=False).drop_duplicates("Match"),
                      ok[ok["type"] == "prop"].sort_values("Edge", ascending=False).drop_duplicates("joueur")]
@@ -555,25 +591,23 @@ if not cand.empty:
 tab_top, tab_paris, tab_bankroll, tab_gardiens, tab_blesses, tab_props, tab_journal = st.tabs(
     ["Top picks", "Paris", "Bankroll", "Gardiens", "Blessés", "Props", "Journal"])
 
-COLS_TOP = ["Heure", "Match", "Marché", "Sélection", "Cote", "Book", "p_marche", "p_bot", "Edge", "Cote min.", "Note"]
+COLS_TOP = ["Heure", "Match", "Marché", "Sélection", "Cote", "Book", "Cote mon site", "Jouable",
+            "p_marche", "p_bot", "Edge", "Cote min.", "Note"]
 FMT_TOP = {"p_marche": "{:.1%}", "p_bot": "{:.1%}", "Edge": "{:+.1%}"}
 
 with tab_top:
-    st.caption(f"Règles : cotes de {COTE_MIN_US} à +{COTE_MAX_US}, edge min. {EDGE_MIN_EQUIPE:.0%} "
-               f"({EDGE_MIN_PROP:.0%} props), un seul pari d'équipe par match. Argent FICTIF."
-               + ("" if avec_props else " Active « Player props » pour inclure les props."))
+    ui.bandeau(f"Cotes de {COTE_MIN_US} à +{COTE_MAX_US} · edge min. {EDGE_MIN_EQUIPE:.0%} "
+               f"({EDGE_MIN_PROP:.0%} props) · 1 pari d'équipe par match"
+               + ("" if avec_props else " · props désactivées (⚙️ Réglages)"))
     if cand.empty:
-        st.info("Aucun pari disponible : pas de cotes ou les matchs ont commencé.")
+        ui.vide("Aucun pari disponible", "Pas de cotes, ou les matchs ont commencé.")
     elif top.empty:
-        st.success("Le marché est juste aujourd'hui : aucun pari ne passe les règles.")
-        st.caption("Les plus proches :")
-        st.dataframe(cand.sort_values("Edge", ascending=False).head(5)[COLS_TOP].style.format(FMT_TOP),
-                     hide_index=True, width="stretch")
+        ui.vide("Le marché est juste aujourd'hui", "Aucun pari ne passe les règles. Les plus proches :")
+        st.write("")
+        ui.cartes(cand.sort_values("Edge", ascending=False).head(3), mon_site, "Heure", "🏒", attenue=True)
     else:
-        st.dataframe(top[COLS_TOP].rename(columns={"p_marche": "Marché %", "p_bot": "Bot %"})
-                     .style.format({"Marché %": "{:.1%}", "Bot %": "{:.1%}", "Edge": "{:+.1%}"}),
-                     hide_index=True, width="stretch")
-        st.caption("La cote min. est la pire cote acceptable. Vérifie que les gardiens sont confirmés avant de miser.")
+        ui.cartes(top, mon_site, "Heure", "🏒")
+        st.caption("Cote min. = la pire cote acceptable. Vérifie que les gardiens sont confirmés avant de miser.")
 
 with tab_bankroll:
     bk, sha_bk = gh_lire("bankroll_lnh.csv")
@@ -618,10 +652,10 @@ with tab_bankroll:
     fiche = lambda df: f"{(df['statut'] == 'Gagné').sum()}-{(df['statut'] == 'Perdu').sum()}"
     gain = lambda df: df["gain"].astype(float).sum() if len(df) else 0.0
     mise7 = s7["mise"].astype(float).sum() if len(s7) else 0.0
-    c1, c2, c3 = st.columns(3)
-    c1.metric("Solde fictif", f"{BANKROLL_DEPART + gain(regles_):,.2f} $", f"{gain(regles_):+.2f} $")
-    c2.metric("Hier", fiche(h), f"{gain(h):+.2f} $")
-    c3.metric("7 jours", fiche(s7), f"ROI {gain(s7) / mise7:+.1%}" if mise7 else None)
+    couleur = lambda x: ui.VERT if x > 0 else ui.ROUGE if x < 0 else None
+    ui.stats([("Solde fictif", f"{BANKROLL_DEPART + gain(regles_):,.0f} $", couleur(gain(regles_))),
+              ("Hier", f"{fiche(h)} · {gain(h):+.0f} $", couleur(gain(h))),
+              ("ROI 7 jours", f"{gain(s7) / mise7:+.1%}" if mise7 else "—", couleur(gain(s7)))])
     attente = bk[bk["statut"] == "En attente"]
     st.markdown(f"**En attente ({len(attente)})**")
     if len(attente):
