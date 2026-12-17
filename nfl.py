@@ -89,17 +89,20 @@ def lire_match(ev: dict) -> dict | None:
 
 # ---------------------------------------------------------------- données (cache)
 
-@st.cache_data(ttl=6 * 3600, show_spinner="Chargement de la saison NFL…")
+def evenements_par_jour(d0: date, d1: date, _get_json) -> list[dict]:
+    """ESPN refuse les plages de dates : on demande chaque journée séparément."""
+    evs, j = [], d0
+    while j <= d1:
+        evs += (_get_json(f"{ESPN}/scoreboard", {"dates": f"{j:%Y%m%d}"}) or {}).get("events", [])
+        j += timedelta(days=1)
+    return evs
+
+
+@st.cache_data(ttl=6 * 3600, show_spinner="Chargement de la saison NFL (1 à 2 min la première fois)…")
 def charger_saison(jusqua: str, _get_json) -> pd.DataFrame:
     fin = date.fromisoformat(jusqua)
-    d0 = debut_saison(fin)
-    data = _get_json(f"{ESPN}/scoreboard", {"dates": f"{d0:%Y%m%d}-{fin:%Y%m%d}", "limit": 1000}) or {}
-    evs = data.get("events", [])
-    if not evs:   # plan B : semaine par semaine
-        for w in range(1, 19):
-            evs += (_get_json(f"{ESPN}/scoreboard", {"seasontype": 2, "week": w, "dates": d0.year}) or {}).get("events", [])
-    lignes = [m for m in (lire_match(e) for e in evs) if m]
-    df = pd.DataFrame(lignes)
+    evs = evenements_par_jour(debut_saison(fin), fin, _get_json)
+    df = pd.DataFrame([m for m in (lire_match(e) for e in evs) if m])
     if df.empty:
         return df
     df = df.drop_duplicates("id")
@@ -109,9 +112,12 @@ def charger_saison(jusqua: str, _get_json) -> pd.DataFrame:
 @st.cache_data(ttl=30 * 60, show_spinner="Matchs à venir…")
 def matchs_a_venir(jour: str, _get_json) -> pd.DataFrame:
     d = date.fromisoformat(jour)
-    data = _get_json(f"{ESPN}/scoreboard", {"dates": f"{d:%Y%m%d}-{d + timedelta(days=7):%Y%m%d}", "limit": 100}) or {}
-    df = pd.DataFrame([m for m in (lire_match(e) for e in data.get("events", [])) if m])
-    return df[df["etat"] == "pre"].sort_values("debut").reset_index(drop=True) if not df.empty else df
+    evs = evenements_par_jour(d, d + timedelta(days=7), _get_json)
+    df = pd.DataFrame([m for m in (lire_match(e) for e in evs) if m])
+    if df.empty:
+        return df
+    df = df.drop_duplicates("id")
+    return df[df["etat"] == "pre"].sort_values("debut").reset_index(drop=True)
 
 
 @st.cache_data(ttl=12 * 3600, show_spinner="Quarts-arrières partants…")
