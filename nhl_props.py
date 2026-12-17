@@ -140,7 +140,7 @@ class GameReport:
 class NHL:
     BASE = "https://api-web.nhle.com/v1"
 
-    def __init__(self, pause: float = 0.25):
+    def __init__(self, pause: float = 0.05):
         self.s = requests.Session()
         self.pause = pause
         self._cache: dict[str, dict] = {}

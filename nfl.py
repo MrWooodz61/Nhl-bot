@@ -91,13 +91,18 @@ def lire_match(ev: dict) -> dict | None:
 
 # ---------------------------------------------------------------- données (cache)
 
+def en_parallele(fn, elements, travailleurs: int = 8) -> list:
+    from concurrent.futures import ThreadPoolExecutor
+    with ThreadPoolExecutor(max_workers=travailleurs) as ex:
+        return list(ex.map(fn, elements))
+
+
 def evenements_par_jour(d0: date, d1: date, _get_json) -> list[dict]:
-    """ESPN refuse les plages de dates : on demande chaque journée séparément."""
-    evs, j = [], d0
-    while j <= d1:
-        evs += (_get_json(f"{ESPN}/scoreboard", {"dates": f"{j:%Y%m%d}"}) or {}).get("events", [])
-        j += timedelta(days=1)
-    return evs
+    """ESPN refuse les plages de dates : on demande chaque journée, plusieurs à la fois."""
+    jours = [d0 + timedelta(days=i) for i in range((d1 - d0).days + 1)]
+    res = en_parallele(lambda j: (_get_json(f"{ESPN}/scoreboard", {"dates": f"{j:%Y%m%d}"}) or {}).get("events", []),
+                       jours)
+    return [e for lst in res for e in lst]
 
 
 @st.cache_data(ttl=6 * 3600, show_spinner="Chargement de la saison NFL (1 à 2 min la première fois)…")
@@ -125,23 +130,24 @@ def matchs_a_venir(jour: str, _get_json) -> pd.DataFrame:
 @st.cache_data(ttl=12 * 3600, show_spinner="Quarts-arrières partants…")
 def quarts_recents(ids_matchs: tuple[str, ...], _get_json) -> pd.DataFrame:
     """Quart avec le plus de passes, pour chaque équipe et chaque match donné."""
-    lignes = []
-    for mid in ids_matchs:
+    def tentatives(a):
+        try:
+            return int(str(a["stats"][0]).split("/")[1])
+        except Exception:
+            return 0
+
+    def lire(mid):
         s = _get_json(f"{ESPN}/summary", {"event": mid}) or {}
+        out = []
         for eq in s.get("boxscore", {}).get("players", []):
             for st_ in eq.get("statistics", []):
-                if st_.get("name") != "passing" or not st_.get("athletes"):
-                    continue
-                def tentatives(a):
-                    try:
-                        return int(str(a["stats"][0]).split("/")[1])
-                    except Exception:
-                        return 0
-                qb = max(st_["athletes"], key=tentatives)
-                lignes.append({"match_id": mid, "equipe": eq["team"]["abbreviation"],
-                               "qb": qb["athlete"]["displayName"]})
-        time.sleep(0.05)
-    return pd.DataFrame(lignes)
+                if st_.get("name") == "passing" and st_.get("athletes"):
+                    qb = max(st_["athletes"], key=tentatives)
+                    out.append({"match_id": mid, "equipe": eq["team"]["abbreviation"],
+                                "qb": qb["athlete"]["displayName"]})
+        return out
+
+    return pd.DataFrame([x for lst in en_parallele(lire, list(ids_matchs)) for x in lst])
 
 
 @st.cache_data(ttl=60 * 60, show_spinner=False)

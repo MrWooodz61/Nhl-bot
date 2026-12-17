@@ -127,31 +127,42 @@ def debut_saison(jour: date) -> date:
 
 # ---------------------------------------------------------------- données (en cache)
 
-@st.cache_data(ttl=6 * 3600, show_spinner="Chargement de la saison et des gardiens (1-3 min la première fois)…")
+def en_parallele(fn, elements, travailleurs: int = 8) -> list:
+    """Exécute fn sur chaque élément avec plusieurs requêtes à la fois (beaucoup plus rapide)."""
+    from concurrent.futures import ThreadPoolExecutor
+    with ThreadPoolExecutor(max_workers=travailleurs) as ex:
+        return list(ex.map(fn, elements))
+
+
+@st.cache_data(ttl=6 * 3600, show_spinner="Chargement de la saison et des gardiens (1 min la première fois)…")
 def charger_saison(jusqua: str) -> tuple[pd.DataFrame, pd.DataFrame]:
     """Résultats de saison régulière + gardien partant de chaque match."""
     fin = date.fromisoformat(jusqua)
-    matchs, departs = [], []
-    j = debut_saison(fin)
+    jours, j = [], debut_saison(fin)
     while j < fin:
-        sc = get_json(f"{NHL}/score/{j.isoformat()}") or {}
+        jours.append(j.isoformat())
+        j += timedelta(days=1)
+    scores = en_parallele(lambda d: (d, get_json(f"{NHL}/score/{d}") or {}), jours)
+    matchs, a_lire = [], []
+    for d, sc in scores:
         for g in sc.get("games", []):
             if g.get("gameType") != 2 or g.get("gameState") not in ("FINAL", "OFF"):
                 continue
             h, a = g["homeTeam"], g["awayTeam"]
-            matchs.append({"date": j.isoformat(), "dom": h["abbrev"], "vis": a["abbrev"],
+            matchs.append({"date": d, "dom": h["abbrev"], "vis": a["abbrev"],
                            "marge": h["score"] - a["score"], "bd": h["score"], "bv": a["score"]})
-            bx = get_json(f"{NHL}/gamecenter/{g['id']}/boxscore")
-            if not bx:
-                continue
-            for cote in ("homeTeam", "awayTeam"):
-                for gb in bx.get("playerByGameStats", {}).get(cote, {}).get("goalies", []):
-                    if gb.get("starter"):
-                        departs.append({"date": j.isoformat(), "equipe": bx[cote]["abbrev"],
-                                        "gardien": gb["playerId"], "nom": gb["name"]["default"],
-                                        "tirs": gb.get("shotsAgainst") or 0, "buts": gb.get("goalsAgainst") or 0})
-            time.sleep(0.05)
-        j += timedelta(days=1)
+            a_lire.append((d, g["id"]))
+    boxes = en_parallele(lambda t: (t[0], get_json(f"{NHL}/gamecenter/{t[1]}/boxscore")), a_lire)
+    departs = []
+    for d, bx in boxes:
+        if not bx:
+            continue
+        for cote in ("homeTeam", "awayTeam"):
+            for gb in bx.get("playerByGameStats", {}).get(cote, {}).get("goalies", []):
+                if gb.get("starter"):
+                    departs.append({"date": d, "equipe": bx[cote]["abbrev"],
+                                    "gardien": gb["playerId"], "nom": gb["name"]["default"],
+                                    "tirs": gb.get("shotsAgainst") or 0, "buts": gb.get("goalsAgainst") or 0})
     dep = pd.DataFrame(departs)
     if not dep.empty:
         dep = dep.drop_duplicates(["equipe", "date"]).sort_values("date").reset_index(drop=True)
@@ -421,7 +432,11 @@ if sport == "🏈 NFL":
     if st.button("🔄 Rafraîchir les données", key="refresh_nfl", width="stretch"):
         st.cache_data.clear()
         st.rerun()
-    nfl.page(cle, get_json, gh_lire, gh_ecrire, secret)
+    try:
+        nfl.page(cle, get_json, gh_lire, gh_ecrire, secret)
+    except Exception as err:   # affiche l'erreur au lieu de planter en silence
+        st.error("La page NFL a rencontré une erreur. Fais une capture et envoie-la à Claude.")
+        st.exception(err)
     st.stop()
 
 with st.expander("⚙️ Réglages"):
