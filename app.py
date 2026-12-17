@@ -1,0 +1,710 @@
+"""
+Bot LNH — paris du jour (Streamlit)
+
+Secrets (Streamlit Cloud > Settings > Secrets) :
+    PROPLINE_API_KEY = "ta_cle_propline"
+    # Facultatif, pour garder le journal dans ton dépôt GitHub :
+    GITHUB_TOKEN = "github_pat_..."
+    GITHUB_REPO  = "ton_nom/nhl-bot"
+"""
+from __future__ import annotations
+
+import base64
+import io
+import time
+from datetime import date, datetime, timedelta
+from math import erf, exp, log, sqrt
+from zoneinfo import ZoneInfo
+
+import numpy as np
+import pandas as pd
+import requests
+import streamlit as st
+
+import nhl_props as nhl
+
+TZ = ZoneInfo("America/Toronto")
+NHL = "https://api-web.nhle.com/v1"
+PROPLINE = "https://api.prop-line.com/v1/sports/hockey_nhl"
+
+# Réglages trouvés avec tes tests dans Colab
+LAM = 30               # lissage des forces d'équipe
+K_GARDIEN = 3.0        # poids du gardien
+TIRS_PAR_MATCH = 28
+PRIOR_TIRS = 1000
+MIN_MATCHS_TEST = 150
+
+# Règles prudentes de Gab pour les Top picks
+COTE_MIN_US, COTE_MAX_US = -200, 250
+EDGE_MIN_EQUIPE, EDGE_MIN_PROP, EDGE_SUSPECT = 0.03, 0.06, 0.12
+NB_PICKS = 5
+MISE = 10.0
+BANKROLL_DEPART = 1000.0
+PRIOR_MATCHS = 20
+PRIOR_PROP = 15
+SITES_PREFERES = ("bet365", "betway", "stake")   # cochés par défaut s'ils sont dans les données
+
+
+def choisir_sites(livres, cle_widget):
+    """Menu « Mes sites » : la meilleure cote est cherchée seulement chez ces sites."""
+    livres = sorted({str(b) for b in livres if b})
+    if not livres:
+        return set()
+    pref = [b for b in livres if any(p in b.lower() for p in SITES_PREFERES)]
+    choix = st.multiselect("Mes sites (pour la meilleure cote)", livres, default=pref or livres, key=cle_widget)
+    if not pref:
+        st.caption("bet365, Betway et Stake ne sont pas fournis par PropLine aujourd'hui : tous les sites sont utilisés.")
+    return set(choix) or set(livres)
+
+
+def meilleure_ligne(df, sites):
+    """Ligne avec la meilleure cote parmi mes sites (None si aucun de mes sites n'a ce pari)."""
+    d = df[df["book"].isin(sites)] if sites else df
+    return None if d.empty else d.loc[d["cote"].apply(cote_en_decimal).idxmax()]
+
+st.set_page_config(page_title="Bot de paris", page_icon="🏒", layout="centered")
+
+
+def secret(nom: str) -> str | None:
+    try:
+        return st.secrets[nom]
+    except Exception:
+        return None
+
+
+# ---------------------------------------------------------------- utilitaires
+
+def get_json(url: str, params: dict | None = None, essais: int = 4):
+    for i in range(essais):
+        try:
+            r = requests.get(url, params=params, timeout=30)
+            if r.status_code == 200:
+                return r.json()
+            if r.status_code == 429:
+                time.sleep(3 * (i + 1))
+                continue
+            return None
+        except requests.RequestException:
+            time.sleep(2)
+    return None
+
+
+def proba(marge: float, sigma: float) -> float:
+    return 0.5 * (1 + erf(marge / (sigma * sqrt(2))))
+
+
+def logit(p: float) -> float:
+    return log(p / (1 - p))
+
+
+def melanger(p_marche: float, p_modele: float, w: float) -> float:
+    return 1 / (1 + exp(-((1 - w) * logit(p_marche) + w * logit(p_modele))))
+
+
+def cote_en_proba(c: float) -> float:
+    return -c / (-c + 100) if c < 0 else 100 / (c + 100)
+
+
+def cote_en_decimal(c: float) -> float:
+    return 1 + 100 / -c if c < 0 else 1 + c / 100
+
+
+def log_loss(p, y) -> float:
+    p = np.clip(np.asarray(p, float), 1e-6, 1 - 1e-6)
+    y = np.asarray(y, float)
+    return float(-np.mean(y * np.log(p) + (1 - y) * np.log(1 - p)))
+
+
+def debut_saison(jour: date) -> date:
+    return date(jour.year if jour.month >= 8 else jour.year - 1, 10, 1)
+
+
+# ---------------------------------------------------------------- données (en cache)
+
+@st.cache_data(ttl=6 * 3600, show_spinner="Chargement de la saison et des gardiens (1-3 min la première fois)…")
+def charger_saison(jusqua: str) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Résultats de saison régulière + gardien partant de chaque match."""
+    fin = date.fromisoformat(jusqua)
+    matchs, departs = [], []
+    j = debut_saison(fin)
+    while j < fin:
+        sc = get_json(f"{NHL}/score/{j.isoformat()}") or {}
+        for g in sc.get("games", []):
+            if g.get("gameType") != 2 or g.get("gameState") not in ("FINAL", "OFF"):
+                continue
+            h, a = g["homeTeam"], g["awayTeam"]
+            matchs.append({"date": j.isoformat(), "dom": h["abbrev"], "vis": a["abbrev"],
+                           "marge": h["score"] - a["score"], "bd": h["score"], "bv": a["score"]})
+            bx = get_json(f"{NHL}/gamecenter/{g['id']}/boxscore")
+            if not bx:
+                continue
+            for cote in ("homeTeam", "awayTeam"):
+                for gb in bx.get("playerByGameStats", {}).get(cote, {}).get("goalies", []):
+                    if gb.get("starter"):
+                        departs.append({"date": j.isoformat(), "equipe": bx[cote]["abbrev"],
+                                        "gardien": gb["playerId"], "nom": gb["name"]["default"],
+                                        "tirs": gb.get("shotsAgainst") or 0, "buts": gb.get("goalsAgainst") or 0})
+            time.sleep(0.05)
+        j += timedelta(days=1)
+    dep = pd.DataFrame(departs)
+    if not dep.empty:
+        dep = dep.drop_duplicates(["equipe", "date"]).sort_values("date").reset_index(drop=True)
+    return pd.DataFrame(matchs), dep
+
+
+def effet_gardien(tirs, buts, moy):
+    sv = (tirs - buts + PRIOR_TIRS * moy) / (tirs + PRIOR_TIRS)
+    return (sv - moy) * TIRS_PAR_MATCH
+
+
+@st.cache_data(ttl=6 * 3600, show_spinner=False)
+def construire_modele(saison: pd.DataFrame, departs: pd.DataFrame):
+    """Forces d'équipe (sans l'effet gardien) + effet actuel de chaque gardien."""
+    dep = departs.copy()
+    dep["tirs_avant"] = dep.groupby("gardien")["tirs"].cumsum() - dep["tirs"]
+    dep["buts_avant"] = dep.groupby("gardien")["buts"].cumsum() - dep["buts"]
+    cum = dep.groupby("date")[["tirs", "buts"]].sum().cumsum().shift(1)
+    moy_jour = (1 - cum["buts"] / cum["tirs"]).fillna(0.900)
+    dep["effet"] = [effet_gardien(t, b, moy_jour[d]) for t, b, d in zip(dep["tirs_avant"], dep["buts_avant"], dep["date"])]
+    eff = dep.set_index(["date", "equipe"])["effet"]
+
+    s = saison.copy()
+    g_dom = np.array([eff.get((d, e), 0.0) for d, e in zip(s["date"], s["dom"])])
+    g_vis = np.array([eff.get((d, e), 0.0) for d, e in zip(s["date"], s["vis"])])
+    marge = s["marge"].values - K_GARDIEN * (g_dom - g_vis)
+
+    equipes = sorted(set(s["dom"]) | set(s["vis"]))
+    idx = {e: i for i, e in enumerate(equipes)}
+    X = np.zeros((len(s), len(equipes) + 1))
+    for k, (d, v) in enumerate(zip(s["dom"], s["vis"])):
+        X[k, idx[d]], X[k, idx[v]], X[k, -1] = 1, -1, 1
+    P = np.eye(X.shape[1]) * LAM
+    P[-1, -1] = 0
+    b = np.linalg.solve(X.T @ X + P, X.T @ marge)
+    sigma = float(np.std(marge - X @ b)) or 2.3
+    forces = dict(zip(equipes, b[:-1]))
+
+    moy = 1 - dep["buts"].sum() / dep["tirs"].sum()
+    tot = dep.groupby("gardien")[["tirs", "buts"]].sum()
+    effets = {int(g): effet_gardien(r.tirs, r.buts, moy) for g, r in tot.iterrows()}
+    noms = dict(zip(dep["gardien"].astype(int), dep["nom"]))
+    return forces, float(b[-1]), sigma, effets, noms
+
+
+@st.cache_data(ttl=30 * 60, show_spinner="Gardiens probables et blessés…")
+def rapports_du_jour(jour: str, avec_props: bool, cle: str | None):
+    marches = nhl.DEFAULT_MARKETS if avec_props else []
+    reps, restantes = nhl.build_reports(date.fromisoformat(jour), marches,
+                                        cle if avec_props else None, nhl.PROPLINE_BASE)
+    return reps, restantes
+
+
+@st.cache_data(ttl=15 * 60, show_spinner="Cotes des books…")
+def cotes_du_jour(cle: str, matchs: tuple[tuple[str, str, str, str], ...]) -> pd.DataFrame:
+    """matchs = (abbr_vis, abbr_dom, nom_vis, nom_dom). Cotes h2h de chaque book."""
+    evts = get_json(f"{PROPLINE}/events", {"apiKey": cle}) or []
+    lignes = []
+    for vis, dom, nom_vis, nom_dom in matchs:
+        ev = next((e for e in evts if nhl.norm(e.get("home_team", "")) == nhl.norm(nom_dom)
+                   and nhl.norm(e.get("away_team", "")) == nhl.norm(nom_vis)), None)
+        if not ev:
+            continue
+        data = get_json(f"{PROPLINE}/events/{ev['id']}/odds", {"apiKey": cle, "markets": "h2h"}) or {}
+        for bk in data.get("bookmakers", []):
+            for mk in bk.get("markets", []):
+                if mk.get("key") != "h2h":
+                    continue
+                for o in mk.get("outcomes", []):
+                    if o.get("price") is None:
+                        continue
+                    eq = dom if nhl.norm(o["name"]) == nhl.norm(nom_dom) else vis if nhl.norm(o["name"]) == nhl.norm(nom_vis) else None
+                    if eq:
+                        lignes.append({"match": f"{vis} @ {dom}", "equipe": eq, "book": bk.get("key"), "cote": o["price"]})
+    return pd.DataFrame(lignes)
+
+
+# ---------------------------------------------------------------- journal (GitHub)
+
+def gh_lire(fichier: str) -> tuple[pd.DataFrame, str | None]:
+    tok, repo = secret("GITHUB_TOKEN"), secret("GITHUB_REPO")
+    if not tok or not repo:
+        return pd.DataFrame(), None
+    r = requests.get(f"https://api.github.com/repos/{repo}/contents/{fichier}",
+                     headers={"Authorization": f"Bearer {tok}"}, timeout=30)
+    if r.status_code != 200:
+        return pd.DataFrame(), None
+    j = r.json()
+    return pd.read_csv(io.StringIO(base64.b64decode(j["content"]).decode())), j["sha"]
+
+
+def gh_ecrire(fichier: str, df: pd.DataFrame, sha: str | None) -> bool:
+    tok, repo = secret("GITHUB_TOKEN"), secret("GITHUB_REPO")
+    if not tok or not repo:
+        return False
+    body = {"message": f"{fichier} {datetime.now(TZ):%Y-%m-%d %H:%M}",
+            "content": base64.b64encode(df.to_csv(index=False).encode()).decode()}
+    if sha:
+        body["sha"] = sha
+    r = requests.put(f"https://api.github.com/repos/{repo}/contents/{fichier}",
+                     headers={"Authorization": f"Bearer {tok}"}, json=body, timeout=30)
+    return r.status_code in (200, 201)
+
+
+def journal_lire():
+    return gh_lire("journal_paris_lnh.csv")
+
+
+def journal_ecrire(df, sha):
+    return gh_ecrire("journal_paris_lnh.csv", df, sha)
+
+
+# ---------------------------------------------------------------- totaux, puck line, bankroll
+
+def proba_vers_us(p):
+    if p is None or p <= 0 or p >= 1:
+        return None
+    d = 1 / p
+    return round(-100 / (d - 1)) if d < 2 else round((d - 1) * 100)
+
+
+def cote_min_us(p, edge_min):
+    return proba_vers_us(min(0.999, p / (1 + edge_min)))
+
+
+def nom_court(nom: str) -> str:   # "Nick Suzuki" -> "n. suzuki" (format des boxscores LNH)
+    parts = nom.split()
+    return f"{parts[0][0]}. {' '.join(parts[1:])}".lower() if len(parts) > 1 else nom.lower()
+
+
+def distribution(saison, dom, vis, g_dom, g_vis, p_dom_prol):
+    """Proba de chaque score final (Poisson) ; égalité -> +1 but au gagnant en prolongation."""
+    moy_d, moy_v = saison["bd"].mean(), saison["bv"].mean()
+    moy = (moy_d + moy_v) / 2
+
+    def ratios(eq):
+        pour = list(saison.loc[saison["dom"] == eq, "bd"]) + list(saison.loc[saison["vis"] == eq, "bv"])
+        contre = list(saison.loc[saison["dom"] == eq, "bv"]) + list(saison.loc[saison["vis"] == eq, "bd"])
+        n = len(pour)
+        return ((sum(pour) + PRIOR_MATCHS * moy) / ((n + PRIOR_MATCHS) * moy),
+                (sum(contre) + PRIOR_MATCHS * moy) / ((n + PRIOR_MATCHS) * moy))
+
+    att_d, def_d = ratios(dom)
+    att_v, def_v = ratios(vis)
+    lam_d = max(0.5, moy_d * att_d * def_v - g_vis)
+    lam_v = max(0.5, moy_v * att_v * def_d - g_dom)
+    import math
+    fd = [math.exp(-lam_d) * lam_d ** k / math.factorial(k) for k in range(13)]
+    fv = [math.exp(-lam_v) * lam_v ** k / math.factorial(k) for k in range(13)]
+    out = {}
+    for a in range(13):
+        for b in range(13):
+            p = fd[a] * fv[b]
+            if a == b:
+                out[(a + 1, b)] = out.get((a + 1, b), 0) + p * p_dom_prol
+                out[(a, b + 1)] = out.get((a, b + 1), 0) + p * (1 - p_dom_prol)
+            else:
+                out[(a, b)] = out.get((a, b), 0) + p
+    return out
+
+
+@st.cache_data(ttl=5 * 60, show_spinner=False)
+def etat_matchs(jour: str) -> dict:
+    sc = get_json(f"{NHL}/score/{jour}") or {}
+    return {f"{g['awayTeam']['abbrev']} @ {g['homeTeam']['abbrev']}": g.get("gameState") for g in sc.get("games", [])}
+
+
+@st.cache_data(ttl=15 * 60, show_spinner="Totaux et puck line…")
+def cotes_totaux(cle: str, matchs: tuple[tuple[str, str, str, str], ...]) -> pd.DataFrame:
+    evts = get_json(f"{PROPLINE}/events", {"apiKey": cle}) or []
+    lignes = []
+    for vis, dom, nom_vis, nom_dom in matchs:
+        ev = next((e for e in evts if nhl.norm(e.get("home_team", "")) == nhl.norm(nom_dom)
+                   and nhl.norm(e.get("away_team", "")) == nhl.norm(nom_vis)), None)
+        if not ev:
+            continue
+        data = get_json(f"{PROPLINE}/events/{ev['id']}/odds", {"apiKey": cle, "markets": "totals,spreads"}) or {}
+        for bk in data.get("bookmakers", []):
+            for mk in bk.get("markets", []):
+                for o in mk.get("outcomes", []):
+                    if o.get("price") is None or o.get("point") is None:
+                        continue
+                    if mk["key"] == "totals":
+                        sel = "Plus" if str(o["name"]).lower() == "over" else "Moins"
+                    elif mk["key"] == "spreads":
+                        n = nhl.norm(o["name"])
+                        sel = dom if n == nhl.norm(nom_dom) else vis if n == nhl.norm(nom_vis) else None
+                        if not sel:
+                            continue
+                    else:
+                        continue
+                    lignes.append({"match": f"{vis} @ {dom}", "dom": dom, "vis": vis, "book": bk.get("key"),
+                                   "marche": mk["key"], "sel": sel, "point": float(o["point"]), "cote": o["price"]})
+    return pd.DataFrame(lignes)
+
+
+def stats_joueur(box, joueur):
+    cible = nom_court(joueur)
+    for cote in ("homeTeam", "awayTeam"):
+        for groupe in ("forwards", "defense", "goalies"):
+            for pl in (box or {}).get("playerByGameStats", {}).get(cote, {}).get(groupe, []):
+                if pl.get("name", {}).get("default", "").lower() == cible:
+                    return pl
+    return None
+
+
+def regler(r, g, box):
+    bd, bv = g["homeTeam"]["score"], g["awayTeam"]["score"]
+    dom = g["homeTeam"]["abbrev"]
+    sel = str(r["selection"])
+    if r["marche"] == "Gagnant":
+        res = 1 if (sel == dom) == (bd > bv) else -1
+    elif r["marche"] == "Total":
+        diff = (bd + bv) - float(r["point"])
+        res = 0 if diff == 0 else (1 if (diff > 0) == sel.startswith("Plus") else -1)
+    elif r["marche"] == "Puck line":
+        eq = sel.split()[0]
+        v = ((bd - bv) if eq == dom else (bv - bd)) + float(r["point"])
+        res = 0 if v == 0 else (1 if v > 0 else -1)
+    else:
+        pl = stats_joueur(box, str(r["joueur"]))
+        if pl is None:
+            return "Annulé", 0.0
+        stat = {"points_1plus": "points", "points_2plus": "points", "points_3plus": "points", "points": "points",
+                "goals": "goals", "goals_2plus": "goals", "goals_3plus": "goals", "assists": "assists",
+                "shots_on_goal": "sog", "power_play_points": "powerPlayPoints"}.get(r["marche"])
+        if r["marche"] in ("goalie_saves", "total_saves"):
+            val = (pl.get("shotsAgainst") or 0) - (pl.get("goalsAgainst") or 0)
+        elif stat == "points" and "points" not in pl:
+            val = (pl.get("goals") or 0) + (pl.get("assists") or 0)
+        elif stat == "sog":
+            val = pl.get("sog", pl.get("shots", 0)) or 0
+        else:
+            val = pl.get(stat, 0) or 0
+        res = 1 if val > float(r["point"]) else -1
+    if res == 1:
+        return "Gagné", round(float(r["mise"]) * (cote_en_decimal(float(r["cote"])) - 1), 2)
+    if res == 0:
+        return "Remboursé", 0.0
+    return "Perdu", -float(r["mise"])
+
+
+# ---------------------------------------------------------------- page
+
+aujourdhui = datetime.now(TZ).date()
+cle = secret("PROPLINE_API_KEY")
+
+st.title("🏒🏈 Bot de paris")
+st.caption(f"{aujourdhui:%A %d %B %Y}  ·  Ce n'est pas un conseil financier : mise petit, ou pas du tout pendant le test.")
+
+sport = st.radio("Sport", ["🏒 LNH", "🏈 NFL"], horizontal=True, label_visibility="collapsed")
+st.session_state["choisir_sites"] = choisir_sites
+if sport == "🏈 NFL":
+    if not cle:
+        st.error("Ajoute PROPLINE_API_KEY dans les Secrets de l'app.")
+        st.stop()
+    import nfl
+    if st.button("🔄 Rafraîchir les données", key="refresh_nfl"):
+        st.cache_data.clear()
+        st.rerun()
+    nfl.page(cle, get_json, gh_lire, gh_ecrire, secret)
+    st.stop()
+
+col1, col2 = st.columns(2)
+poids = col1.slider("Poids de ton modèle", 0.0, 1.0, 0.3, 0.1,
+                    help="0 = 100 % marché, 1 = 100 % ton modèle. Le journal te dira la bonne valeur.")
+avec_props = col2.toggle("Player props", value=False, help="Utilise plus de requêtes PropLine.")
+if st.button("🔄 Rafraîchir les données"):
+    st.cache_data.clear()
+    st.rerun()
+
+if not cle:
+    st.error("Ajoute PROPLINE_API_KEY dans les Secrets de l'app.")
+    st.stop()
+
+saison, departs = charger_saison(aujourdhui.isoformat())
+if saison.empty or departs.empty:
+    st.error("Impossible de charger la saison depuis l'API de la NHL. Réessaie plus tard.")
+    st.stop()
+forces, adv, sigma, effets, noms = construire_modele(saison, departs)
+
+reps, restantes = rapports_du_jour(aujourdhui.isoformat(), avec_props, cle)
+if not reps:
+    st.info("Aucun match de la LNH aujourd'hui.")
+    st.stop()
+
+partant = {}
+for m in reps:
+    for t in (m.away, m.home):
+        gid = next((g.player_id for g in t.goalies if g.name == t.probable_goalie), None)
+        partant[t.abbrev] = (t.probable_goalie, effets.get(gid, 0.0), t.goalie_confidence)
+
+cotes = cotes_du_jour(cle, tuple((m.away.abbrev, m.home.abbrev, m.away.name, m.home.name) for m in reps))
+tot = cotes_totaux(cle, tuple((m.away.abbrev, m.home.abbrev, m.away.name, m.home.name) for m in reps))
+mes_sites = choisir_sites(list(cotes["book"] if not cotes.empty else []) + list(tot["book"] if not tot.empty else []),
+                          "sites_lnh")
+
+# --- calcul des paris
+lignes_journal, paris = [], []
+for m in reps:
+    vis, dom = m.away.abbrev, m.home.abbrev
+    match = f"{vis} @ {dom}"
+    c = cotes[cotes["match"] == match] if not cotes.empty else pd.DataFrame()
+    if c.empty or dom not in set(c["equipe"]) or vis not in set(c["equipe"]):
+        continue
+    pm = {e: c[c["equipe"] == e]["cote"].apply(cote_en_proba).mean() for e in (dom, vis)}
+    pm_dom = pm[dom] / (pm[dom] + pm[vis])
+    meilleure = {e: meilleure_ligne(c[c["equipe"] == e], mes_sites) for e in (dom, vis)}
+    if any(v is None for v in meilleure.values()):
+        continue
+    if dom not in forces or vis not in forces:
+        continue
+    p_mod_dom = proba(forces[dom] - forces[vis] + adv + K_GARDIEN * (partant[dom][1] - partant[vis][1]), sigma)
+    p_dom = melanger(pm_dom, p_mod_dom, poids)
+    for eq, p, p_m in ((dom, p_dom, pm_dom), (vis, 1 - p_dom, 1 - pm_dom)):
+        cote = float(meilleure[eq]["cote"])
+        paris.append({"Heure": m.start_local, "Match": match, "Pari": eq, "Gardien": partant[eq][0],
+                      "Confiance gardien": partant[eq][2], "Cote": int(cote), "Book": meilleure[eq]["book"],
+                      "Marché": p_m, "Bot": p, "Écart": p - p_m, "Valeur espérée": p * cote_en_decimal(cote) - 1})
+    lignes_journal.append({"date": aujourdhui.isoformat(), "match": match, "dom": dom, "vis": vis,
+                           "gardien_dom": partant[dom][0], "gardien_vis": partant[vis][0],
+                           "p_marche_dom": round(pm_dom, 4), "p_modele_dom": round(p_mod_dom, 4),
+                           "cote_dom": int(meilleure[dom]["cote"]), "cote_vis": int(meilleure[vis]["cote"]),
+                           "enregistre": datetime.now(TZ).strftime("%H:%M")})
+
+# --- Top picks : gagnant + totaux + puck line + props
+etats = etat_matchs(aujourdhui.isoformat())
+pas_commence = {m for m, e in etats.items() if e in ("FUT", "PRE")}
+candidats = []
+for p in paris:
+    candidats.append({"Match": p["Match"], "Heure": p["Heure"], "type": "équipe", "Marché": "Gagnant",
+                      "Sélection": p["Pari"], "point": None, "joueur": None, "Cote": p["Cote"], "Book": p["Book"],
+                      "p_marche": p["Marché"], "p_bot": p["Bot"]})
+
+heures = {f"{m.away.abbrev} @ {m.home.abbrev}": m.start_local for m in reps}
+if not tot.empty:
+    for match, gm in tot.groupby("match"):
+        dom, vis = gm["dom"].iloc[0], gm["vis"].iloc[0]
+        if dom not in forces or vis not in forces:
+            continue
+        p_prol = proba(forces[dom] - forces[vis] + adv, sigma)
+        dist = distribution(saison, dom, vis, partant.get(dom, (None, 0.0))[1], partant.get(vis, (None, 0.0))[1], p_prol)
+        for (marche, pa), gp in gm.assign(pa=gm["point"].abs()).groupby(["marche", "pa"]):
+            sels = sorted(gp["sel"].unique())
+            if len(sels) != 2:
+                continue
+            pm = {x: [] for x in sels}
+            for _, gb in gp.groupby("book"):
+                if gb["sel"].nunique() != 2:
+                    continue
+                imp = {x: cote_en_proba(gb[gb["sel"] == x]["cote"].iloc[0]) for x in sels}
+                for x in sels:
+                    pm[x].append(imp[x] / sum(imp.values()))
+            for x in sels:
+                if not pm[x]:
+                    continue
+                gs = gp[gp["sel"] == x]
+                best = meilleure_ligne(gs, mes_sites)
+                if best is None:
+                    continue
+                if marche == "totals":
+                    p_plus = sum(v for (a, b), v in dist.items() if a + b > pa)
+                    p_mod, etq, txt = (p_plus if x == "Plus" else 1 - p_plus), "Total", f"{x} de {pa:g}"
+                else:
+                    pt = float(best["point"])
+                    p_mod = sum(v for (a, b), v in dist.items() if ((a - b) if x == dom else (b - a)) + pt > 0)
+                    etq, txt = "Puck line", f"{x} {pt:+g}"
+                p_m = float(np.mean(pm[x]))
+                candidats.append({"Match": match, "Heure": heures.get(match, ""), "type": "équipe", "Marché": etq,
+                                  "Sélection": txt, "point": float(best["point"]), "joueur": None,
+                                  "Cote": int(best["cote"]), "Book": best["book"], "p_marche": p_m,
+                                  "p_bot": melanger(p_m, min(0.98, max(0.02, p_mod)), poids)})
+
+for m in reps:
+    for pr in m.props:
+        if pr.flag or pr.over is None or not pr.games:
+            continue
+        io_ = cote_en_proba(pr.over)
+        p_m = io_ / (io_ + cote_en_proba(pr.under)) if pr.under is not None else io_ / 1.045
+        taux = [(w, h) for w, h in ((0.5, pr.hit_season), (0.3, pr.hit_l10), (0.2, pr.hit_l5)) if h is not None]
+        p_hist = sum(w * h for w, h in taux) / sum(w for w, _ in taux)
+        candidats.append({"Match": f"{m.away.abbrev} @ {m.home.abbrev}", "Heure": m.start_local, "type": "prop",
+                          "Marché": pr.market, "Sélection": f"{pr.player} plus de {pr.line:g}", "point": pr.line,
+                          "joueur": pr.player, "Cote": int(pr.over), "Book": pr.book, "p_marche": p_m,
+                          "p_bot": (pr.games * p_hist + PRIOR_PROP * p_m) / (pr.games + PRIOR_PROP)})
+
+cand = pd.DataFrame(candidats)
+top = pd.DataFrame()
+if not cand.empty:
+    cand = cand[cand["Match"].isin(pas_commence)] if pas_commence else cand.iloc[0:0]
+if not cand.empty:
+    cand["Edge"] = cand["p_bot"] * cand["Cote"].apply(cote_en_decimal) - 1
+    cand["edge_min"] = np.where(cand["type"] == "prop", EDGE_MIN_PROP, EDGE_MIN_EQUIPE)
+    cand["Cote min."] = [cote_min_us(p, e) for p, e in zip(cand["p_bot"], cand["edge_min"])]
+    notes = []
+    for _, r in cand.iterrows():
+        n = "⚠️ edge trop beau, revérifier la cote" if r["Edge"] > EDGE_SUSPECT else ""
+        if r["type"] == "équipe" and any(partant.get(e, (None, 0, "faible"))[2] != "élevée" for e in r["Match"].split(" @ ")):
+            n = (n + " · gardien à confirmer").strip(" ·")
+        notes.append(n)
+    cand["Note"] = notes
+    ok = cand[(cand["Cote"] >= COTE_MIN_US) & (cand["Cote"] <= COTE_MAX_US) & (cand["Edge"] >= cand["edge_min"])]
+    top = pd.concat([ok[ok["type"] == "équipe"].sort_values("Edge", ascending=False).drop_duplicates("Match"),
+                     ok[ok["type"] == "prop"].sort_values("Edge", ascending=False).drop_duplicates("joueur")]
+                    ).sort_values("Edge", ascending=False).head(NB_PICKS)
+
+tab_top, tab_paris, tab_bankroll, tab_gardiens, tab_blesses, tab_props, tab_journal = st.tabs(
+    ["Top picks", "Paris", "Bankroll", "Gardiens", "Blessés", "Props", "Journal"])
+
+COLS_TOP = ["Heure", "Match", "Marché", "Sélection", "Cote", "Book", "p_marche", "p_bot", "Edge", "Cote min.", "Note"]
+FMT_TOP = {"p_marche": "{:.1%}", "p_bot": "{:.1%}", "Edge": "{:+.1%}"}
+
+with tab_top:
+    st.caption(f"Règles : cotes de {COTE_MIN_US} à +{COTE_MAX_US}, edge min. {EDGE_MIN_EQUIPE:.0%} "
+               f"({EDGE_MIN_PROP:.0%} props), un seul pari d'équipe par match. Argent FICTIF."
+               + ("" if avec_props else " Active « Player props » pour inclure les props."))
+    if cand.empty:
+        st.info("Aucun pari disponible : pas de cotes ou les matchs ont commencé.")
+    elif top.empty:
+        st.success("Le marché est juste aujourd'hui : aucun pari ne passe les règles.")
+        st.caption("Les plus proches :")
+        st.dataframe(cand.sort_values("Edge", ascending=False).head(5)[COLS_TOP].style.format(FMT_TOP),
+                     hide_index=True, width="stretch")
+    else:
+        st.dataframe(top[COLS_TOP].rename(columns={"p_marche": "Marché %", "p_bot": "Bot %"})
+                     .style.format({"Marché %": "{:.1%}", "Bot %": "{:.1%}", "Edge": "{:+.1%}"}),
+                     hide_index=True, width="stretch")
+        st.caption("La cote min. est la pire cote acceptable. Vérifie que les gardiens sont confirmés avant de miser.")
+
+with tab_bankroll:
+    bk, sha_bk = gh_lire("bankroll_lnh.csv")
+    if bk.empty:
+        bk = pd.DataFrame(columns=["date", "match", "type", "marche", "selection", "point", "joueur",
+                                   "cote", "mise", "statut", "gain"])
+    bk = bk.astype({"gain": float, "mise": float, "statut": str, "selection": str, "match": str})
+    bk["date"] = bk["date"].astype(str)
+    change = False
+    if not top.empty:
+        deja = set(zip(bk["date"].astype(str), bk["match"], bk["selection"].astype(str)))
+        nouveaux = [{"date": aujourdhui.isoformat(), "match": r["Match"], "type": r["type"], "marche": r["Marché"],
+                     "selection": r["Sélection"], "point": r["point"], "joueur": r["joueur"], "cote": r["Cote"],
+                     "mise": MISE, "statut": "En attente", "gain": 0.0}
+                    for _, r in top.iterrows() if (aujourdhui.isoformat(), r["Match"], r["Sélection"]) not in deja]
+        if nouveaux:
+            bk = pd.concat([bk, pd.DataFrame(nouveaux)], ignore_index=True)
+            change = True
+    for d in sorted(set(bk.loc[bk["statut"] == "En attente", "date"].astype(str))):
+        jeux = {f"{g['awayTeam']['abbrev']} @ {g['homeTeam']['abbrev']}": g
+                for g in (get_json(f"{NHL}/score/{d}") or {}).get("games", [])
+                if g.get("gameState") in ("FINAL", "OFF")}
+        boxes = {}
+        for i, r in bk[(bk["date"].astype(str) == d) & (bk["statut"] == "En attente")].iterrows():
+            g = jeux.get(r["match"])
+            if not g:
+                continue
+            if r["type"] == "prop" and g["id"] not in boxes:
+                boxes[g["id"]] = get_json(f"{NHL}/gamecenter/{g['id']}/boxscore")
+            bk.at[i, "statut"], bk.at[i, "gain"] = regler(r, g, boxes.get(g["id"]))
+            change = True
+    if secret("GITHUB_TOKEN") is None:
+        st.warning("Bankroll non sauvegardée : ajoute GITHUB_TOKEN et GITHUB_REPO dans les Secrets.")
+    elif change:
+        gh_ecrire("bankroll_lnh.csv", bk, sha_bk)
+
+    regles_ = bk[bk["statut"].isin(["Gagné", "Perdu", "Remboursé", "Annulé"])]
+    hier = (aujourdhui - timedelta(days=1)).isoformat()
+    il_y_a_7 = (aujourdhui - timedelta(days=7)).isoformat()
+    h = regles_[regles_["date"].astype(str) == hier]
+    s7 = regles_[regles_["date"].astype(str) >= il_y_a_7]
+    fiche = lambda df: f"{(df['statut'] == 'Gagné').sum()}-{(df['statut'] == 'Perdu').sum()}"
+    gain = lambda df: df["gain"].astype(float).sum() if len(df) else 0.0
+    mise7 = s7["mise"].astype(float).sum() if len(s7) else 0.0
+    c1, c2, c3 = st.columns(3)
+    c1.metric("Solde fictif", f"{BANKROLL_DEPART + gain(regles_):,.2f} $", f"{gain(regles_):+.2f} $")
+    c2.metric("Hier", fiche(h), f"{gain(h):+.2f} $")
+    c3.metric("7 jours", fiche(s7), f"ROI {gain(s7) / mise7:+.1%}" if mise7 else None)
+    attente = bk[bk["statut"] == "En attente"]
+    st.markdown(f"**En attente ({len(attente)})**")
+    if len(attente):
+        st.dataframe(attente[["date", "match", "marche", "selection", "cote", "mise"]], hide_index=True, width="stretch")
+    if len(regles_):
+        st.markdown("**Historique**")
+        st.dataframe(regles_.sort_values("date", ascending=False)[["date", "match", "selection", "cote", "statut", "gain"]],
+                     hide_index=True, width="stretch")
+
+with tab_paris:
+    if not paris:
+        st.info("Pas encore de cotes pour les matchs d'aujourd'hui (ou les matchs ont commencé).")
+    else:
+        df = pd.DataFrame(paris).sort_values("Valeur espérée", ascending=False)
+        st.caption(f"Mélange : {round((1 - poids) * 100)} % marché + {round(poids * 100)} % ton modèle. "
+                   "Un écart réaliste, c'est 2 à 5 points. Vérifie que le gardien est confirmé avant de miser.")
+        st.dataframe(
+            df.style.format({"Marché": "{:.1%}", "Bot": "{:.1%}", "Écart": "{:+.1%}", "Valeur espérée": "{:+.1%}"})
+              .map(lambda v: "color: #1a7f37; font-weight: 600" if isinstance(v, float) and v > 0 else "",
+                   subset=["Écart", "Valeur espérée"]),
+            hide_index=True, width="stretch")
+
+with tab_gardiens:
+    for m in reps:
+        st.markdown(f"**{m.away.abbrev} @ {m.home.abbrev}** · {m.start_local}")
+        for t in (m.away, m.home):
+            st.write(f"{t.abbrev} : {t.probable_goalie or '?'} — confiance {t.goalie_confidence} ({t.goalie_note})")
+    st.divider()
+    st.caption("Meilleurs gardiens (buts sauvés par match vs la moyenne)")
+    top = (pd.DataFrame([{"Gardien": noms.get(g, g), "Effet": round(e, 2),
+                          "Départs": int((departs["gardien"] == g).sum())} for g, e in effets.items()])
+             .sort_values("Effet", ascending=False).head(15))
+    st.dataframe(top, hide_index=True, width="stretch")
+
+with tab_blesses:
+    bl = pd.DataFrame([{"Équipe": t.abbrev, "Joueur": i.player, "Pos": i.position, "Statut": i.status,
+                        "Blessure": i.injury, "Retour": i.return_date}
+                       for m in reps for t in (m.away, m.home) for i in t.injuries])
+    if bl.empty:
+        st.info("Aucun blessé signalé pour les équipes qui jouent.")
+    else:
+        st.dataframe(bl, hide_index=True, width="stretch")
+
+with tab_props:
+    if not avec_props:
+        st.info("Active « Player props » en haut pour les afficher.")
+    else:
+        pr = pd.DataFrame([{"Match": f"{m.away.abbrev} @ {m.home.abbrev}", "Joueur": p.player, "Marché": p.market,
+                            "Ligne": p.line, "Over": p.over, "Moy. L10": p.avg_l10, "L5": p.hit_l5,
+                            "L10": p.hit_l10, "Saison": p.hit_season, "Note": p.flag}
+                           for m in reps for p in m.props])
+        if pr.empty:
+            st.info("Aucune prop disponible pour l'instant.")
+        else:
+            st.dataframe(pr.sort_values("L10", ascending=False)
+                           .style.format({"L5": "{:.0%}", "L10": "{:.0%}", "Saison": "{:.0%}"}, na_rep="-"),
+                         hide_index=True, width="stretch")
+        if restantes:
+            st.caption(f"Requêtes PropLine restantes : {restantes}")
+
+with tab_journal:
+    journal, sha = journal_lire()
+    if secret("GITHUB_TOKEN") is None:
+        st.warning("Journal non configuré : ajoute GITHUB_TOKEN et GITHUB_REPO dans les Secrets pour le garder.")
+    elif lignes_journal:
+        journal = pd.concat([journal, pd.DataFrame(lignes_journal)], ignore_index=True)
+        journal = journal.drop_duplicates(["date", "match"], keep="last")
+        if journal_ecrire(journal, sha):
+            st.success(f"Journal mis à jour : {len(lignes_journal)} match(s) d'aujourd'hui enregistrés.")
+    if not journal.empty:
+        resultats = {(r["date"], r["dom"], r["vis"]): int(r["marge"] > 0) for _, r in saison.iterrows()}
+        journal["victoire_dom"] = [resultats.get((d, h, v)) for d, h, v in zip(journal["date"], journal["dom"], journal["vis"])]
+        joues = journal.dropna(subset=["victoire_dom"])
+        st.metric("Matchs joués dans le journal", f"{len(joues)} / {MIN_MATCHS_TEST}")
+        if len(joues) >= MIN_MATCHS_TEST:
+            y = joues["victoire_dom"].astype(int).values
+            essais = pd.DataFrame([{"Poids modèle": round(w, 1),
+                                    "Log-loss": log_loss([melanger(a, b, w) for a, b in
+                                                          zip(joues["p_marche_dom"], joues["p_modele_dom"])], y)}
+                                   for w in np.arange(0, 1.01, 0.1)])
+            best = essais.loc[essais["Log-loss"].idxmin()]
+            st.write(f"Meilleur poids pour ton modèle : **{best['Poids modèle']}** (plus bas = mieux)")
+            st.dataframe(essais.style.format({"Log-loss": "{:.4f}"}), hide_index=True, width="stretch")
+            if best["Poids modèle"] == 0:
+                st.warning("Le marché seul fait mieux : ton modèle n'ajoute rien par-dessus les cotes pour l'instant.")
+        st.download_button("Télécharger le journal (CSV)", journal.to_csv(index=False), "journal_paris_lnh.csv")
