@@ -140,7 +140,7 @@ class GameReport:
 class NHL:
     BASE = "https://api-web.nhle.com/v1"
 
-    def __init__(self, pause: float = 0.05):
+    def __init__(self, pause: float = 0.15):
         self.s = requests.Session()
         self.pause = pause
         self._cache: dict[str, dict] = {}
@@ -148,11 +148,22 @@ class NHL:
     def _get(self, path: str) -> dict:
         if path in self._cache:
             return self._cache[path]
-        time.sleep(self.pause)  # rester poli avec l'API
-        r = self.s.get(f"{self.BASE}{path}", timeout=20)
-        r.raise_for_status()
-        self._cache[path] = r.json()
-        return self._cache[path]
+        for essai in range(5):
+            time.sleep(self.pause)  # rester poli avec l'API
+            try:
+                r = self.s.get(f"{self.BASE}{path}", timeout=20)
+            except requests.RequestException:
+                time.sleep(2)
+                continue
+            if r.status_code == 429:   # trop de requêtes : on attend puis on réessaie
+                attente = r.headers.get("Retry-After")
+                time.sleep(float(attente) if attente and attente.isdigit() else 2 * (essai + 1))
+                continue
+            if r.status_code != 200:
+                return {}
+            self._cache[path] = r.json()
+            return self._cache[path]
+        return {}   # l'API refuse encore : on continue sans cette donnée plutôt que de planter
 
     def games_on(self, day: date) -> list[dict]:
         data = self._get(f"/schedule/{day.isoformat()}")

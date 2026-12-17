@@ -80,14 +80,15 @@ def secret(nom: str) -> str | None:
 
 # ---------------------------------------------------------------- utilitaires
 
-def get_json(url: str, params: dict | None = None, essais: int = 4):
+def get_json(url: str, params: dict | None = None, essais: int = 6):
     for i in range(essais):
         try:
             r = requests.get(url, params=params, timeout=30)
             if r.status_code == 200:
                 return r.json()
-            if r.status_code == 429:
-                time.sleep(3 * (i + 1))
+            if r.status_code == 429:   # l'API LNH limite le nombre de requêtes : on patiente
+                attente = r.headers.get("Retry-After")
+                time.sleep(float(attente) if attente and attente.isdigit() else 3 * (i + 1))
                 continue
             return None
         except requests.RequestException:
@@ -127,7 +128,7 @@ def debut_saison(jour: date) -> date:
 
 # ---------------------------------------------------------------- données (en cache)
 
-def en_parallele(fn, elements, travailleurs: int = 8) -> list:
+def en_parallele(fn, elements, travailleurs: int = 4) -> list:
     """Exécute fn sur chaque élément avec plusieurs requêtes à la fois (beaucoup plus rapide)."""
     from concurrent.futures import ThreadPoolExecutor
     with ThreadPoolExecutor(max_workers=travailleurs) as ex:
