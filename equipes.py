@@ -200,6 +200,11 @@ def evenements_propline(cle: str, sp: str, _get_json) -> list[dict]:
 @st.cache_data(ttl=15 * 60, show_spinner="Cotes des books…")
 def cotes(cle: str, sp: str, matchs: tuple[tuple[str, str, str, str], ...], _get_json) -> pd.DataFrame:
     evts = _get_json(f"{propline(sp)}/events", {"apiKey": cle}) or []
+    import parallele
+    _get_json = parallele.avance(_get_json, [
+        (f"{propline(sp)}/events/{e['id']}/odds", {"apiKey": cle, "markets": "h2h,spreads,totals", "oddsFormat": "american"})
+        for e in [e for vis_, dom_, nv_, nd_ in matchs for e in evts if isinstance(e, dict)
+                   and norm(e.get("home_team", "")) == norm(nd_) and norm(e.get("away_team", "")) == norm(nv_)]])
     lignes = []
     for vis, dom, nom_vis, nom_dom in matchs:
         ev = next((e for e in evts if norm(e.get("home_team", "")) == norm(nom_dom)
@@ -586,13 +591,7 @@ def page(cle: str, get_json, gh_lire, gh_ecrire, secret, sp: str = "NFL"):
         il_y_a_7 = (aujourdhui - timedelta(days=7)).isoformat()
         s7 = reg[reg["date"].astype(str) >= il_y_a_7]
         mise7 = s7["mise"].astype(float).sum() if len(s7) else 0.0
-        gain_lnh = 0.0   # gains des autres sports
-        for f_autre in FICHIERS_BANKROLL:
-            if f_autre == FICHIER_BANKROLL:
-                continue
-            autre, _ = gh_lire(f_autre)
-            if not autre.empty and "statut" in autre:
-                gain_lnh += autre.loc[autre["statut"].isin(["Gagné", "Perdu", "Remboursé", "Annulé"]), "gain"].astype(float).sum()
+        gain_lnh = memoire.gains_autres(tuple(FICHIERS_BANKROLL), FICHIER_BANKROLL)   # gains des autres sports
         couleur = lambda x: ui.VERT if x > 0 else ui.ROUGE if x < 0 else None
         ui.stats([(f"Solde {sp}", f"{BANKROLL_DEPART + gain(reg):,.0f} $", couleur(gain(reg))),
                   ("ROI 7 jours", f"{gain(s7) / mise7:+.1%}" if mise7 else "—", couleur(gain(s7))),

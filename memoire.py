@@ -62,3 +62,20 @@ def feuilles(ids: list[str], fichier: str, lire_une, en_parallele, max_nouvelles
     voulu = set(ids)
     return cache[cache["match_id"].isin(voulu) & cache.drop(columns=["match_id"]).notna().any(axis=1)].copy() \
         if len(cache.columns) > 1 else pd.DataFrame()
+
+
+def gains_autres(fichiers: tuple[str, ...], exclu: str) -> float:
+    """Gains réglés des autres sports (pour « Tous les sports »). Gardé 5 minutes en mémoire."""
+    import streamlit as st
+
+    @st.cache_data(ttl=5 * 60, show_spinner=False)
+    def _somme(fichiers, exclu):
+        total = 0.0
+        for f in fichiers:
+            if f == exclu:
+                continue
+            a, _ = lire(f)
+            if not a.empty and "statut" in a:
+                total += a.loc[a["statut"].isin(["Gagné", "Perdu", "Remboursé", "Annulé"]), "gain"].astype(float).sum()
+        return float(total)
+    return _somme(tuple(fichiers), exclu)

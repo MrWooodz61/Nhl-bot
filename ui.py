@@ -83,8 +83,9 @@ def unites(p: float, cote_us: float) -> float:
         return UNITE_MIN
     if p * d - 1 > 0.12:                   # « edge trop beau » : probablement une erreur, mise minimale
         return UNITE_MIN
+    plafond = 1.0 if p * d - 1 > 0.08 else UNITE_MAX   # gros écart avec le marché = prudence
     u = round(f / 4 * 100 * 2) / 2         # quart de Kelly, en % de bankroll = unités
-    return float(min(UNITE_MAX, max(UNITE_MIN, u)))
+    return float(min(plafond, max(UNITE_MIN, u)))
 
 
 def fmt_u(u) -> str:
@@ -144,8 +145,36 @@ def remplacer_picks(bk: pd.DataFrame, nouveaux: list[dict], encore_modifiable) -
                              df["cote"].astype(float).round(0))) if len(df) else set()
     if cle(avant) == cle(apres):
         return bk, False
+    # CLV : on garde la cote du premier moment où le bot a choisi ce pick (« cote_matin ») ;
+    # « cote » devient la dernière cote vue avant le match (la cote finale)
+    if len(apres):
+        matin = {}
+        if len(avant) and "cote_matin" in avant:
+            for m_, s_, c_ in zip(avant["match"].astype(str), avant["selection"].astype(str), avant["cote_matin"]):
+                if pd.notna(c_):
+                    matin[(m_, s_)] = c_
+        apres = apres.copy()
+        apres["cote_matin"] = [matin.get((str(m_), str(s_)), c_)
+                               for m_, s_, c_ in zip(apres["match"], apres["selection"], apres["cote"])]
     bk = pd.concat([bk[garde] if len(bk) else bk, apres], ignore_index=True)
     return bk, True
+
+
+def _dec(c) -> float:
+    c = float(c)
+    return 1 + 100 / -c if c < 0 else 1 + c / 100
+
+
+def clv(df: pd.DataFrame) -> tuple[float | None, int, int]:
+    """(CLV moyen, nb de fois où la cote du matin bat la cote finale, nb de picks mesurés).
+    CLV = combien la cote du moment du choix paie de plus que la cote juste avant le match."""
+    if df is None or not len(df) or "cote_matin" not in df:
+        return None, 0, 0
+    d = df.dropna(subset=["cote_matin", "cote"])
+    if not len(d):
+        return None, 0, 0
+    v = [(_dec(a) / _dec(b) - 1) for a, b in zip(d["cote_matin"], d["cote"])]
+    return float(np.mean(v)), int(sum(x > 0 for x in v)), len(v)
 
 
 def bandeau(txt: str):
@@ -258,11 +287,19 @@ def carte_resultat(r: pd.Series, icone: str):
     else:
         verdict = '<span class="verdict info">⏳ EN ATTENTE</span>'
     titre, sous_titre = explication(str(r.get("marche", "")), str(r.get("selection", "")))
+    ligne_clv = ""
+    cm = r.get("cote_matin")
+    if cm is not None and pd.notna(cm) and pd.notna(r.get("cote")):
+        v = _dec(cm) / _dec(r["cote"]) - 1
+        coul_ = "#2ECC8F" if v > 0 else "#FF6B6E" if v < 0 else "#9AA0A6"
+        ligne_clv = (f'<div class="explic">Cote au choix {us(cm)} → finale {us(r["cote"])} · '
+                     f'<b style="color:{coul_}">CLV {v:+.1%}</b></div>')
     st.markdown(f"""<div class="carte">
 <div class="bande"><span>{icone} <b>{e(r.get("match", ""))}</b></span><span>{e(r.get("date", ""))}</span></div>
 <div class="corps">{verdict}
 <div class="pari">{e(titre)}</div>
 <div class="explic">{e(sous_titre)} · cote {us(r.get("cote"))} · mise {float(r.get("mise", 0) or 0) / VALEUR_UNITE:g} u ({float(r.get("mise", 0) or 0):.0f} $)</div>
+{ligne_clv}
 </div></div>""", unsafe_allow_html=True)
 
 
@@ -286,6 +323,7 @@ def page_resultats(bk: pd.DataFrame, icone: str, sauvegarde: bool, depart: float
     couleur = VERT_TXT if g > 0 else ROUGE_TXT if g < 0 else None
     # ---- Bilan : taux de réussite par jour, de la semaine et depuis le début
     fini = bk[bk["statut"].isin(["Gagné", "Perdu"])].copy()
+    df_attente = bk[bk["statut"] == "En attente"]
 
     def resume(df):
         n = len(df)
@@ -294,6 +332,7 @@ def page_resultats(bk: pd.DataFrame, icone: str, sauvegarde: bool, depart: float
         profit = df["gain"].astype(float).sum() if n else 0.0
         return n, gagnes, (gagnes / n if n else None), profit, (profit / mise if mise else None)
 
+    mise_de = lambda df: df["mise"].astype(float).sum() if len(df) else 0.0
     debut_semaine = (auj - timedelta(days=auj.weekday())).isoformat()   # depuis lundi
     _, _, taux_sem, profit_sem, roi_sem = resume(fini[fini["date"] >= debut_semaine])
     n_tot, g_tot, taux_tot, profit_tot, roi_tot = resume(fini)
@@ -306,6 +345,18 @@ def page_resultats(bk: pd.DataFrame, icone: str, sauvegarde: bool, depart: float
     stats([("Réussite totale", f"{pct(taux_tot)} ({g_tot}/{n_tot})", None),
            ("Profit total", f"{profit_tot / VALEUR_UNITE:+.1f} u · {profit_tot:+.0f} $", coul(profit_tot)),
            ("ROI total", "—" if roi_tot is None else f"{roi_tot:+.1%}", coul(roi_tot))])
+    m_sem, m_tot = mise_de(fini[fini["date"] >= debut_semaine]), mise_de(fini)
+    stats([("Misé semaine", f"{m_sem / VALEUR_UNITE:g} u · {m_sem:.0f} $", None),
+           ("Misé total", f"{m_tot / VALEUR_UNITE:g} u · {m_tot:.0f} $", None),
+           ("En jeu", f"{mise_de(df_attente) / VALEUR_UNITE:g} u · {mise_de(df_attente):.0f} $", None)])
+    c_moy, c_bat, c_n = clv(bk[bk["statut"] != "En attente"])
+    if c_n:
+        stats([("CLV moyen", f"{c_moy:+.1%}", VERT_TXT if c_moy > 0 else ROUGE_TXT if c_moy < 0 else None),
+               ("Cote finale battue", f"{c_bat}/{c_n}", None),
+               ("Taux", f"{c_bat / c_n:.0%}", None)])
+    st.caption("ROI = profit ÷ total misé. Exemple : 45 $ de profit sur 300 $ misés = +15 %. "
+               "CLV = la cote quand le bot a choisi le pick, comparée à la cote juste avant le match. "
+               "Un CLV positif la plupart du temps = le bot trouve de la vraie valeur, même avant 200 paris.")
     if not fini.empty:
         par_jour = (fini.groupby("date")
                         .apply(lambda d: pd.Series({"Picks": len(d),

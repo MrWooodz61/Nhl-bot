@@ -264,13 +264,18 @@ def rapports_du_jour(jour: str, avec_props: bool, cle: str | None):
 def cotes_du_jour(cle: str, matchs: tuple[tuple[str, str, str, str], ...]) -> pd.DataFrame:
     """matchs = (abbr_vis, abbr_dom, nom_vis, nom_dom). Cotes h2h de chaque book."""
     evts = get_json(f"{PROPLINE}/events", {"apiKey": cle}) or []
+    import parallele
+    getj = parallele.avance(get_json, [
+        (f"{PROPLINE}/events/{e['id']}/odds", {"apiKey": cle, "markets": "h2h"})
+        for e in [e for vis_, dom_, nv_, nd_ in matchs for e in evts if isinstance(e, dict)
+                   and nhl.norm(e.get("home_team", "")) == nhl.norm(nd_) and nhl.norm(e.get("away_team", "")) == nhl.norm(nv_)]])
     lignes = []
     for vis, dom, nom_vis, nom_dom in matchs:
         ev = next((e for e in evts if nhl.norm(e.get("home_team", "")) == nhl.norm(nom_dom)
                    and nhl.norm(e.get("away_team", "")) == nhl.norm(nom_vis)), None)
         if not ev:
             continue
-        data = get_json(f"{PROPLINE}/events/{ev['id']}/odds", {"apiKey": cle, "markets": "h2h"}) or {}
+        data = getj(f"{PROPLINE}/events/{ev['id']}/odds", {"apiKey": cle, "markets": "h2h"}) or {}
         for bk in data.get("bookmakers", []):
             for mk in bk.get("markets", []):
                 if mk.get("key") != "h2h":
@@ -377,13 +382,18 @@ def etat_matchs(jour: str) -> dict:
 @st.cache_data(ttl=15 * 60, show_spinner="Totaux et puck line…")
 def cotes_totaux(cle: str, matchs: tuple[tuple[str, str, str, str], ...]) -> pd.DataFrame:
     evts = get_json(f"{PROPLINE}/events", {"apiKey": cle}) or []
+    import parallele
+    getj = parallele.avance(get_json, [
+        (f"{PROPLINE}/events/{e['id']}/odds", {"apiKey": cle, "markets": "totals,spreads"})
+        for e in [e for vis_, dom_, nv_, nd_ in matchs for e in evts if isinstance(e, dict)
+                   and nhl.norm(e.get("home_team", "")) == nhl.norm(nd_) and nhl.norm(e.get("away_team", "")) == nhl.norm(nv_)]])
     lignes = []
     for vis, dom, nom_vis, nom_dom in matchs:
         ev = next((e for e in evts if nhl.norm(e.get("home_team", "")) == nhl.norm(nom_dom)
                    and nhl.norm(e.get("away_team", "")) == nhl.norm(nom_vis)), None)
         if not ev:
             continue
-        data = get_json(f"{PROPLINE}/events/{ev['id']}/odds", {"apiKey": cle, "markets": "totals,spreads"}) or {}
+        data = getj(f"{PROPLINE}/events/{ev['id']}/odds", {"apiKey": cle, "markets": "totals,spreads"}) or {}
         for bk in data.get("bookmakers", []):
             for mk in bk.get("markets", []):
                 for o in mk.get("outcomes", []):
@@ -454,6 +464,44 @@ def regler(r, g, box):
 aujourdhui = datetime.now(TZ).date()
 cle = secret("PROPLINE_API_KEY")
 
+
+def prechauffer(cle_):
+    """Recharge en arrière-plan les données gratuites (saisons, gardiens, blessés, calendriers)
+    de tous les sports, pour que changer de sport soit rapide. Les cotes (PropLine) ne sont pas
+    préchargées : elles coûtent des requêtes de ton forfait."""
+    import equipes
+    import ufc
+    jour = datetime.now(TZ).date().isoformat()
+    etapes = [lambda: charger_saison(jour), lambda: rapports_du_jour(jour, False, cle_)]
+    for sp in ("NFL", "NBA"):
+        etapes += [lambda sp=sp: equipes.charger_saison(jour, sp, get_json),
+                   lambda sp=sp: equipes.matchs_a_venir(jour, sp, get_json),
+                   lambda sp=sp: equipes.blessures(sp, get_json)]
+    etapes.append(lambda: ufc.historique(jour, get_json))
+    for etape in etapes:
+        try:
+            etape()
+        except Exception:
+            pass
+
+
+@st.cache_resource
+def demarrer_prechauffage(cle_):
+    import threading
+    import memoire
+    memoire.brancher(gh_lire, gh_ecrire)
+
+    def boucle():
+        time.sleep(20)                 # laisse la première page s'afficher d'abord
+        while True:
+            prechauffer(cle_)
+            time.sleep(8 * 60)         # avant que les gardiens (10 min) expirent
+    threading.Thread(target=boucle, daemon=True).start()
+    return True
+
+
+demarrer_prechauffage(cle)
+
 import ui
 ui.style()
 JOURS = ["lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"]
@@ -461,13 +509,44 @@ MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août
         "novembre", "décembre"]
 ui.entete(f"{JOURS[aujourdhui.weekday()].capitalize()} {aujourdhui.day} {MOIS[aujourdhui.month - 1]}")
 
-SPORTS_MENU = ["🏒 LNH", "🏈 NFL", "🏀 NBA", "🥊 UFC"]
+SPORTS_MENU = ["🏒 LNH", "🏈 NFL", "🏀 NBA", "🥊 UFC", "📊 Bilan"]
 try:
     sport = st.segmented_control("Sport", SPORTS_MENU, default="🏒 LNH", label_visibility="collapsed") or "🏒 LNH"
 except AttributeError:   # vieille version de Streamlit
     sport = st.radio("Sport", SPORTS_MENU, horizontal=True, label_visibility="collapsed")
 st.session_state["choisir_mon_site"] = choisir_mon_site
 st.session_state["jouable"] = jouable
+if sport == "📊 Bilan":
+    # Bilan des 4 sports ensemble : misé, profit, ROI, réussite
+    fichiers = {"🏒 LNH": "bankroll_lnh.csv", "🏈 NFL": "bankroll_nfl.csv",
+                "🏀 NBA": "bankroll_nba.csv", "🥊 UFC": "bankroll_ufc.csv"}
+    morceaux, lignes = [], []
+    for nom, f in fichiers.items():
+        b, _ = gh_lire(f)
+        if b.empty or "statut" not in b:
+            continue
+        if "cote_matin" not in b:
+            b["cote_matin"] = np.nan
+        b = b.assign(sport=nom)[["date", "match", "marche", "selection", "point", "cote", "cote_matin", "mise",
+                                 "statut", "gain", "sport"]]
+        morceaux.append(b)
+        fini_ = b[b["statut"].isin(["Gagné", "Perdu"])]
+        mise_ = fini_["mise"].astype(float).sum()
+        gain_ = b[b["statut"].isin(["Gagné", "Perdu", "Remboursé"])]["gain"].astype(float).sum()
+        lignes.append({"Sport": nom, "Fiche": f"{(fini_['statut'] == 'Gagné').sum()}-{(fini_['statut'] == 'Perdu').sum()}",
+                       "Réussite": f"{(fini_['statut'] == 'Gagné').mean():.0%}" if len(fini_) else "—",
+                       "Misé": f"{mise_ / ui.VALEUR_UNITE:g} u ({mise_:.0f} $)",
+                       "Profit": f"{gain_ / ui.VALEUR_UNITE:+.1f} u ({gain_:+.0f} $)",
+                       "ROI": f"{gain_ / mise_:+.1%}" if mise_ else "—",
+                       "CLV": (lambda c: f"{c[0]:+.1%} ({c[1]}/{c[2]})" if c[2] else "—")(ui.clv(fini_))})
+    ui.bandeau("Bilan des 4 sports ensemble. Chaque sport a aussi son onglet Résultats.")
+    if lignes:
+        st.markdown("**Par sport**")
+        st.dataframe(pd.DataFrame(lignes), hide_index=True, width="stretch")
+    tout = pd.concat(morceaux, ignore_index=True) if morceaux else pd.DataFrame()
+    st.markdown("**Tous les sports**")
+    ui.page_resultats(tout, "📊", secret("GITHUB_TOKEN") is not None, BANKROLL_DEPART)
+    st.stop()
 if sport != "🏒 LNH":
     if not cle:
         st.error("Ajoute PROPLINE_API_KEY dans les Secrets de l'app.")

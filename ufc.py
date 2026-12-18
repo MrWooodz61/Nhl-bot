@@ -249,6 +249,10 @@ def p_plus_rounds(h: float, ligne: float) -> float:
 @st.cache_data(ttl=30 * 60, show_spinner="Cotes UFC…")
 def cotes_ufc(cle: str, jusqua: str, _get_json) -> pd.DataFrame:
     evts = _get_json(f"{PROPLINE}/events", {"apiKey": cle}) or []
+    import parallele
+    _get_json = parallele.avance(_get_json, [
+        (f"{PROPLINE}/events/{e['id']}/odds", {"apiKey": cle, "markets": "h2h,totals", "oddsFormat": "american"})
+        for e in evts if isinstance(e, dict) and str(e.get("commence_time", ""))[:10] <= jusqua])
     lignes = []
     for ev in evts:
         if not isinstance(ev, dict) or str(ev.get("commence_time", ""))[:10] > jusqua:
@@ -533,12 +537,7 @@ def page(cle: str, get_json, gh_lire, gh_ecrire, secret):
             gh_ecrire(FICHIER_BANKROLL, bk, sha)
         reg = bk[bk["statut"].isin(["Gagné", "Perdu", "Remboursé"])]
         gain = reg["gain"].astype(float).sum() if len(reg) else 0.0
-        autres = 0.0
-        for fch in FICHIERS_BANKROLL:
-            if fch != FICHIER_BANKROLL:
-                a, _ = gh_lire(fch)
-                if not a.empty and "statut" in a:
-                    autres += a.loc[a["statut"].isin(["Gagné", "Perdu", "Remboursé", "Annulé"]), "gain"].astype(float).sum()
+        autres = memoire.gains_autres(tuple(FICHIERS_BANKROLL), FICHIER_BANKROLL)
         coul = lambda x: ui.VERT if x > 0 else ui.ROUGE if x < 0 else None
         ui.stats([("Solde UFC", f"{BANKROLL_DEPART + gain:,.0f} $", coul(gain)),
                   ("Paris réglés", str(len(reg)), None),

@@ -84,6 +84,11 @@ def stats_joueurs(ids_ordonnes: list[str], _get_json, _en_parallele) -> pd.DataF
 @st.cache_data(ttl=30 * 60, show_spinner="Cotes des props NFL…")
 def cotes_props(cle: str, matchs: tuple[tuple[str, str, str, str], ...], _get_json) -> pd.DataFrame:
     evts = _get_json(f"{PROPLINE}/events", {"apiKey": cle}) or []
+    import parallele
+    _get_json = parallele.avance(_get_json, [
+        (f"{PROPLINE}/events/{e['id']}/odds", {"apiKey": cle, "markets": ",".join(MARCHES), "oddsFormat": "american"})
+        for e in [e for vis_, dom_, nv_, nd_ in matchs for e in evts if isinstance(e, dict)
+                   and norm(e.get("home_team", "")) == norm(nd_) and norm(e.get("away_team", "")) == norm(nv_)]])
     lignes = {}
     for vis, dom, nom_vis, nom_dom in matchs:
         ev = next((e for e in evts if isinstance(e, dict) and norm(e.get("home_team", "")) == norm(nom_dom)
