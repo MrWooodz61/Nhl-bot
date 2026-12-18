@@ -140,6 +140,15 @@ def entete(date_txt: str):
 
 def heure_analyse(tz) -> None:
     from datetime import datetime
+    import parallele
+    n = parallele.restantes()
+    if n is not None and not parallele.quota_epuise():
+        couleur = "🟢" if n > 300 else "🟡" if n > 100 else "🔴"
+        st.caption(f"{couleur} Requêtes PropLine restantes aujourd'hui : **{n}** sur 1000 "
+                   "(le forfait revient à 19 h).")
+    if parallele.quota_epuise():
+        st.warning("⚠️ Le forfait gratuit PropLine (1000 requêtes par jour) est épuisé : certaines cotes manquent. "
+                   "Il revient à 19 h (minuit UTC).")
     st.caption(f"🔄 Dernière analyse : {datetime.now(tz):%H:%M}. Le bot refait l'analyse tout seul jusqu'au début "
                "de chaque match (gardiens, quarts, blessés, cotes). Ouvre l'app 15-30 min avant le match "
                "pour la version finale : c'est elle qui compte dans ta bankroll.")

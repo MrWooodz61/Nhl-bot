@@ -148,7 +148,7 @@ class NHL:
     def _get(self, path: str) -> dict:
         if path in self._cache:
             return self._cache[path]
-        for essai in range(5):
+        for essai in range(4):
             time.sleep(self.pause)  # rester poli avec l'API
             try:
                 r = self.s.get(f"{self.BASE}{path}", timeout=20)
@@ -157,7 +157,7 @@ class NHL:
                 continue
             if r.status_code == 429:   # trop de requêtes : on attend puis on réessaie
                 attente = r.headers.get("Retry-After")
-                time.sleep(float(attente) if attente and attente.isdigit() else 2 * (essai + 1))
+                time.sleep(min(float(attente) if attente and attente.isdigit() else 2 * (essai + 1), 4.0))
                 continue
             if r.status_code != 200:
                 return {}
@@ -303,6 +303,11 @@ class OddsAPI:
         r = self.s.get(f"{self.base}{path}", params=params, timeout=30)
         r.raise_for_status()
         self.remaining = r.headers.get("x-requests-remaining", self.remaining)
+        try:
+            import parallele
+            parallele.noter_restantes(r.headers)
+        except ImportError:
+            pass
         return r.json()
 
     def events(self) -> list[dict]:
@@ -419,7 +424,7 @@ def build_reports(day: date, markets: list[str], odds_key: str | None,
     # Gardiens des deux équipes de chaque match : 4 équipes à la fois (plus rapide, sans fâcher l'API)
     from concurrent.futures import ThreadPoolExecutor
     toutes = [g[side] for g in games for side in ("awayTeam", "homeTeam")]
-    with ThreadPoolExecutor(max_workers=4) as ex:
+    with ThreadPoolExecutor(max_workers=3) as ex:
         rapports_eq = dict(zip([id(t) for t in toutes], ex.map(equipe, toutes)))
 
     for g in games:

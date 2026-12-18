@@ -80,14 +80,33 @@ def secret(nom: str) -> str | None:
 # ---------------------------------------------------------------- utilitaires
 
 def get_json(url: str, params: dict | None = None, essais: int = 6):
-    for i in range(essais):
+    import parallele
+    propline = "prop-line" in url
+    if propline and parallele.quota_epuise():
+        return None                    # forfait PropLine du jour épuisé : inutile d'attendre
+    for i in range(min(essais, 4)):
         try:
             r = requests.get(url, params=params, timeout=30)
+            if propline:
+                parallele.noter_restantes(r.headers)
             if r.status_code == 200:
                 return r.json()
-            if r.status_code == 429:   # l'API LNH limite le nombre de requêtes : on patiente
+            if r.status_code == 429:   # trop de requêtes : on patiente un peu (jamais plus de 5 s)
                 attente = r.headers.get("Retry-After")
-                time.sleep(float(attente) if attente and attente.isdigit() else 3 * (i + 1))
+                try:
+                    corps = r.json() if propline else {}
+                except ValueError:
+                    corps = {}
+                if isinstance(corps, dict):
+                    attente = corps.get("retry_after_seconds", attente)
+                try:
+                    attente = float(attente)
+                except (TypeError, ValueError):
+                    attente = 2.0 * (i + 1)
+                if propline and (attente > 60 or "daily" in str(corps).lower() or "upgrade" in str(corps).lower()):
+                    parallele.marquer_epuise()   # limite du jour atteinte
+                    return None
+                time.sleep(min(attente, 5.0))
                 continue
             return None
         except requests.RequestException:
@@ -252,7 +271,7 @@ def construire_modele(saison: pd.DataFrame, departs: pd.DataFrame):
     return forces, float(b[-1]), sigma, effets, noms
 
 
-@st.cache_data(ttl=10 * 60, show_spinner="Gardiens probables et blessés…")
+@st.cache_data(ttl=20 * 60, show_spinner="Gardiens probables et blessés…")
 def rapports_du_jour(jour: str, avec_props: bool, cle: str | None):
     marches = nhl.DEFAULT_MARKETS if avec_props else []
     reps, restantes = nhl.build_reports(date.fromisoformat(jour), marches,
