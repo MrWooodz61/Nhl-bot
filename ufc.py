@@ -306,6 +306,7 @@ def page(cle: str, get_json, gh_lire, gh_ecrire, secret):
         return fiches[fid]
 
     c = cotes_ufc(cle, (aujourdhui + timedelta(days=JOURS_COTES)).isoformat(), get_json)
+    c = ui.nettoyer_cotes(c, ["combat", "marche", "sel", "point"])
     with reglages:
         mon_site = st.session_state["choisir_mon_site"](list(c["book"]) if not c.empty else [], "site_ufc")
     jouable = st.session_state["jouable"]
@@ -401,7 +402,8 @@ def page(cle: str, get_json, gh_lire, gh_ecrire, secret):
         cand["Jouable"] = [jouable(x, m) for x, m in zip(cand["Cote mon site"], cand["Cote min."])]
         cand["Note"] = ["edge trop beau, revérifier la cote" if e > EDGE_SUSPECT else "" for e in cand["Edge"]]
         cand["Sous-titre"] = cand["info"]
-        ok = cand[(cand["Cote"] >= COTE_MIN_US) & (cand["Cote"] <= COTE_MAX_US) & (cand["Edge"] >= EDGE_MIN)]
+        ok = cand[(cand["Cote"] >= COTE_MIN_US) & (cand["Cote"] <= COTE_MAX_US) & (cand["Edge"] >= EDGE_MIN)
+                  & (cand["Edge"] <= EDGE_SUSPECT)]   # « trop beau » = probablement une erreur
         top = ok.sort_values("Edge", ascending=False).drop_duplicates("Match").head(NB_PICKS)
 
     t_top, t_res, t_combats, t_fighters, t_bank = st.tabs(
@@ -416,7 +418,8 @@ def page(cle: str, get_json, gh_lire, gh_ecrire, secret):
         elif top.empty:
             ui.vide("Aucune cote payante", "Aucun pari ne passe les règles. Les plus proches :")
             st.write("")
-            ui.cartes(cand.sort_values("Edge", ascending=False).head(3), mon_site, "Quand", "🥊", attenue=True)
+            ui.cartes(cand[cand["Edge"] <= EDGE_SUSPECT].sort_values("Edge", ascending=False).head(3),
+                      mon_site, "Quand", "🥊", attenue=True)
         else:
             ui.cartes(top, mon_site, "Quand", "🥊")
 
@@ -484,7 +487,7 @@ def page(cle: str, get_json, gh_lire, gh_ecrire, secret):
         if not top.empty:
             deja = set(zip(bk["match"], bk["selection"]))
             nouveaux = [{"date": aujourdhui.isoformat(), "jour": r["jour"], "match": r["Match"], "marche": r["Marché"],
-                         "selection": r["Sélection"], "point": r["point"], "cote": r["Cote"], "mise": MISE,
+                         "selection": r["Sélection"], "point": r["point"], "cote": r["Cote"], "mise": ui.unites(float(r["p_bot"]), float(r["Cote"])) * ui.VALEUR_UNITE,
                          "statut": "En attente", "gain": 0.0, "combat_id": r["combat_id"]}
                         for _, r in top.iterrows() if (r["Match"], r["Sélection"]) not in deja]
             if nouveaux:

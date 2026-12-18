@@ -135,39 +135,79 @@ def en_parallele(fn, elements, travailleurs: int = 4) -> list:
         return list(ex.map(fn, elements))
 
 
-@st.cache_data(ttl=6 * 3600, show_spinner="Chargement de la saison et des gardiens (1 min la première fois)…")
+MAX_FEUILLES = 120   # feuilles de match lues par chargement (le reste vient aux visites suivantes)
+
+
+@st.cache_data(ttl=6 * 3600, show_spinner="Chargement de la saison (rapide après la 1re fois)…")
 def charger_saison(jusqua: str) -> tuple[pd.DataFrame, pd.DataFrame]:
-    """Résultats de saison régulière + gardien partant de chaque match."""
+    """Résultats de saison régulière + gardien partant de chaque match.
+
+    Tout est gardé dans GitHub (cache_saison_lnh.csv, cache_departs_lnh.csv) : on ne redemande
+    à la LNH que les journées et les feuilles de match qui manquent.
+    """
     fin = date.fromisoformat(jusqua)
-    jours, j = [], debut_saison(fin)
+    debut = debut_saison(fin).isoformat()
+    sai, sha_s = gh_lire("cache_saison_lnh.csv")
+    dep, sha_d = gh_lire("cache_departs_lnh.csv")
+    colonnes_s = ["date", "id", "dom", "vis", "marge", "bd", "bv"]
+    colonnes_d = ["date", "equipe", "gardien", "nom", "tirs", "buts", "id"]
+    sai = sai[sai["date"].astype(str) >= debut] if not sai.empty and set(colonnes_s) <= set(sai.columns) \
+        else pd.DataFrame(columns=colonnes_s)
+    dep = dep if not dep.empty and set(colonnes_d) <= set(dep.columns) else pd.DataFrame(columns=colonnes_d)
+
+    # 1) journées manquantes (on refait toujours les 2 dernières, au cas où un match finissait tard)
+    connus = set(sai["date"].astype(str))
+    jours, j = [], date.fromisoformat(debut)
     while j < fin:
-        jours.append(j.isoformat())
+        d = j.isoformat()
+        if d not in connus or j >= fin - timedelta(days=2):
+            jours.append(d)
         j += timedelta(days=1)
-    scores = en_parallele(lambda d: (d, get_json(f"{NHL}/score/{d}") or {}), jours)
-    matchs, a_lire = [], []
+    scores = en_parallele(lambda d: (d, get_json(f"{NHL}/score/{d}")), jours)
+    nouveaux = []
     for d, sc in scores:
+        if sc is None:          # erreur : on réessaiera la prochaine fois
+            continue
         for g in sc.get("games", []):
             if g.get("gameType") != 2 or g.get("gameState") not in ("FINAL", "OFF"):
                 continue
             h, a = g["homeTeam"], g["awayTeam"]
-            matchs.append({"date": d, "dom": h["abbrev"], "vis": a["abbrev"],
-                           "marge": h["score"] - a["score"], "bd": h["score"], "bv": a["score"]})
-            a_lire.append((d, g["id"]))
-    boxes = en_parallele(lambda t: (t[0], get_json(f"{NHL}/gamecenter/{t[1]}/boxscore")), a_lire)
-    departs = []
-    for d, bx in boxes:
+            nouveaux.append({"date": d, "id": int(g["id"]), "dom": h["abbrev"], "vis": a["abbrev"],
+                             "marge": h["score"] - a["score"], "bd": h["score"], "bv": a["score"]})
+    change_s = bool(nouveaux)
+    if nouveaux:
+        sai = pd.concat([sai, pd.DataFrame(nouveaux)], ignore_index=True)
+        sai["id"] = sai["id"].astype(int)
+        sai = sai.drop_duplicates("id", keep="last").sort_values("date").reset_index(drop=True)
+
+    # 2) feuilles de match manquantes (gardien partant), les plus récentes d'abord, MAX_FEUILLES par fois
+    lus = set(pd.to_numeric(dep["id"], errors="coerce").dropna().astype(int))
+    a_lire = [(r.date, int(r.id)) for r in sai.itertuples() if int(r.id) not in lus][::-1][:MAX_FEUILLES]
+    boxes = en_parallele(lambda t: (t[0], t[1], get_json(f"{NHL}/gamecenter/{t[1]}/boxscore")), a_lire)
+    lignes = []
+    for d, gid, bx in boxes:
         if not bx:
             continue
         for cote in ("homeTeam", "awayTeam"):
             for gb in bx.get("playerByGameStats", {}).get(cote, {}).get("goalies", []):
                 if gb.get("starter"):
-                    departs.append({"date": d, "equipe": bx[cote]["abbrev"],
-                                    "gardien": gb["playerId"], "nom": gb["name"]["default"],
-                                    "tirs": gb.get("shotsAgainst") or 0, "buts": gb.get("goalsAgainst") or 0})
-    dep = pd.DataFrame(departs)
+                    lignes.append({"date": d, "equipe": bx[cote]["abbrev"], "gardien": gb["playerId"],
+                                   "nom": gb["name"]["default"], "tirs": gb.get("shotsAgainst") or 0,
+                                   "buts": gb.get("goalsAgainst") or 0, "id": gid})
+    change_d = bool(lignes)
+    if lignes:
+        dep = pd.concat([dep, pd.DataFrame(lignes)], ignore_index=True)
     if not dep.empty:
-        dep = dep.drop_duplicates(["equipe", "date"]).sort_values("date").reset_index(drop=True)
-    return pd.DataFrame(matchs), dep
+        dep = dep.drop_duplicates(["equipe", "date"], keep="last").sort_values("date").reset_index(drop=True)
+        dep = dep[dep["date"].astype(str) >= debut]
+
+    if change_s:
+        gh_ecrire("cache_saison_lnh.csv", sai, sha_s)
+    if change_d:
+        gh_ecrire("cache_departs_lnh.csv", dep, sha_d)
+    sai = sai.astype({"marge": int, "bd": int, "bv": int})
+    dep = dep.astype({"gardien": int, "tirs": float, "buts": float})
+    return sai.drop(columns=["id"]), dep.drop(columns=["id"])
 
 
 def effet_gardien(tirs, buts, moy):
@@ -179,6 +219,10 @@ def effet_gardien(tirs, buts, moy):
 def construire_modele(saison: pd.DataFrame, departs: pd.DataFrame):
     """Forces d'équipe (sans l'effet gardien) + effet actuel de chaque gardien."""
     dep = departs.copy()
+    if dep.empty:
+        dep = pd.DataFrame([{"date": "", "equipe": "", "gardien": 0, "nom": "", "tirs": 0, "buts": 0}])
+    dep["tirs"], dep["buts"] = dep["tirs"].astype(float), dep["buts"].astype(float)
+    dep["gardien"] = dep["gardien"].astype(int)
     dep["tirs_avant"] = dep.groupby("gardien")["tirs"].cumsum() - dep["tirs"]
     dep["buts_avant"] = dep.groupby("gardien")["buts"].cumsum() - dep["buts"]
     cum = dep.groupby("date")[["tirs", "buts"]].sum().cumsum().shift(1)
@@ -202,7 +246,7 @@ def construire_modele(saison: pd.DataFrame, departs: pd.DataFrame):
     sigma = float(np.std(marge - X @ b)) or 2.3
     forces = dict(zip(equipes, b[:-1]))
 
-    moy = 1 - dep["buts"].sum() / dep["tirs"].sum()
+    moy = 1 - dep["buts"].sum() / dep["tirs"].sum() if dep["tirs"].sum() > 0 else 0.900
     tot = dep.groupby("gardien")[["tirs", "buts"]].sum()
     effets = {int(g): effet_gardien(r.tirs, r.buts, moy) for g, r in tot.iterrows()}
     noms = dict(zip(dep["gardien"].astype(int), dep["nom"]))
@@ -459,7 +503,7 @@ if not cle:
     st.stop()
 
 saison, departs = charger_saison(aujourdhui.isoformat())
-if saison.empty or departs.empty:
+if saison.empty:
     st.error("Impossible de charger la saison depuis l'API de la NHL. Réessaie plus tard.")
     st.stop()
 forces, adv, sigma, effets, noms = construire_modele(saison, departs)
@@ -477,6 +521,8 @@ for m in reps:
 
 cotes = cotes_du_jour(cle, tuple((m.away.abbrev, m.home.abbrev, m.away.name, m.home.name) for m in reps))
 tot = cotes_totaux(cle, tuple((m.away.abbrev, m.home.abbrev, m.away.name, m.home.name) for m in reps))
+cotes = ui.nettoyer_cotes(cotes, ["match", "equipe"])
+tot = ui.nettoyer_cotes(tot, ["match", "marche", "sel", "point"])
 with reglages:
     mon_site = choisir_mon_site(list(cotes["book"] if not cotes.empty else []) + list(tot["book"] if not tot.empty else []),
                                 "site_lnh")
@@ -606,7 +652,8 @@ if not cand.empty:
 
     cand["Cote mon site"] = [cote_mon_site(r) for _, r in cand.iterrows()]
     cand["Jouable"] = [jouable(c, m) for c, m in zip(cand["Cote mon site"], cand["Cote min."])]
-    ok = cand[(cand["Cote"] >= COTE_MIN_US) & (cand["Cote"] <= COTE_MAX_US) & (cand["Edge"] >= cand["edge_min"])]
+    ok = cand[(cand["Cote"] >= COTE_MIN_US) & (cand["Cote"] <= COTE_MAX_US) & (cand["Edge"] >= cand["edge_min"])
+              & (cand["Edge"] <= EDGE_SUSPECT)]   # « trop beau » = probablement une erreur : jamais dans Top picks
     top = pd.concat([ok[ok["type"] == "équipe"].sort_values("Edge", ascending=False).drop_duplicates("Match"),
                      ok[ok["type"] == "prop"].sort_values("Edge", ascending=False).drop_duplicates("joueur")]
                     ).sort_values("Edge", ascending=False).head(NB_PICKS)
@@ -626,7 +673,7 @@ with tab_top:
     elif top.empty:
         ui.vide("Le marché est juste aujourd'hui", "Aucun pari ne passe les règles. Les plus proches :")
         st.write("")
-        ui.cartes(cand.sort_values("Edge", ascending=False).head(3), mon_site, "Heure", "🏒", attenue=True)
+        ui.cartes(cand[cand["Edge"] <= EDGE_SUSPECT].sort_values("Edge", ascending=False).head(3), mon_site, "Heure", "🏒", attenue=True)
     else:
         ui.cartes(top, mon_site, "Heure", "🏒")
         st.caption("Cote min. = la pire cote acceptable. Vérifie que les gardiens sont confirmés avant de miser.")
@@ -643,7 +690,7 @@ with tab_bankroll:
         deja = set(zip(bk["date"].astype(str), bk["match"], bk["selection"].astype(str)))
         nouveaux = [{"date": aujourdhui.isoformat(), "match": r["Match"], "type": r["type"], "marche": r["Marché"],
                      "selection": r["Sélection"], "point": r["point"], "joueur": r["joueur"], "cote": r["Cote"],
-                     "mise": MISE, "statut": "En attente", "gain": 0.0}
+                     "mise": ui.unites(float(r["p_bot"]), float(r["Cote"])) * ui.VALEUR_UNITE, "statut": "En attente", "gain": 0.0}
                     for _, r in top.iterrows() if (aujourdhui.isoformat(), r["Match"], r["Sélection"]) not in deja]
         if nouveaux:
             bk = pd.concat([bk, pd.DataFrame(nouveaux)], ignore_index=True)

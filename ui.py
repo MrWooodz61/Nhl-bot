@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import html
 
+import numpy as np
 import pandas as pd
 import streamlit as st
 
@@ -67,6 +68,51 @@ header[data-testid="stHeader"] {{ background:transparent; }}
 
 # Exportés pour app.py / nfl.py
 VERT_TXT, ROUGE_TXT = "#3DDC97", ROUGE
+
+
+VALEUR_UNITE = 10.0      # 1 unité = 1 % de la bankroll de départ (1000 $)
+UNITE_MIN, UNITE_MAX = 0.5, 3.0
+
+
+def unites(p: float, cote_us: float) -> float:
+    """Taille de la mise en unités : quart de Kelly, arrondi au 0.5, entre 0.5 et 3 unités."""
+    try:
+        d = 1 + 100 / -cote_us if cote_us < 0 else 1 + cote_us / 100
+        f = (p * d - 1) / (d - 1)          # fraction de Kelly
+    except (TypeError, ZeroDivisionError):
+        return UNITE_MIN
+    if p * d - 1 > 0.12:                   # « edge trop beau » : probablement une erreur, mise minimale
+        return UNITE_MIN
+    u = round(f / 4 * 100 * 2) / 2         # quart de Kelly, en % de bankroll = unités
+    return float(min(UNITE_MAX, max(UNITE_MIN, u)))
+
+
+def fmt_u(u) -> str:
+    u = float(u)
+    return f"{u:g} unité{'s' if u > 1 else ''}"
+
+
+# Sites où on ne peut pas parier au Québec (bourses, marchés de prédiction, fantasy) : leurs prix sont ignorés
+SITES_IGNORES = ("kalshi", "polymarket", "prophet", "novig", "sporttrade", "betfair", "matchbook", "smarkets",
+                 "prizepicks", "underdog", "sleeper", "dabble", "betr", "_za", "_au")
+ECART_MAX = 0.04   # une cote qui s'éloigne de plus de 4 points de % du consensus est probablement périmée
+
+
+def nettoyer_cotes(df: pd.DataFrame, cles: list[str], cols=("cote",)) -> pd.DataFrame:
+    """Retire les sites ignorés et les cotes aberrantes (souvent périmées) qui créent de faux « edge trop beau »."""
+    if df is None or df.empty or "book" not in df:
+        return df
+    df = df[~df["book"].astype(str).str.lower().apply(lambda b: any(x in b for x in SITES_IGNORES))].copy()
+    if df.empty:
+        return df
+    imp = lambda c: (-c / (-c + 100)) if c < 0 else 100 / (c + 100)
+    cles = [k for k in cles if k in df]
+    for col in cols:
+        p = df[col].apply(lambda c: imp(float(c)) if pd.notna(c) else np.nan)
+        med = p.groupby([df[k].astype(str) for k in cles]).transform("median")
+        n = p.groupby([df[k].astype(str) for k in cles]).transform("count")
+        df.loc[(n >= 3) & ((p - med).abs() > ECART_MAX), col] = np.nan
+    return df.dropna(subset=list(cols), how="all")
 
 
 def style():
@@ -137,6 +183,9 @@ def carte_pick(r: pd.Series, mon_site: str | None, quand: str, icone: str, atten
         btn_site = (f'<div class="btn {cls}"><div class="lbl">{e(mon_site)}</div>'
                     f'<div class="val">{us(r.get("Cote mon site"))}</div></div>')
     alerte = f'<div class="alerte">⚠️ {e(r["Note"])}</div>' if str(r.get("Note") or "").strip() else ""
+    u = unites(float(r["p_bot"]), float(r["Cote"]))
+    ligne_mise = "" if attenue else (f'<div class="pied"><span>Mise conseillée</span>'
+                                     f'<span><b>{fmt_u(u)}</b> ({u * VALEUR_UNITE:.0f} $)</span></div>')
     st.markdown(f"""<div class="carte{' attenue' if attenue else ''}">
 <div class="bande"><span>{icone} <b>{e(r["Match"])}</b></span><span>{e(quand)}</span></div>
 <div class="corps">
@@ -150,6 +199,7 @@ def carte_pick(r: pd.Series, mon_site: str | None, quand: str, icone: str, atten
 </div>
 <div class="pied"><span>Chances : bot {float(r["p_bot"]):.0%} · marché {float(r["p_marche"]):.0%}</span>
 <span>Avantage <b>{float(r["Edge"]):+.1%}</b></span></div>
+{ligne_mise}
 {alerte}
 </div></div>""", unsafe_allow_html=True)
 
@@ -188,7 +238,7 @@ def carte_resultat(r: pd.Series, icone: str):
 <div class="bande"><span>{icone} <b>{e(r.get("match", ""))}</b></span><span>{e(r.get("date", ""))}</span></div>
 <div class="corps">{verdict}
 <div class="pari">{e(titre)}</div>
-<div class="explic">{e(sous_titre)} · cote {us(r.get("cote"))} · mise {float(r.get("mise", 0) or 0):.0f} $</div>
+<div class="explic">{e(sous_titre)} · cote {us(r.get("cote"))} · mise {float(r.get("mise", 0) or 0) / VALEUR_UNITE:g} u ({float(r.get("mise", 0) or 0):.0f} $)</div>
 </div></div>""", unsafe_allow_html=True)
 
 
@@ -227,10 +277,10 @@ def page_resultats(bk: pd.DataFrame, icone: str, sauvegarde: bool, depart: float
     coul = lambda x: VERT_TXT if (x or 0) > 0 else ROUGE_TXT if (x or 0) < 0 else None
     st.markdown("**Bilan**")
     stats([("Réussite semaine", pct(taux_sem), None),
-           ("Profit semaine", f"{profit_sem:+.2f} $", coul(profit_sem)),
+           ("Profit semaine", f"{profit_sem / VALEUR_UNITE:+.1f} u · {profit_sem:+.0f} $", coul(profit_sem)),
            ("ROI semaine", "—" if roi_sem is None else f"{roi_sem:+.1%}", coul(roi_sem))])
     stats([("Réussite totale", f"{pct(taux_tot)} ({g_tot}/{n_tot})", None),
-           ("Profit total", f"{profit_tot:+.2f} $", coul(profit_tot)),
+           ("Profit total", f"{profit_tot / VALEUR_UNITE:+.1f} u · {profit_tot:+.0f} $", coul(profit_tot)),
            ("ROI total", "—" if roi_tot is None else f"{roi_tot:+.1%}", coul(roi_tot))])
     if not fini.empty:
         par_jour = (fini.groupby("date")

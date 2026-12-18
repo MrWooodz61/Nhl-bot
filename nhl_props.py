@@ -407,15 +407,23 @@ def build_reports(day: date, markets: list[str], odds_key: str | None,
     events = odds.events() if odds else []
 
     reports = []
-    for g in nhl.games_on(day):
-        teams = {}
-        for side in ("awayTeam", "homeTeam"):
-            t = g[side]
-            name = team_full_name(t)
-            injuries = injuries_by_team.get(norm(name), [])
-            injured_names = {norm(i.player) for i in injuries if i.status.lower() != "day-to-day"}
-            goalies, probable, conf, note = goalie_outlook(nhl, t["abbrev"], day, season, injured_names)
-            teams[side] = TeamReport(t["abbrev"], name, probable, conf, note, goalies, injuries)
+    games = nhl.games_on(day)
+
+    def equipe(t):
+        name = team_full_name(t)
+        injuries = injuries_by_team.get(norm(name), [])
+        injured_names = {norm(i.player) for i in injuries if i.status.lower() != "day-to-day"}
+        goalies, probable, conf, note = goalie_outlook(nhl, t["abbrev"], day, season, injured_names)
+        return TeamReport(t["abbrev"], name, probable, conf, note, goalies, injuries)
+
+    # Gardiens des deux équipes de chaque match : 4 équipes à la fois (plus rapide, sans fâcher l'API)
+    from concurrent.futures import ThreadPoolExecutor
+    toutes = [g[side] for g in games for side in ("awayTeam", "homeTeam")]
+    with ThreadPoolExecutor(max_workers=4) as ex:
+        rapports_eq = dict(zip([id(t) for t in toutes], ex.map(equipe, toutes)))
+
+    for g in games:
+        teams = {side: rapports_eq[id(g[side])] for side in ("awayTeam", "homeTeam")}
 
         start = datetime.fromisoformat(g["startTimeUTC"].replace("Z", "+00:00")).astimezone(TZ)
         report = GameReport(g["id"], start.strftime("%H:%M"), teams["awayTeam"], teams["homeTeam"])

@@ -372,6 +372,7 @@ def page(cle: str, get_json, gh_lire, gh_ecrire, secret, sp: str = "NFL"):
     # ---- candidats
     cts = cotes(cle, sp, tuple((m["vis"], m["dom"], m["nom_vis"], m["nom_dom"]) for _, m in a_venir.iterrows()),
                 get_json) if not a_venir.empty else pd.DataFrame()
+    cts = ui.nettoyer_cotes(cts, ["match", "marche", "sel", "point"])
     with reglages:
         mon_site = st.session_state["choisir_mon_site"](list(cts["book"]) if not cts.empty else [], f"site_{sp}")
     jouable = st.session_state["jouable"]
@@ -445,6 +446,7 @@ def page(cle: str, get_json, gh_lire, gh_ecrire, secret, sp: str = "NFL"):
         sj = nbp.stats_joueurs(ids, get_json, en_parallele)
         cp = nbp.cotes_props(cle, tuple((m["vis"], m["dom"], m["nom_vis"], m["nom_dom"]) for _, m in a_venir.iterrows()),
                              get_json)
+        cp = ui.nettoyer_cotes(cp, ["match", "marche", "joueur", "point"], cols=("plus", "moins"))
         absents = set()
         if not bl.empty:
             absents = {nbp.norm(j) for j, stt in zip(bl["joueur"], bl["statut"]) if str(stt).lower() in STATUTS_ABSENT}
@@ -499,7 +501,8 @@ def page(cle: str, get_json, gh_lire, gh_ecrire, secret, sp: str = "NFL"):
         cand["Note"] = [(("edge trop beau, revérifier la cote" if e > EDGE_SUSPECT else "") +
                          (" · " + n if n else "")).strip(" ·") for e, n in zip(cand["Edge"], cand["note_qb"])]
         cand["Jouable"] = [jouable(c, mn) for c, mn in zip(cand["Cote mon site"], cand["Cote min."])]
-        ok = cand[(cand["Cote"] >= COTE_MIN_US) & (cand["Cote"] <= COTE_MAX_US) & (cand["Edge"] >= cand["edge_min"])]
+        ok = cand[(cand["Cote"] >= COTE_MIN_US) & (cand["Cote"] <= COTE_MAX_US) & (cand["Edge"] >= cand["edge_min"])
+                  & (cand["Edge"] <= EDGE_SUSPECT)]   # « trop beau » = probablement une erreur
         top = pd.concat([ok[ok["type"] == "équipe"].sort_values("Edge", ascending=False).drop_duplicates("Match"),
                          ok[ok["type"] == "prop"].sort_values("Edge", ascending=False).drop_duplicates("joueur")]
                         ).sort_values("Edge", ascending=False).head(NB_PICKS)
@@ -526,7 +529,8 @@ def page(cle: str, get_json, gh_lire, gh_ecrire, secret, sp: str = "NFL"):
         elif top.empty:
             ui.vide("Le marché est juste", "Aucun pari ne passe les règles. Les plus proches :")
             st.write("")
-            ui.cartes(cand.sort_values("Edge", ascending=False).head(3), mon_site, "Quand", ico, attenue=True)
+            ui.cartes(cand[cand["Edge"] <= EDGE_SUSPECT].sort_values("Edge", ascending=False).head(3),
+                      mon_site, "Quand", ico, attenue=True)
         else:
             ui.cartes(top, mon_site, "Quand", ico)
             st.caption(f"Vérifie que les {cfg['cle_txt']}s jouent avant de miser.")
@@ -554,7 +558,7 @@ def page(cle: str, get_json, gh_lire, gh_ecrire, secret, sp: str = "NFL"):
             deja = set(zip(bk["match"], bk["selection"].astype(str), bk["date_espn"].astype(str)))
             nouveaux = [{"date": aujourdhui.isoformat(), "date_espn": r["date_espn"], "match": r["Match"],
                          "marche": r["Marché"], "selection": r["Sélection"], "point": r["point"],
-                         "cote": r["Cote"], "mise": MISE, "statut": "En attente", "gain": 0.0,
+                         "cote": r["Cote"], "mise": ui.unites(float(r["p_bot"]), float(r["Cote"])) * ui.VALEUR_UNITE, "statut": "En attente", "gain": 0.0,
                          "joueur": r.get("joueur"), "stat": r.get("stat")}
                         for _, r in top.iterrows() if (r["Match"], r["Sélection"], str(r["date_espn"])) not in deja]
             if nouveaux:
