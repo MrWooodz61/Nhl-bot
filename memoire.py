@@ -41,7 +41,7 @@ def texte_id(x) -> str:
     return str(x)
 
 
-def feuilles(ids: list[str], fichier: str, lire_une, en_parallele, max_nouvelles: int = 80) -> pd.DataFrame:
+def feuilles(ids: list[str], fichier: str, lire_une, en_parallele, max_nouvelles: int = 40) -> pd.DataFrame:
     """Lignes joueurs des feuilles de match demandées. Les feuilles déjà lues viennent de GitHub ;
     on lit au plus max_nouvelles feuilles manquantes par chargement (les plus récentes d'abord)."""
     ids = [texte_id(i) for i in ids]

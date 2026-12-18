@@ -318,6 +318,7 @@ def page(cle: str, get_json, gh_lire, gh_ecrire, secret):
             historique.clear()
             st.rerun()
 
+    ui.etape("UFC historique")
     hist = historique(aujourdhui.isoformat(), get_json)
     if hist.empty:
         st.error("Impossible de charger les combats UFC depuis ESPN. Réessaie plus tard.")
@@ -332,6 +333,7 @@ def page(cle: str, get_json, gh_lire, gh_ecrire, secret):
             fiches[fid] = fiche_combattant(passes, fid)
         return fiches[fid]
 
+    ui.etape("UFC cotes")
     c = cotes_ufc(cle, (aujourdhui + timedelta(days=JOURS_COTES)).isoformat(), get_json)
     c = ui.nettoyer_cotes(c, ["combat", "marche", "sel", "point"])
     with reglages:
@@ -502,6 +504,7 @@ def page(cle: str, get_json, gh_lire, gh_ecrire, secret):
                     "Méthode": x["methode"], "Round": int(x["round"]) if pd.notna(x["round"]) else "", "Temps": x["temps"]}
                     for _, x in f.iterrows()]), hide_index=True, width="stretch")
 
+    ui.etape("UFC bankroll")
     with t_bank:
         bk, sha = gh_lire(FICHIER_BANKROLL)
         if bk.empty:

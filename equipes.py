@@ -104,7 +104,7 @@ def lire_match(ev: dict) -> dict | None:
 
 # ---------------------------------------------------------------- données (cache)
 
-def en_parallele(fn, elements, travailleurs: int = 8) -> list:
+def en_parallele(fn, elements, travailleurs: int = 4) -> list:
     from concurrent.futures import ThreadPoolExecutor
     with ThreadPoolExecutor(max_workers=travailleurs) as ex:
         return list(ex.map(fn, elements))
@@ -334,18 +334,22 @@ def page(cle: str, get_json, gh_lire, gh_ecrire, secret, sp: str = "NFL"):
                 module_props(sp).cotes_props.clear()
             st.rerun()
 
+    ui.etape("saison")
     saison = charger_saison(aujourdhui.isoformat(), sp, get_json)
     if saison.empty:
         st.error(f"Impossible de charger la saison {sp} depuis ESPN. Réessaie plus tard.")
         return
     forces, adv, sigma, stats, moy_eq, sd_total = construire_modele(saison, sp)
+    ui.etape("à venir")
     a_venir = matchs_a_venir(aujourdhui.isoformat(), sp, get_json)
 
     # Quart habituel = celui qui a lancé le plus de passes lors des 3 derniers matchs de l'équipe
     derniers = set()
     for e in set(a_venir["dom"]) | set(a_venir["vis"]) if not a_venir.empty else set():
         derniers |= set(saison[(saison["dom"] == e) | (saison["vis"] == e)].tail(3)["id"])
+    ui.etape("joueurs clés")
     qbs = joueurs_cles(tuple(sorted(derniers)), sp, get_json)
+    ui.etape("blessés")
     bl = blessures(sp, get_json)
     nom_vers_abbr = {}
     for _, m in pd.concat([saison, a_venir]).iterrows():
@@ -372,6 +376,7 @@ def page(cle: str, get_json, gh_lire, gh_ecrire, secret, sp: str = "NFL"):
         return ", ".join(noms), " · ".join(statuts), pen
 
     # ---- candidats
+    ui.etape("cotes")
     cts = cotes(cle, sp, tuple((m["vis"], m["dom"], m["nom_vis"], m["nom_dom"]) for _, m in a_venir.iterrows()),
                 get_json) if not a_venir.empty else pd.DataFrame()
     cts = ui.nettoyer_cotes(cts, ["match", "marche", "sel", "point"])
@@ -436,7 +441,33 @@ def page(cle: str, get_json, gh_lire, gh_ecrire, secret, sp: str = "NFL"):
                                   "Cote mon site": int(chez_moi["cote"].iloc[0]) if not chez_moi.empty else None,
                                   "note_qb": note_qb, "type": "équipe", "joueur": None, "stat": None})
 
-    # ---- player props (NBA)
+    def calculer(candidats):
+        cand = pd.DataFrame(candidats)
+        top = pd.DataFrame()
+        if not cand.empty:
+            cand["Edge"] = cand["p_bot"] * cand["Cote"].apply(cote_en_decimal) - 1
+            cand["edge_min"] = np.where(cand["type"] == "prop", EDGE_MIN_PROP, EDGE_MIN)
+            cand["Cote min."] = [proba_vers_us(min(0.999, p / (1 + e))) for p, e in zip(cand["p_bot"], cand["edge_min"])]
+            cand["Note"] = [(("edge trop beau, revérifier la cote" if e > EDGE_SUSPECT else "") +
+                             (" · " + n if n else "")).strip(" ·") for e, n in zip(cand["Edge"], cand["note_qb"])]
+            cand["Jouable"] = [jouable(c, mn) for c, mn in zip(cand["Cote mon site"], cand["Cote min."])]
+            ok = cand[(cand["Cote"] >= COTE_MIN_US) & (cand["Cote"] <= COTE_MAX_US) & (cand["Edge"] >= cand["edge_min"])
+                      & (cand["Edge"] <= EDGE_SUSPECT)]   # « trop beau » = probablement une erreur
+            top = pd.concat([ok[ok["type"] == "équipe"].sort_values("Edge", ascending=False).drop_duplicates("Match"),
+                             ok[ok["type"] == "prop"].sort_values("Edge", ascending=False).drop_duplicates("joueur")]
+                            ).sort_values("Edge", ascending=False).head(NB_PICKS)
+        return cand, top
+
+    # Aperçu rapide : les picks des matchs s'affichent pendant que les props des joueurs se chargent
+    apercu = st.empty()
+    if avec_props and not a_venir.empty:
+        _, top0 = calculer(candidats)
+        with apercu.container():
+            st.caption("⏳ Picks des matchs prêts. Props des joueurs en chargement…")
+            if not top0.empty:
+                ui.cartes(top0, mon_site, "Quand", ico)
+
+    # ---- player props (NBA, NFL)
     lignes_props = []
     if avec_props and not a_venir.empty:
         nbp = module_props(sp)
@@ -445,7 +476,9 @@ def page(cle: str, get_json, gh_lire, gh_ecrire, secret, sp: str = "NFL"):
         for e in eqs:
             recents |= set(saison[(saison["dom"] == e) | (saison["vis"] == e)].tail(nbp.NB_MATCHS)["id"])
         ids = [i for i in saison["id"] if i in recents]
+        ui.etape("stats props")
         sj = nbp.stats_joueurs(tuple(ids), get_json, en_parallele)
+        ui.etape("cotes props")
         cp = nbp.cotes_props(cle, tuple((m["vis"], m["dom"], m["nom_vis"], m["nom_dom"]) for _, m in a_venir.iterrows()),
                              get_json)
         cp = ui.nettoyer_cotes(cp, ["match", "marche", "joueur", "point"], cols=("plus", "moins"))
@@ -494,20 +527,9 @@ def page(cle: str, get_json, gh_lire, gh_ecrire, secret, sp: str = "NFL"):
                                       "Sous-titre": f"Stat du joueur · moyenne {moy:.1f} · {au_dessus}/{len(hist)} matchs au-dessus",
                                       "type": "prop", "joueur": joueur, "stat": marche})
 
-    cand = pd.DataFrame(candidats)
-    top = pd.DataFrame()
-    if not cand.empty:
-        cand["Edge"] = cand["p_bot"] * cand["Cote"].apply(cote_en_decimal) - 1
-        cand["edge_min"] = np.where(cand["type"] == "prop", EDGE_MIN_PROP, EDGE_MIN)
-        cand["Cote min."] = [proba_vers_us(min(0.999, p / (1 + e))) for p, e in zip(cand["p_bot"], cand["edge_min"])]
-        cand["Note"] = [(("edge trop beau, revérifier la cote" if e > EDGE_SUSPECT else "") +
-                         (" · " + n if n else "")).strip(" ·") for e, n in zip(cand["Edge"], cand["note_qb"])]
-        cand["Jouable"] = [jouable(c, mn) for c, mn in zip(cand["Cote mon site"], cand["Cote min."])]
-        ok = cand[(cand["Cote"] >= COTE_MIN_US) & (cand["Cote"] <= COTE_MAX_US) & (cand["Edge"] >= cand["edge_min"])
-                  & (cand["Edge"] <= EDGE_SUSPECT)]   # « trop beau » = probablement une erreur
-        top = pd.concat([ok[ok["type"] == "équipe"].sort_values("Edge", ascending=False).drop_duplicates("Match"),
-                         ok[ok["type"] == "prop"].sort_values("Edge", ascending=False).drop_duplicates("joueur")]
-                        ).sort_values("Edge", ascending=False).head(NB_PICKS)
+    ui.etape("calcul")
+    cand, top = calculer(candidats)
+    apercu.empty()
 
     noms_onglets = ["Top picks", "Résultats", "Matchs", "Bankroll", "Blessés", "Forces"] + (["Props"] if avec_props else [])
     onglets = st.tabs(noms_onglets)
@@ -546,6 +568,7 @@ def page(cle: str, get_json, gh_lire, gh_ecrire, secret, sp: str = "NFL"):
         else:
             st.info(f"Aucun match {sp} dans les {cfg['jours']} prochains jours.")
 
+    ui.etape("bankroll")
     with t_bank:
         bk, sha = gh_lire(FICHIER_BANKROLL)
         if bk.empty:

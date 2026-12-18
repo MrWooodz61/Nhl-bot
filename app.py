@@ -134,7 +134,7 @@ def en_parallele(fn, elements, travailleurs: int = 4) -> list:
         return list(ex.map(fn, elements))
 
 
-MAX_FEUILLES = 120   # feuilles de match lues par chargement (le reste vient aux visites suivantes)
+MAX_FEUILLES = 40   # feuilles de match lues par chargement (le reste vient aux visites suivantes)
 
 
 @st.cache_data(ttl=6 * 3600, show_spinner="Chargement de la saison (rapide après la 1re fois)…")
@@ -500,7 +500,8 @@ def demarrer_prechauffage(cle_):
     return True
 
 
-demarrer_prechauffage(cle)
+# Préchargement en arrière-plan désactivé : il se battait avec ton propre chargement (log du 17 déc.)
+# demarrer_prechauffage(cle)
 
 import ui
 ui.style()
@@ -516,6 +517,7 @@ except AttributeError:   # vieille version de Streamlit
     sport = st.radio("Sport", SPORTS_MENU, horizontal=True, label_visibility="collapsed")
 st.session_state["choisir_mon_site"] = choisir_mon_site
 st.session_state["jouable"] = jouable
+ui.etape("menu")
 if sport == "📊 Bilan":
     # Bilan des 4 sports ensemble : misé, profit, ROI, réussite
     fichiers = {"🏒 LNH": "bankroll_lnh.csv", "🏈 NFL": "bankroll_nfl.csv",
@@ -561,6 +563,7 @@ if sport != "🏒 LNH":
     except Exception as err:   # affiche l'erreur au lieu de planter en silence
         st.error(f"La page {sport} a rencontré une erreur. Fais une capture et envoie-la à Claude.")
         st.exception(err)
+    ui.etape(None)
     st.stop()
 
 reglages = st.expander("⚙️ Réglages")
@@ -580,12 +583,15 @@ if not cle:
     st.error("Ajoute PROPLINE_API_KEY dans les Secrets de l'app.")
     st.stop()
 
+ui.etape("LNH saison")
 saison, departs = charger_saison(aujourdhui.isoformat())
 if saison.empty:
     st.error("Impossible de charger la saison depuis l'API de la NHL. Réessaie plus tard.")
     st.stop()
+ui.etape("LNH modèle")
 forces, adv, sigma, effets, noms = construire_modele(saison, departs)
 
+ui.etape("LNH gardiens")
 reps, restantes = rapports_du_jour(aujourdhui.isoformat(), avec_props, cle)
 if not reps:
     st.info("Aucun match de la LNH aujourd'hui.")
@@ -597,6 +603,7 @@ for m in reps:
         gid = next((g.player_id for g in t.goalies if g.name == t.probable_goalie), None)
         partant[t.abbrev] = (t.probable_goalie, effets.get(gid, 0.0), t.goalie_confidence)
 
+ui.etape("LNH cotes")
 cotes = cotes_du_jour(cle, tuple((m.away.abbrev, m.home.abbrev, m.away.name, m.home.name) for m in reps))
 tot = cotes_totaux(cle, tuple((m.away.abbrev, m.home.abbrev, m.away.name, m.home.name) for m in reps))
 cotes = ui.nettoyer_cotes(cotes, ["match", "equipe"])
@@ -635,6 +642,7 @@ for m in reps:
                            "enregistre": datetime.now(TZ).strftime("%H:%M")})
 
 # --- Top picks : gagnant + totaux + puck line + props
+ui.etape("LNH picks")
 etats = etat_matchs(aujourdhui.isoformat())
 pas_commence = {m for m, e in etats.items() if e in ("FUT", "PRE")}
 candidats = []
@@ -757,6 +765,7 @@ with tab_top:
         st.caption("Cote min. = la pire cote acceptable. Vérifie que les gardiens sont confirmés avant de miser.")
     ui.heure_analyse(TZ)
 
+ui.etape("LNH bankroll")
 with tab_bankroll:
     bk, sha_bk = gh_lire("bankroll_lnh.csv")
     if bk.empty:
@@ -892,3 +901,5 @@ with tab_journal:
             if best["Poids modèle"] == 0:
                 st.warning("Le marché seul fait mieux : ton modèle n'ajoute rien par-dessus les cotes pour l'instant.")
         st.download_button("Télécharger le journal (CSV)", journal.to_csv(index=False), "journal_paris_lnh.csv")
+
+ui.etape(None)

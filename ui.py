@@ -116,6 +116,18 @@ def nettoyer_cotes(df: pd.DataFrame, cles: list[str], cols=("cote",)) -> pd.Data
     return df.dropna(subset=list(cols), how="all")
 
 
+_CHRONO = {"t": None, "nom": None}
+
+
+def etape(nom: str) -> None:
+    """Écrit dans le log combien de temps a pris l'étape précédente (pour trouver ce qui est lent)."""
+    import time as _t
+    maintenant = _t.time()
+    if _CHRONO["t"] is not None and _CHRONO["nom"]:
+        print(f"[chrono] {_CHRONO['nom']} : {maintenant - _CHRONO['t']:.1f} s", flush=True)
+    _CHRONO["t"], _CHRONO["nom"] = maintenant, nom
+
+
 def style():
     st.markdown(CSS, unsafe_allow_html=True)
 

@@ -73,7 +73,7 @@ def stats_joueurs(ids_ordonnes: list[str], _get_json, _en_parallele) -> pd.DataF
     ids = [memoire.texte_id(i) for i in ids_ordonnes]
     df = memoire.feuilles(ids, "cache_joueurs_nfl.csv",
                           lambda mid: lire_boxscore(_get_json(f"{ESPN}/summary", {"event": mid}) or {}),
-                          _en_parallele)
+                          _en_parallele, max_nouvelles=24)   # feuilles NFL lourdes : 24 par chargement
     if df.empty:
         return df
     ordre = {m: k for k, m in enumerate(ids)}
