@@ -1,4 +1,4 @@
-"""Look « app de paris » : style, en-tête et cartes de picks."""
+"""Look « app de paris » (vert foncé + jaune), simple à lire : un pick = une carte = une décision."""
 from __future__ import annotations
 
 import html
@@ -6,50 +6,67 @@ import html
 import pandas as pd
 import streamlit as st
 
-VERT, ROUGE, JAUNE = "#00D26A", "#FF4D5E", "#FFC53D"
+VERT_FONCE, VERT, JAUNE, ROUGE = "#126E51", "#14A06F", "#FFDF1B", "#E5484D"
+FOND, CARTE, CASE, GRIS = "#1B1D1F", "#26292C", "#33373B", "#9BA1A6"
 
 CSS = f"""
 <style>
-.stApp {{ background:#0D1117; color:#F0F6FC; }}
-.block-container {{ padding-top: 1.2rem; padding-bottom: 4rem; max-width: 760px; }}
-header[data-testid="stHeader"] {{ background: transparent; }}
-.entete {{ display:flex; align-items:center; justify-content:space-between; margin-bottom:.4rem; }}
-.entete .logo {{ font-size:1.55rem; font-weight:800; letter-spacing:-.02em; }}
-.entete .logo span {{ color:{VERT}; }}
-.entete .date {{ color:#8B949E; font-size:.8rem; text-align:right; }}
-.bandeau {{ background:#161B22; border:1px solid #232A33; border-radius:12px; padding:.55rem .8rem;
-           color:#8B949E; font-size:.78rem; margin:.2rem 0 .8rem; }}
-.carte {{ background:#161B22; border:1px solid #232A33; border-radius:16px; padding:14px 16px; margin:0 0 12px; }}
-.carte.jouable {{ border-color:{VERT}55; box-shadow:0 0 0 1px {VERT}22 inset; }}
-.carte.attenue {{ opacity:.6; }}
-.haut {{ display:flex; justify-content:space-between; align-items:center; color:#8B949E; font-size:.78rem; }}
-.match {{ font-weight:600; color:#C9D1D9; }}
-.marche {{ text-transform:uppercase; letter-spacing:.06em; font-size:.68rem; color:#8B949E; margin-top:10px; }}
-.selection {{ font-size:1.25rem; font-weight:800; margin:2px 0 10px; color:#F0F6FC; }}
-.ligne-cotes {{ display:flex; gap:8px; flex-wrap:wrap; }}
-.cote {{ flex:1; min-width:96px; background:#0D1117; border:1px solid #232A33; border-radius:12px; padding:8px 10px; }}
-.cote .lbl {{ font-size:.66rem; color:#8B949E; text-transform:uppercase; letter-spacing:.05em; }}
-.cote .val {{ font-size:1.15rem; font-weight:800; color:#F0F6FC; }}
-.cote .sub {{ font-size:.7rem; color:#8B949E; }}
-.cote.ok {{ border-color:{VERT}; }} .cote.ok .val {{ color:{VERT}; }}
-.cote.ko {{ border-color:{ROUGE}66; }} .cote.ko .val {{ color:{ROUGE}; }}
-.barre {{ height:8px; background:#0D1117; border-radius:99px; position:relative; margin:12px 0 4px; overflow:hidden; }}
-.barre .bot {{ position:absolute; left:0; top:0; bottom:0; background:{VERT}; border-radius:99px; }}
-.barre .mkt {{ position:absolute; top:-2px; bottom:-2px; width:2px; background:#F0F6FC; }}
-.legende {{ display:flex; justify-content:space-between; font-size:.72rem; color:#8B949E; }}
-.badge {{ display:inline-block; padding:2px 8px; border-radius:99px; font-size:.7rem; font-weight:700; }}
-.badge.edge {{ background:{VERT}22; color:{VERT}; }}
-.badge.neg {{ background:{ROUGE}22; color:{ROUGE}; }}
-.note {{ margin-top:8px; font-size:.74rem; color:{JAUNE}; }}
+.stApp {{ background:{FOND}; color:#F2F2F2; }}
+.block-container {{ padding-top:.6rem; padding-bottom:4rem; max-width:720px; }}
+header[data-testid="stHeader"] {{ background:transparent; }}
+
+/* En-tête vert */
+.entete {{ background:linear-gradient(90deg,{VERT_FONCE},#0E5A42); border-radius:14px; padding:12px 16px;
+          display:flex; justify-content:space-between; align-items:center; margin:2.2rem 0 .7rem; }}
+.entete .logo {{ font-size:1.4rem; font-weight:900; color:#fff; letter-spacing:-.02em; }}
+.entete .logo span {{ color:{JAUNE}; }}
+.entete .date {{ color:#D7F2E6; font-size:.75rem; text-align:right; line-height:1.3; }}
+
+/* Choix du sport et onglets en jaune */
+[data-testid="stButtonGroup"] button {{ border-radius:999px !important; }}
+[data-testid="stButtonGroup"] button[aria-checked="true"] {{ background:{JAUNE} !important; border-color:{JAUNE} !important; }}
+[data-testid="stButtonGroup"] button[aria-checked="true"] p {{ color:#111 !important; font-weight:800; }}
+[data-testid="stTab"][aria-selected="true"] p {{ color:{JAUNE} !important; font-weight:800; }}
+[data-baseweb="tab-highlight"] {{ background-color:{JAUNE} !important; }}
+[data-testid="stBaseButton-secondary"] {{ background:{CASE} !important; border:none !important; }}
+[data-testid="stExpander"] details {{ background:{CARTE}; border:none !important; border-radius:12px; }}
+
+/* Cartes de picks */
+.carte {{ background:{CARTE}; border-radius:14px; margin:0 0 12px; overflow:hidden; }}
+.carte .bande {{ background:#30343A; padding:8px 14px; display:flex; justify-content:space-between;
+                font-size:.78rem; color:{GRIS}; }}
+.carte .bande b {{ color:#F2F2F2; font-weight:700; }}
+.carte .corps {{ padding:12px 14px 14px; }}
+.verdict {{ display:inline-block; font-size:.72rem; font-weight:900; letter-spacing:.06em; padding:3px 10px;
+           border-radius:6px; margin-bottom:8px; }}
+.verdict.go {{ background:{VERT}; color:#fff; }}
+.verdict.non {{ background:{ROUGE}; color:#fff; }}
+.verdict.info {{ background:{CASE}; color:{GRIS}; }}
+.pari {{ font-size:1.3rem; font-weight:900; color:#fff; line-height:1.2; }}
+.explic {{ font-size:.8rem; color:{GRIS}; margin:2px 0 12px; }}
+.cotes {{ display:flex; gap:8px; }}
+.btn {{ flex:1; background:{CASE}; border-radius:8px; padding:8px 6px; text-align:center; }}
+.btn .lbl {{ font-size:.66rem; color:{GRIS}; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }}
+.btn .val {{ font-size:1.15rem; font-weight:900; color:{JAUNE}; }}
+.btn.ok {{ background:{VERT}; }} .btn.ok .val, .btn.ok .lbl {{ color:#fff; }}
+.btn.ko {{ outline:2px solid {ROUGE}; }}
+.pied {{ display:flex; justify-content:space-between; margin-top:10px; font-size:.75rem; color:{GRIS}; }}
+.pied b {{ color:{JAUNE}; }}
+.alerte {{ margin-top:8px; font-size:.75rem; color:{JAUNE}; }}
+.attenue {{ opacity:.55; }}
+
+.bandeau {{ background:{CARTE}; border-radius:12px; padding:9px 12px; color:{GRIS}; font-size:.78rem; margin:.2rem 0 .8rem; }}
+.vide {{ background:{CARTE}; border-radius:14px; padding:18px; text-align:center; color:{GRIS}; margin-bottom:12px; }}
+.vide b {{ color:#fff; display:block; font-size:1.05rem; margin-bottom:4px; }}
 .stats {{ display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:12px; }}
-.stat {{ background:#161B22; border:1px solid #232A33; border-radius:14px; padding:10px 12px; }}
-.stat .lbl {{ font-size:.66rem; color:#8B949E; text-transform:uppercase; letter-spacing:.05em; }}
-.stat .val {{ font-size:1.15rem; font-weight:800; }}
-.vide {{ background:#161B22; border:1px dashed #2D333B; border-radius:16px; padding:18px; text-align:center; color:#8B949E; }}
-.vide b {{ color:#F0F6FC; display:block; font-size:1rem; margin-bottom:4px; }}
-div[data-testid="stTabs"] button p {{ font-weight:600; }}
+.stat {{ background:{CARTE}; border-radius:12px; padding:10px 12px; }}
+.stat .lbl {{ font-size:.66rem; color:{GRIS}; text-transform:uppercase; letter-spacing:.05em; }}
+.stat .val {{ font-size:1.1rem; font-weight:900; }}
 </style>
 """
+
+# Exportés pour app.py / nfl.py
+VERT_TXT, ROUGE_TXT = "#3DDC97", ROUGE
 
 
 def style():
@@ -73,35 +90,68 @@ def us(c):
     return f"+{c}" if c > 0 else str(c)
 
 
+def explication(marche: str, selection: str) -> tuple[str, str]:
+    """Titre en mots simples + petite explication du type de pari."""
+    m = str(marche)
+    if m == "Gagnant":
+        return f"{selection} gagne le match", "Pari sur le gagnant (prolongation comprise)"
+    if m == "Total":
+        try:
+            unite = "points" if float(selection.split()[-1]) > 20 else "buts"
+        except ValueError:
+            unite = ""
+        return f"{selection} {unite}".strip(), "Total des deux équipes, prolongation comprise"
+    if m in ("Puck line", "Écart"):
+        eq, pt = selection.split()[0], selection.split()[-1]
+        v = float(pt)
+        if v < 0:
+            return f"{eq} {pt}", f"{eq} doit gagner par {int(abs(v) + 0.5)} ou plus"
+        return f"{eq} {pt}", f"{eq} peut perdre par {int(v - 0.5)} et gagner quand même"
+    if m == "Rounds":
+        return selection, "Plus de 1.5 = le combat dépasse 2 min 30 du 2e round"
+    if m == "Prop":
+        return selection, "Stat du joueur dans le match (prolongation comprise)"
+    return selection, m.replace("_", " ")
+
+
 def carte_pick(r: pd.Series, mon_site: str | None, quand: str, icone: str, attenue: bool = False):
     e = lambda x: html.escape(str(x))
-    ok = r.get("Jouable") == "✅"
-    ko = r.get("Jouable") == "❌"
-    classes = "carte" + (" jouable" if ok else "") + (" attenue" if attenue else "")
-    p_bot, p_m = float(r["p_bot"]), float(r["p_marche"])
-    edge = float(r["Edge"])
-    cote_site = r.get("Cote mon site")
-    bloc_site = ""
+    jouable = r.get("Jouable")
+    titre, sous_titre = explication(r["Marché"], r["Sélection"])
+    if str(r.get("Sous-titre") or "").strip() and str(r.get("Sous-titre")) != "nan":
+        sous_titre = r["Sous-titre"]
+    if attenue:
+        verdict = '<span class="verdict info">PROCHE, MAIS NON</span>'
+    elif jouable == "✅":
+        verdict = f'<span class="verdict go">✅ JOUE-LE SUR {e(mon_site).upper()}</span>'
+    elif jouable == "❌":
+        verdict = f'<span class="verdict non">❌ COTE TROP BASSE SUR {e(mon_site).upper()}</span>'
+    elif mon_site:
+        verdict = f'<span class="verdict info">PAS OFFERT SUR {e(mon_site).upper()}</span>'
+    else:
+        verdict = '<span class="verdict go">PICK DU BOT</span>'
+
+    btn_site = ""
     if mon_site:
-        etat = "ok" if ok else "ko" if ko else ""
-        sous = "✅ Jouable" if ok else "❌ Trop bas" if ko else "Pas offert"
-        bloc_site = (f'<div class="cote {etat}"><div class="lbl">{e(mon_site)}</div>'
-                     f'<div class="val">{us(cote_site)}</div><div class="sub">{sous}</div></div>')
-    note = f'<div class="note">⚠️ {e(r["Note"])}</div>' if str(r.get("Note") or "").strip() else ""
-    st.markdown(f"""<div class="{classes}">
-<div class="haut"><span>{icone} <span class="match">{e(r["Match"])}</span></span><span>{e(quand)}</span></div>
-<div class="marche">{e(r["Marché"])}</div>
-<div class="selection">{e(r["Sélection"])}</div>
-<div class="ligne-cotes">
-  <div class="cote"><div class="lbl">Meilleure cote</div><div class="val">{us(r["Cote"])}</div><div class="sub">{e(r["Book"])}</div></div>
-  {bloc_site}
-  <div class="cote"><div class="lbl">Cote min.</div><div class="val">{us(r["Cote min."])}</div><div class="sub">à exiger</div></div>
+        cls = "ok" if jouable == "✅" else "ko" if jouable == "❌" else ""
+        btn_site = (f'<div class="btn {cls}"><div class="lbl">{e(mon_site)}</div>'
+                    f'<div class="val">{us(r.get("Cote mon site"))}</div></div>')
+    alerte = f'<div class="alerte">⚠️ {e(r["Note"])}</div>' if str(r.get("Note") or "").strip() else ""
+    st.markdown(f"""<div class="carte{' attenue' if attenue else ''}">
+<div class="bande"><span>{icone} <b>{e(r["Match"])}</b></span><span>{e(quand)}</span></div>
+<div class="corps">
+{verdict}
+<div class="pari">{e(titre)}</div>
+<div class="explic">{e(sous_titre)}</div>
+<div class="cotes">
+  {btn_site}
+  <div class="btn"><div class="lbl">Minimum à accepter</div><div class="val">{us(r["Cote min."])}</div></div>
+  <div class="btn"><div class="lbl">Meilleure · {e(r["Book"])}</div><div class="val">{us(r["Cote"])}</div></div>
 </div>
-<div class="barre"><div class="bot" style="width:{p_bot*100:.1f}%"></div><div class="mkt" style="left:{p_m*100:.1f}%"></div></div>
-<div class="legende"><span>Bot {p_bot:.0%} · Marché {p_m:.0%}</span>
-<span class="badge {'edge' if edge >= 0 else 'neg'}">Edge {edge:+.1%}</span></div>
-{note}
-</div>""", unsafe_allow_html=True)
+<div class="pied"><span>Chances : bot {float(r["p_bot"]):.0%} · marché {float(r["p_marche"]):.0%}</span>
+<span>Avantage <b>{float(r["Edge"]):+.1%}</b></span></div>
+{alerte}
+</div></div>""", unsafe_allow_html=True)
 
 
 def cartes(df: pd.DataFrame, mon_site, col_quand: str, icone: str, attenue: bool = False):
@@ -114,8 +164,99 @@ def vide(titre: str, txt: str = ""):
 
 
 def stats(items: list[tuple[str, str, str | None]]):
-    """items = [(libellé, valeur, couleur)]"""
     blocs = "".join(f'<div class="stat"><div class="lbl">{html.escape(l)}</div>'
-                    f'<div class="val" style="color:{c or "#F0F6FC"}">{html.escape(v)}</div></div>'
+                    f'<div class="val" style="color:{c or "#F2F2F2"}">{html.escape(v)}</div></div>'
                     for l, v, c in items)
     st.markdown(f'<div class="stats">{blocs}</div>', unsafe_allow_html=True)
+
+
+def carte_resultat(r: pd.Series, icone: str):
+    """Carte d'un pari fictif déjà réglé (ou en attente)."""
+    e = lambda x: html.escape(str(x))
+    statut = str(r.get("statut", ""))
+    gain = float(r.get("gain", 0) or 0)
+    if statut == "Gagné":
+        verdict = f'<span class="verdict go">✅ GAGNÉ · {gain:+.2f} $</span>'
+    elif statut == "Perdu":
+        verdict = f'<span class="verdict non">❌ PERDU · {gain:+.2f} $</span>'
+    elif statut in ("Remboursé", "Annulé"):
+        verdict = f'<span class="verdict info">↩ {e(statut.upper())} · 0 $</span>'
+    else:
+        verdict = '<span class="verdict info">⏳ EN ATTENTE</span>'
+    titre, sous_titre = explication(str(r.get("marche", "")), str(r.get("selection", "")))
+    st.markdown(f"""<div class="carte">
+<div class="bande"><span>{icone} <b>{e(r.get("match", ""))}</b></span><span>{e(r.get("date", ""))}</span></div>
+<div class="corps">{verdict}
+<div class="pari">{e(titre)}</div>
+<div class="explic">{e(sous_titre)} · cote {us(r.get("cote"))} · mise {float(r.get("mise", 0) or 0):.0f} $</div>
+</div></div>""", unsafe_allow_html=True)
+
+
+def page_resultats(bk: pd.DataFrame, icone: str, sauvegarde: bool, depart: float = 1000.0):
+    """Onglet Résultats : les picks d'hier avec gagné/perdu, puis les 7 derniers jours."""
+    from datetime import datetime, timedelta
+    from zoneinfo import ZoneInfo
+    if not sauvegarde:
+        vide("Résultats pas encore sauvegardés",
+             "Ajoute GITHUB_TOKEN et GITHUB_REPO dans les Secrets de Streamlit pour garder tes picks d'un jour à l'autre.")
+    if bk is None or bk.empty:
+        vide("Aucun pick enregistré pour l'instant", "Les Top picks de chaque jour arrivent ici le lendemain.")
+        return
+    auj = datetime.now(ZoneInfo("America/Toronto")).date()
+    hier = (auj - timedelta(days=1)).isoformat()
+    bk = bk.copy()
+    bk["date"] = bk["date"].astype(str)
+    h = bk[bk["date"] == hier]
+    reg = h[h["statut"].isin(["Gagné", "Perdu"])]
+    g = h["gain"].astype(float).sum() if len(h) else 0.0
+    couleur = VERT_TXT if g > 0 else ROUGE_TXT if g < 0 else None
+    # ---- Bilan : taux de réussite par jour, de la semaine et depuis le début
+    fini = bk[bk["statut"].isin(["Gagné", "Perdu"])].copy()
+
+    def resume(df):
+        n = len(df)
+        gagnes = int((df["statut"] == "Gagné").sum())
+        mise = df["mise"].astype(float).sum() if n else 0.0
+        profit = df["gain"].astype(float).sum() if n else 0.0
+        return n, gagnes, (gagnes / n if n else None), profit, (profit / mise if mise else None)
+
+    debut_semaine = (auj - timedelta(days=auj.weekday())).isoformat()   # depuis lundi
+    _, _, taux_sem, profit_sem, roi_sem = resume(fini[fini["date"] >= debut_semaine])
+    n_tot, g_tot, taux_tot, profit_tot, roi_tot = resume(fini)
+    pct = lambda x: "—" if x is None else f"{x:.0%}"
+    coul = lambda x: VERT_TXT if (x or 0) > 0 else ROUGE_TXT if (x or 0) < 0 else None
+    st.markdown("**Bilan**")
+    stats([("Réussite semaine", pct(taux_sem), None),
+           ("Profit semaine", f"{profit_sem:+.2f} $", coul(profit_sem)),
+           ("ROI semaine", "—" if roi_sem is None else f"{roi_sem:+.1%}", coul(roi_sem))])
+    stats([("Réussite totale", f"{pct(taux_tot)} ({g_tot}/{n_tot})", None),
+           ("Profit total", f"{profit_tot:+.2f} $", coul(profit_tot)),
+           ("ROI total", "—" if roi_tot is None else f"{roi_tot:+.1%}", coul(roi_tot))])
+    if not fini.empty:
+        par_jour = (fini.groupby("date")
+                        .apply(lambda d: pd.Series({"Picks": len(d),
+                                                    "Fiche": f"{(d['statut'] == 'Gagné').sum()}-{(d['statut'] == 'Perdu').sum()}",
+                                                    "Réussite": f"{(d['statut'] == 'Gagné').mean():.0%}",
+                                                    "Profit": f"{d['gain'].astype(float).sum():+.2f} $"}),
+                               include_groups=False)
+                        .sort_index(ascending=False).reset_index().rename(columns={"date": "Jour"}))
+        with st.expander("Réussite jour par jour"):
+            st.dataframe(par_jour, hide_index=True, width="stretch")
+        if n_tot < 100:
+            st.caption(f"Seulement {n_tot} picks réglés : il en faut au moins 100 à 200 avant de conclure "
+                       "que le bot est vraiment rentable.")
+
+    st.markdown("**Hier**")
+    stats([("Fiche", f"{(reg['statut'] == 'Gagné').sum()}-{(reg['statut'] == 'Perdu').sum()}", None),
+           ("Gain", f"{g:+.2f} $", couleur),
+           ("Solde", f"{depart + bk.loc[bk['statut'].isin(['Gagné', 'Perdu']), 'gain'].astype(float).sum():,.0f} $", None)])
+    if h.empty:
+        vide("Aucun pick hier")
+    else:
+        for _, r in h.iterrows():
+            carte_resultat(r, icone)
+    avant = bk[(bk["date"] < hier) & (bk["date"] >= (auj - timedelta(days=8)).isoformat())]
+    if not avant.empty:
+        with st.expander(f"Jours précédents ({len(avant)} picks)"):
+            for _, r in avant.sort_values("date", ascending=False).iterrows():
+                carte_resultat(r, icone)

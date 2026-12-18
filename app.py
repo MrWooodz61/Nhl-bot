@@ -418,35 +418,41 @@ MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août
         "novembre", "décembre"]
 ui.entete(f"{JOURS[aujourdhui.weekday()].capitalize()} {aujourdhui.day} {MOIS[aujourdhui.month - 1]}")
 
+SPORTS_MENU = ["🏒 LNH", "🏈 NFL", "🏀 NBA", "🥊 UFC"]
 try:
-    sport = st.segmented_control("Sport", ["🏒 LNH", "🏈 NFL"], default="🏒 LNH", label_visibility="collapsed") \
-        or "🏒 LNH"
+    sport = st.segmented_control("Sport", SPORTS_MENU, default="🏒 LNH", label_visibility="collapsed") or "🏒 LNH"
 except AttributeError:   # vieille version de Streamlit
-    sport = st.radio("Sport", ["🏒 LNH", "🏈 NFL"], horizontal=True, label_visibility="collapsed")
+    sport = st.radio("Sport", SPORTS_MENU, horizontal=True, label_visibility="collapsed")
 st.session_state["choisir_mon_site"] = choisir_mon_site
 st.session_state["jouable"] = jouable
-if sport == "🏈 NFL":
+if sport != "🏒 LNH":
     if not cle:
         st.error("Ajoute PROPLINE_API_KEY dans les Secrets de l'app.")
         st.stop()
-    import nfl
-    if st.button("🔄 Rafraîchir les données", key="refresh_nfl", width="stretch"):
-        st.cache_data.clear()
-        st.rerun()
     try:
-        nfl.page(cle, get_json, gh_lire, gh_ecrire, secret)
+        if sport == "🥊 UFC":
+            import ufc
+            ufc.page(cle, get_json, gh_lire, gh_ecrire, secret)
+        else:
+            import equipes
+            equipes.page(cle, get_json, gh_lire, gh_ecrire, secret, sp=sport.split()[-1])
     except Exception as err:   # affiche l'erreur au lieu de planter en silence
-        st.error("La page NFL a rencontré une erreur. Fais une capture et envoie-la à Claude.")
+        st.error(f"La page {sport} a rencontré une erreur. Fais une capture et envoie-la à Claude.")
         st.exception(err)
     st.stop()
 
-with st.expander("⚙️ Réglages"):
+reglages = st.expander("⚙️ Réglages")
+with reglages:
     poids = st.slider("Poids de ton modèle", 0.0, 1.0, 0.3, 0.1,
                       help="0 = 100 % marché, 1 = 100 % ton modèle. Le journal te dira la bonne valeur.")
     avec_props = st.toggle("Player props", value=False, help="Utilise plus de requêtes PropLine.")
-if st.button("🔄 Rafraîchir les données", width="stretch"):
-    st.cache_data.clear()
-    st.rerun()
+with reglages:
+    st.caption("Les cotes se mettent à jour toutes seules aux 15 minutes, les gardiens et blessés aux 30 minutes, "
+               "la saison aux 6 heures. Ce bouton force la mise à jour des cotes maintenant.")
+    if st.button("Mettre les cotes à jour maintenant", key="maj_lnh"):
+        for f in (cotes_du_jour, cotes_totaux, etat_matchs, rapports_du_jour):
+            f.clear()
+        st.rerun()
 
 if not cle:
     st.error("Ajoute PROPLINE_API_KEY dans les Secrets de l'app.")
@@ -471,8 +477,9 @@ for m in reps:
 
 cotes = cotes_du_jour(cle, tuple((m.away.abbrev, m.home.abbrev, m.away.name, m.home.name) for m in reps))
 tot = cotes_totaux(cle, tuple((m.away.abbrev, m.home.abbrev, m.away.name, m.home.name) for m in reps))
-mon_site = choisir_mon_site(list(cotes["book"] if not cotes.empty else []) + list(tot["book"] if not tot.empty else []),
-                            "site_lnh")
+with reglages:
+    mon_site = choisir_mon_site(list(cotes["book"] if not cotes.empty else []) + list(tot["book"] if not tot.empty else []),
+                                "site_lnh")
 mes_sites = set()
 
 # --- calcul des paris
@@ -604,17 +611,16 @@ if not cand.empty:
                      ok[ok["type"] == "prop"].sort_values("Edge", ascending=False).drop_duplicates("joueur")]
                     ).sort_values("Edge", ascending=False).head(NB_PICKS)
 
-tab_top, tab_paris, tab_bankroll, tab_gardiens, tab_blesses, tab_props, tab_journal = st.tabs(
-    ["Top picks", "Paris", "Bankroll", "Gardiens", "Blessés", "Props", "Journal"])
+tab_top, tab_resultats, tab_paris, tab_bankroll, tab_gardiens, tab_blesses, tab_props, tab_journal = st.tabs(
+    ["Top picks", "Résultats", "Paris", "Bankroll", "Gardiens", "Blessés", "Props", "Journal"])
 
 COLS_TOP = ["Heure", "Match", "Marché", "Sélection", "Cote", "Book", "Cote mon site", "Jouable",
             "p_marche", "p_bot", "Edge", "Cote min.", "Note"]
 FMT_TOP = {"p_marche": "{:.1%}", "p_bot": "{:.1%}", "Edge": "{:+.1%}"}
 
 with tab_top:
-    ui.bandeau(f"Cotes de {COTE_MIN_US} à +{COTE_MAX_US} · edge min. {EDGE_MIN_EQUIPE:.0%} "
-               f"({EDGE_MIN_PROP:.0%} props) · 1 pari d'équipe par match"
-               + ("" if avec_props else " · props désactivées (⚙️ Réglages)"))
+    ui.bandeau("Le bot montre seulement les paris où il voit un avantage. "
+               "Vert ✅ = joue-le · Rouge ❌ = passe ton tour. Vérifie les gardiens avant de miser.")
     if cand.empty:
         ui.vide("Aucun pari disponible", "Pas de cotes, ou les matchs ont commencé.")
     elif top.empty:
@@ -693,6 +699,9 @@ with tab_paris:
               .map(lambda v: "color: #1a7f37; font-weight: 600" if isinstance(v, float) and v > 0 else "",
                    subset=["Écart", "Valeur espérée"]),
             hide_index=True, width="stretch")
+
+with tab_resultats:
+    ui.page_resultats(bk, "🏒", secret("GITHUB_TOKEN") is not None, BANKROLL_DEPART)
 
 with tab_gardiens:
     for m in reps:
