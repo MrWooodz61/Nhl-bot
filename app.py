@@ -276,6 +276,12 @@ def rapports_du_jour(jour: str, avec_props: bool, cle: str | None):
     marches = nhl.DEFAULT_MARKETS if avec_props else []
     reps, restantes = nhl.build_reports(date.fromisoformat(jour), marches,
                                         cle if avec_props else None, nhl.PROPLINE_BASE)
+    if not reps:
+        # L'horaire est vide : vrai jour sans match, ou l'API LNH a refusé (trop de demandes) ?
+        sc = get_json(f"{NHL}/score/{jour}") or {}
+        if any(g.get("gameType") in (2, 3) for g in sc.get("games", [])) or not sc:
+            # Il y a des matchs (ou on ne sait pas) : on ne garde PAS ce résultat vide en mémoire
+            raise RuntimeError("horaire LNH non disponible pour l'instant")
     return reps, restantes
 
 
@@ -657,7 +663,12 @@ ui.etape("LNH modèle")
 forces, adv, sigma, effets, noms = construire_modele(saison, departs)
 
 ui.etape("LNH gardiens")
-reps, restantes = rapports_du_jour(aujourdhui.isoformat(), avec_props, cle)
+try:
+    reps, restantes = rapports_du_jour(aujourdhui.isoformat(), avec_props, cle)
+except RuntimeError:
+    st.warning("Le site de la LNH est surchargé et n'a pas envoyé l'horaire du jour. "
+               "Réessaie dans une minute : rafraîchis la page.")
+    st.stop()
 if not reps:
     st.info("Aucun match de la LNH aujourd'hui.")
     st.stop()
