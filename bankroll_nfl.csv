@@ -1,6 +1,11 @@
 date,date_espn,match,marche,selection,point,cote,mise,statut,gain,joueur,stat,cote_matin
-2026-12-18,20261220,CIN @ CAR,Prop,Chase Brown · moins de 47.5 verges par la course,47.5,140,10.0,En attente,0.0,Chase Brown,player_rush_yds,140.0
-2026-12-18,20261220,DEN @ LV,Prop,Ashton Jeanty · plus de 41.5 verges sur réception,41.5,195,10.0,En attente,0.0,Ashton Jeanty,player_reception_yds,195.0
-2026-12-18,20261222,NE @ KC,Prop,DeMario Douglas · plus de 26.5 verges sur réception,26.5,110,10.0,En attente,0.0,DeMario Douglas,player_reception_yds,110.0
-2026-12-18,20261220,ATL @ WSH,Prop,Drake London · plus de 86.5 verges sur réception,86.5,105,10.0,En attente,0.0,Drake London,player_reception_yds,105.0
-2026-12-18,20261222,NE @ KC,Prop,emmett johnson · plus de 13.5 verges sur réception,13.5,-111,10.0,En attente,0.0,emmett johnson,player_reception_yds,-111.0
+2026-12-18,20261220,CIN @ CAR,Écart,CIN -7,-7.0,160,10.0,En attente,0.0,,,160.0
+2026-12-18,20261220,NYJ @ ARI,Écart,ARI -1.5,-1.5,230,10.0,En attente,0.0,,,230.0
+2026-12-18,20261220,CHI @ BUF,Total,Moins de 55,55.0,119,10.0,En attente,0.0,,,119.0
+2026-12-18,20261220,ATL @ WSH,Écart,WSH -11.5,-11.5,220,10.0,En attente,0.0,,,220.0
+2026-12-18,20261220,CLE @ NYG,Écart,NYG -5,-5.0,146,10.0,En attente,0.0,,,146.0
+2026-12-18,20261220,NO @ TB,Prop,Audric Estime · moins de 5.5 verges sur réception,5.5,-175,10.0,En attente,0.0,Audric Estime,player_reception_yds,-175.0
+2026-12-18,20261220,IND @ TEN,Prop,Tyler Warren · plus de 3.5 attrapés,3.5,100,10.0,En attente,0.0,Tyler Warren,player_receptions,100.0
+2026-12-18,20261220,NYJ @ ARI,Prop,Geno Smith · moins de 228.5 verges par la passe,228.5,100,10.0,En attente,0.0,Geno Smith,player_pass_yds,100.0
+2026-12-18,20261220,CHI @ BUF,Prop,Josh Allen · moins de 42.5 verges par la course,42.5,100,10.0,En attente,0.0,Josh Allen,player_rush_yds,100.0
+2026-12-18,20261220,DAL @ LAR,Prop,Tutu Atwell · plus de 25.5 verges sur réception,25.5,150,10.0,En attente,0.0,Tutu Atwell,player_reception_yds,150.0
