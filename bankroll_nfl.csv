@@ -1,6 +1,6 @@
 date,date_espn,match,marche,selection,point,cote,mise,statut,gain,joueur,stat,cote_matin
-2026-12-18,20261221,DET @ MIN,Prop,Kirk Cousins · plus de 239.5 verges par la passe,239.5,100,10.0,En attente,0.0,Kirk Cousins,player_pass_yds,100.0
-2026-12-18,20261220,NYJ @ ARI,Écart,ARI -1.5,-1.5,230,10.0,En attente,0.0,,,230.0
-2026-12-18,20261220,CIN @ CAR,Prop,Joe Burrow · moins de 300.5 verges par la passe,300.5,-105,10.0,En attente,0.0,Joe Burrow,player_pass_yds,-105.0
-2026-12-18,20261220,CHI @ BUF,Total,Moins de 55,55.0,119,10.0,En attente,0.0,,,119.0
-2026-12-18,20261221,DET @ MIN,Prop,T.J. Hockenson · plus de 36.5 verges sur réception,36.5,-185,10.0,En attente,0.0,T.J. Hockenson,player_reception_yds,-185.0
+2026-12-18,20261220,CIN @ CAR,Prop,Chase Brown · moins de 47.5 verges par la course,47.5,140,10.0,En attente,0.0,Chase Brown,player_rush_yds,140.0
+2026-12-18,20261220,DEN @ LV,Prop,Ashton Jeanty · plus de 41.5 verges sur réception,41.5,195,10.0,En attente,0.0,Ashton Jeanty,player_reception_yds,195.0
+2026-12-18,20261222,NE @ KC,Prop,DeMario Douglas · plus de 26.5 verges sur réception,26.5,110,10.0,En attente,0.0,DeMario Douglas,player_reception_yds,110.0
+2026-12-18,20261220,ATL @ WSH,Prop,Drake London · plus de 86.5 verges sur réception,86.5,105,10.0,En attente,0.0,Drake London,player_reception_yds,105.0
+2026-12-18,20261222,NE @ KC,Prop,emmett johnson · plus de 13.5 verges sur réception,13.5,-111,10.0,En attente,0.0,emmett johnson,player_reception_yds,-111.0
