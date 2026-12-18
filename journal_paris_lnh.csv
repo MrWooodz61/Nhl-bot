@@ -1,9 +1,9 @@
 date,match,dom,vis,gardien_dom,gardien_vis,p_marche_dom,p_modele_dom,cote_dom,cote_vis,enregistre
-2026-12-18,CHI @ OTT,OTT,CHI,Linus Ullmark,Spencer Knight,0.7444,0.7727,-325,280,13:16
-2026-12-18,NSH @ NYR,NYR,NSH,Joonas Korpisalo,Juuse Saros,0.4895,0.4892,105,-107,13:16
-2026-12-18,DET @ PHI,PHI,DET,Joseph Woll,Daniil Tarasov,0.5992,0.6753,-154,153,13:16
-2026-12-18,SEA @ PIT,PIT,SEA,Arturs Silovs,Joey Daccord,0.6277,0.5403,-182,178,13:16
-2026-12-18,MTL @ BUF,BUF,MTL,Ukko-Pekka Luukkonen,Jacob Fowler,0.4737,0.5465,112,-113,13:16
-2026-12-18,ANA @ MIN,MIN,ANA,Filip Gustavsson,Lukas Dostal,0.6235,0.6112,-171,170,13:16
-2026-12-18,CAR @ COL,COL,CAR,,,0.4811,0.4327,111,-110,13:16
-2026-12-18,NYI @ VGK,VGK,NYI,,,0.6142,0.5405,-164,162,13:16
+2026-12-18,CHI @ OTT,OTT,CHI,Samuel Ersson,Drew Commesso,0.7466,0.6707,-325,293,13:18
+2026-12-18,NSH @ NYR,NYR,NSH,,Justus Annunen,0.4895,0.5267,105,-107,13:18
+2026-12-18,DET @ PHI,PHI,DET,,,0.5992,0.5355,-154,153,13:18
+2026-12-18,SEA @ PIT,PIT,SEA,,,0.6277,0.4843,-182,178,13:18
+2026-12-18,MTL @ BUF,BUF,MTL,Ukko-Pekka Luukkonen,,0.4737,0.5392,112,-113,13:18
+2026-12-18,ANA @ MIN,MIN,ANA,Jesper Wallstedt,Lukas Dostal,0.6235,0.6495,-177,170,13:18
+2026-12-18,CAR @ COL,COL,CAR,Ilya Nabokov,Pyotr Kochetkov,0.4807,0.4238,111,-110,13:18
+2026-12-18,NYI @ VGK,VGK,NYI,Carter Hart,Ilya Sorokin,0.6142,0.449,-164,162,13:18
