@@ -21,8 +21,35 @@ import pandas as pd
 import requests
 import streamlit as st
 
-import nhl_props as nhl
-import parallele as parallele_
+
+
+def _recharger_modules_modifies() -> None:
+    """Quand tu téléverses de nouveaux fichiers, Streamlit relance app.py mais garde les ANCIENS
+    parallele.py, ui.py, etc. en mémoire (erreur du 18 déc. : « no attribute 'en_arriere_plan' »).
+    Ici, on recharge tout fichier de l'app qui a changé depuis son dernier chargement."""
+    import importlib
+    import os
+    import sys
+    for nom in ("parallele", "memoire", "ui", "nhl_props", "nba_props", "nfl_props", "equipes", "ufc"):
+        mod = sys.modules.get(nom)
+        if mod is None or not getattr(mod, "__file__", None):
+            continue
+        try:
+            mt = os.path.getmtime(mod.__file__)
+        except OSError:
+            continue
+        if getattr(mod, "_charge_a", None) is None:
+            mod._charge_a = mt
+        elif mod._charge_a != mt:
+            mod = importlib.reload(mod)
+            mod._charge_a = mt
+            print(f"[modules] {nom} rechargé (nouveau fichier)", flush=True)
+
+
+_recharger_modules_modifies()
+
+import nhl_props as nhl  # noqa: E402
+import parallele as parallele_  # noqa: E402
 
 TZ = ZoneInfo("America/Toronto")
 NHL = "https://api-web.nhle.com/v1"
@@ -83,6 +110,8 @@ def secret(nom: str) -> str | None:
 def get_json(url: str, params: dict | None = None, essais: int = 6):
     import parallele
     propline = "prop-line" in url
+    if propline and parallele.lecture_seule():
+        return None                    # visiteur : n'utilise jamais ton forfait PropLine
     if propline and parallele.quota_epuise():
         return None                    # forfait PropLine du jour épuisé : inutile d'attendre
     for i in range(min(essais, 4)):
@@ -282,8 +311,18 @@ def construire_modele(saison: pd.DataFrame, departs: pd.DataFrame):
 @st.cache_data(ttl=20 * 60, show_spinner="Gardiens probables et blessés…")
 def rapports_du_jour(jour: str, avec_props: bool, cle: str | None):
     marches = nhl.DEFAULT_MARKETS if avec_props else []
-    reps, restantes = nhl.build_reports(date.fromisoformat(jour), marches,
-                                        cle if avec_props else None, nhl.PROPLINE_BASE)
+    # Si le site de la LNH refuse des demandes, certaines équipes reviennent SANS gardien.
+    # On réessaie (les réponses déjà reçues restent en mémoire, donc seules les manquantes sont redemandées).
+    for essai in range(3):
+        reps, restantes = nhl.build_reports(date.fromisoformat(jour), marches,
+                                            cle if avec_props else None, nhl.PROPLINE_BASE)
+        manquants = [t.abbrev for m in reps for t in (m.away, m.home) if not t.probable_goalie]
+        if not manquants:
+            break
+        print(f"[gardiens] essai {essai + 1} : pas de gardien pour {manquants}", flush=True)
+        time.sleep(3)
+    if reps and len(manquants) > len(reps):   # plus de la moitié des équipes sans gardien : on ne garde pas ça
+        raise RuntimeError("gardiens LNH non disponibles pour l'instant")
     if not reps:
         # L'horaire est vide : vrai jour sans match, ou l'API LNH a refusé (trop de demandes) ?
         sc = get_json(f"{NHL}/score/{jour}") or {}
@@ -391,6 +430,9 @@ def gh_lire(fichier: str) -> tuple[pd.DataFrame, str | None]:
 
 
 def gh_ecrire(fichier: str, df: pd.DataFrame, sha: str | None) -> bool:
+    import parallele
+    if parallele.lecture_seule():
+        return False                   # visiteur : ne touche jamais à ta bankroll ni à ta mémoire
     h, repo = _gh()
     if not h:
         return False
@@ -604,6 +646,13 @@ def regler(r, g, box):
 aujourdhui = datetime.now(TZ).date()
 cle = secret("PROPLINE_API_KEY")
 
+# ---------------------------------------------------------------- propriétaire / visiteur
+# Avec MOT_DE_PASSE dans les Secrets : sans le mot de passe, l'app est en « lecture seule »
+# (pour Gab) : il voit les picks et les résultats, sans relancer d'analyse ni toucher à ta bankroll.
+_mdp = secret("MOT_DE_PASSE")
+_proprio = (not _mdp) or st.query_params.get("proprio") == str(_mdp) or st.session_state.get("proprio_ok", False)
+st.session_state["lecture_seule"] = not _proprio
+
 
 def prechauffer(cle_):
     """Recharge en arrière-plan les données gratuites (saisons, gardiens, blessés, calendriers)
@@ -649,7 +698,19 @@ JOURS = ["lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"
 MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre",
         "novembre", "décembre"]
 ui.entete(f"{JOURS[aujourdhui.weekday()].capitalize()} {aujourdhui.day} {MOIS[aujourdhui.month - 1]}")
-_gh_ok, _gh_msg = etat_github()
+if not _proprio:
+    st.info("👀 **Mode lecture.** Tu vois les picks et les résultats du bot. Les cotes affichées sont "
+            "celles de la dernière analyse de Jérémy.")
+    with st.expander("🔑 Je suis le propriétaire"):
+        _essai = st.text_input("Mot de passe", type="password", key="mdp_essai")
+        if _essai:
+            if _essai == str(_mdp):
+                st.session_state["proprio_ok"] = True
+                st.query_params["proprio"] = _essai     # garde l'accès dans l'adresse (pour ton icône)
+                st.rerun()
+            else:
+                st.error("Mauvais mot de passe.")
+_gh_ok, _gh_msg = etat_github() if _proprio else (True, "")
 if not _gh_ok:
     st.error("🔴 **L'app ne peut pas sauvegarder dans ton GitHub.** C'est pour ça que tes résultats disparaissent "
              f"et que tout se recharge au complet à chaque fois.\n\n**Problème :** {_gh_msg}")
@@ -714,7 +775,8 @@ reglages = st.expander("⚙️ Réglages")
 with reglages:
     poids = st.slider("Poids de ton modèle", 0.0, 1.0, 0.3, 0.1,
                       help="0 = 100 % marché, 1 = 100 % ton modèle. Le journal te dira la bonne valeur.")
-    avec_props = st.toggle("Player props", value=False, help="Utilise plus de requêtes PropLine.")
+    avec_props = st.toggle("Player props", value=False, help="Utilise plus de requêtes PropLine.",
+                           disabled=not _proprio) and _proprio
 with reglages:
     st.caption("Les cotes se mettent à jour toutes seules aux 15 minutes, les gardiens et blessés aux 30 minutes, "
                "la saison aux 6 heures. Ce bouton force la mise à jour des cotes maintenant.")
@@ -896,8 +958,14 @@ if not cand.empty:
 
     cand["Cote mon site"] = [cote_mon_site(r) for _, r in cand.iterrows()]
     cand["Jouable"] = [jouable(c, m) for c, m in zip(cand["Cote mon site"], cand["Cote min."])]
+    # Match où le bot n'a pas trouvé de gardien (site LNH surchargé) : analyse incomplète, pas de pick
+    sans_gardien = {abbr for abbr, (nom_, _, _) in partant.items() if not nom_}
+    incomplet = cand["Match"].apply(lambda mt: any(e in sans_gardien for e in str(mt).split(" @ ")))
+    if sans_gardien:
+        st.warning(f"⚠️ Gardien introuvable pour {', '.join(sorted(sans_gardien))} (site de la LNH surchargé). "
+                   "Pas de pick sur ces matchs. Réessaie dans quelques minutes avec « Mettre à jour » dans Réglages.")
     ok = cand[(cand["Cote"] >= COTE_MIN_US) & (cand["Cote"] <= COTE_MAX_US) & (cand["Edge"] >= cand["edge_min"])
-              & (cand["Edge"] <= EDGE_SUSPECT)]   # « trop beau » = probablement une erreur : jamais dans Top picks
+              & (cand["Edge"] <= EDGE_SUSPECT) & ~incomplet]   # « trop beau » = probablement une erreur
     # jusqu'à 5 picks de matchs ET jusqu'à 5 props : les props ne prennent plus la place des matchs
     top = pd.concat([ok[ok["type"] == "équipe"].sort_values("Edge", ascending=False).drop_duplicates("Match").head(NB_PICKS),
                      ok[ok["type"] == "prop"].sort_values("Edge", ascending=False).drop_duplicates("joueur").head(NB_PICKS)])

@@ -160,6 +160,9 @@ def remplacer_picks(bk: pd.DataFrame, nouveaux: list[dict], encore_modifiable) -
     - Nouvelle analyse avant le match, pick encore bon : on note juste la nouvelle cote (pour le CLV).
     - Nouvelle analyse avant le match, pick plus bon : on l'enlève de la bankroll.
     - Une fois le match commencé, plus rien ne bouge."""
+    import parallele
+    if parallele.lecture_seule():
+        return bk, False                 # visiteur : la bankroll ne bouge pas
     bk = bk.copy()
     for c_, defaut in (("cote_finale", np.nan), ("note", ""), ("cote_matin", np.nan)):
         if c_ not in bk:

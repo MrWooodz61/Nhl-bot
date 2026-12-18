@@ -94,6 +94,19 @@ import threading
 import time as _time
 
 _MAGASIN: dict = {}        # clé -> (moment, valeur)
+
+
+def lecture_seule() -> bool:
+    """Vrai pour un visiteur (ex. Gab) : il voit tout, mais ne déclenche aucune analyse, aucune requête
+    PropLine et aucune sauvegarde. Les tâches en arrière-plan (lancées par le propriétaire) ne sont jamais bloquées."""
+    try:
+        from streamlit.runtime.scriptrunner import get_script_run_ctx
+        if get_script_run_ctx() is None:
+            return False
+        import streamlit as st
+        return bool(st.session_state.get("lecture_seule", False))
+    except Exception:
+        return False
 _EN_COURS: set = set()
 _VERROU = threading.Lock()
 
@@ -131,6 +144,11 @@ def en_arriere_plan(ttl: float, texte: str = "Chargement des cotes…"):
         def wrapper(*args, **kwargs):
             cle = cle_de(args, kwargs)
             v = _MAGASIN.get(cle)
+            if lecture_seule():                # visiteur : seulement les cotes déjà reçues
+                if v is not None:
+                    return v[1]
+                import pandas as pd
+                return pd.DataFrame()
             if v is None:                      # première fois : il faut attendre
                 try:
                     import streamlit as st
@@ -152,6 +170,8 @@ def en_arriere_plan(ttl: float, texte: str = "Chargement des cotes…"):
             return v[1]
 
         def clear():
+            if lecture_seule():
+                return
             with _VERROU:
                 for c in [c for c in _MAGASIN if c[0] == fn.__module__ and c[1] == fn.__name__]:
                     del _MAGASIN[c]
