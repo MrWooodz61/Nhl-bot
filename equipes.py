@@ -575,7 +575,7 @@ def page(cle: str, get_json, gh_lire, gh_ecrire, secret, sp: str = "NFL"):
         if bk.empty:
             bk = pd.DataFrame(columns=["date", "date_espn", "match", "marche", "selection", "point",
                                        "cote", "mise", "statut", "gain"])
-        for c_ in ("joueur", "stat"):
+        for c_ in ("joueur", "stat", "date_espn", "marche", "point", "cote_matin"):
             if c_ not in bk:
                 bk[c_] = None
         bk = bk.astype({"gain": float, "mise": float, "statut": str, "selection": str, "match": str})

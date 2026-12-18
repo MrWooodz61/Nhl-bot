@@ -316,34 +316,96 @@ def cotes_du_jour(cle: str, matchs: tuple[tuple[str, str, str, str], ...]) -> pd
 
 # ---------------------------------------------------------------- journal (GitHub)
 
-def gh_lire(fichier: str) -> tuple[pd.DataFrame, str | None]:
+# Les données (résultats, mémoire) vont dans une branche à part, « donnees ».
+# Si on les écrivait dans « main » (là où est le code), Streamlit croirait que le code a changé
+# et redémarrerait l'app à chaque sauvegarde (vu dans le log du 18 déc. : « Updated app! »).
+BRANCHE = "donnees"
+
+
+def _gh():
     tok, repo = secret("GITHUB_TOKEN"), secret("GITHUB_REPO")
     if not tok or not repo:
+        return None, None
+    return {"Authorization": f"Bearer {str(tok).strip()}"}, str(repo).strip()
+
+
+@st.cache_resource(show_spinner=False)
+def _memo_branche() -> dict:
+    return {"ok": False}
+
+
+def _branche_prete() -> bool:
+    """Crée la branche « donnees » si elle n'existe pas encore (vérifié une seule fois quand ça marche)."""
+    memo = _memo_branche()
+    if memo["ok"]:
+        return True
+    memo["ok"] = _verifier_branche()
+    return memo["ok"]
+
+
+def _verifier_branche() -> bool:
+    h, repo = _gh()
+    if not h:
+        return False
+    b = requests.get(f"https://api.github.com/repos/{repo}/branches/{BRANCHE}", headers=h, timeout=20)
+    if b.status_code == 200:
+        return True
+    info = requests.get(f"https://api.github.com/repos/{repo}", headers=h, timeout=20)
+    defaut = info.json().get("default_branch", "main") if info.status_code == 200 else "main"
+    ref = requests.get(f"https://api.github.com/repos/{repo}/git/ref/heads/{defaut}", headers=h, timeout=20)
+    if ref.status_code != 200:
+        return False
+    c = requests.post(f"https://api.github.com/repos/{repo}/git/refs", headers=h, timeout=20,
+                      json={"ref": f"refs/heads/{BRANCHE}", "sha": ref.json()["object"]["sha"]})
+    if c.status_code not in (200, 201, 422):   # 422 = existe déjà
+        print(f"[github] création de la branche refusée : {c.status_code} {c.text[:200]}", flush=True)
+        return False
+    return True
+
+
+def gh_lire(fichier: str) -> tuple[pd.DataFrame, str | None]:
+    h, repo = _gh()
+    if not h:
         return pd.DataFrame(), None
-    r = requests.get(f"https://api.github.com/repos/{repo}/contents/{fichier}",
-                     headers={"Authorization": f"Bearer {tok}"}, timeout=30)
+    url = f"https://api.github.com/repos/{repo}/contents/{fichier}"
+    if _branche_prete():
+        r = requests.get(url, headers=h, params={"ref": BRANCHE}, timeout=30)
+        if r.status_code == 200:
+            j = r.json()
+            return pd.read_csv(io.StringIO(base64.b64decode(j["content"]).decode())), j["sha"]
+    # pas encore dans « donnees » : on reprend l'ancienne copie de « main » (une seule fois)
+    r = requests.get(url, headers=h, timeout=30)
     if r.status_code != 200:
         return pd.DataFrame(), None
     j = r.json()
-    return pd.read_csv(io.StringIO(base64.b64decode(j["content"]).decode())), j["sha"]
+    df = pd.read_csv(io.StringIO(base64.b64decode(j["content"]).decode()))
+    return df, (None if _branche_prete() else j["sha"])
 
 
 def gh_ecrire(fichier: str, df: pd.DataFrame, sha: str | None) -> bool:
-    tok, repo = secret("GITHUB_TOKEN"), secret("GITHUB_REPO")
-    if not tok or not repo:
+    h, repo = _gh()
+    if not h:
         return False
     body = {"message": f"{fichier} {datetime.now(TZ):%Y-%m-%d %H:%M}",
             "content": base64.b64encode(df.to_csv(index=False).encode()).decode()}
+    if _branche_prete():
+        body["branch"] = BRANCHE
     if sha:
         body["sha"] = sha
     r = requests.put(f"https://api.github.com/repos/{repo}/contents/{fichier}",
-                     headers={"Authorization": f"Bearer {tok}"}, json=body, timeout=30)
+                     headers=h, json=body, timeout=30)
+    if r.status_code == 409 or (r.status_code == 422 and "sha" in r.text):   # sha périmé : on relit et on réessaie
+        g = requests.get(f"https://api.github.com/repos/{repo}/contents/{fichier}", headers=h,
+                         params={"ref": BRANCHE} if _branche_prete() else None, timeout=30)
+        if g.status_code == 200:
+            body["sha"] = g.json().get("sha")
+            r = requests.put(f"https://api.github.com/repos/{repo}/contents/{fichier}", headers=h, json=body, timeout=30)
     if r.status_code not in (200, 201):
         print(f"[github] écriture de {fichier} refusée : {r.status_code} {r.text[:200]}", flush=True)
     return r.status_code in (200, 201)
 
 
-@st.cache_resource(ttl=10 * 60, show_spinner=False)
+@st.cache_resource(ttl=6 * 3600, show_spinner=False)
 def etat_github() -> tuple[bool, str]:
     """Vérifie que l'app peut lire ET écrire dans ton GitHub (sinon : pas de résultats, pas de mémoire)."""
     tok, repo = secret("GITHUB_TOKEN"), secret("GITHUB_REPO")
@@ -365,12 +427,15 @@ def etat_github() -> tuple[bool, str]:
     if r.status_code != 200:
         return False, f"GitHub répond {r.status_code} : {r.text[:150]}"
     # test d'écriture
+    if not _branche_prete():
+        return False, ("Impossible de créer la branche « donnees » dans ton GitHub. Le jeton doit avoir "
+                       "Contents en « Read and write ».")
     chemin = f"https://api.github.com/repos/{repo}/contents/etat_app.txt"
     sha = None
-    g = requests.get(chemin, headers=h, timeout=20)
+    g = requests.get(chemin, headers=h, params={"ref": BRANCHE}, timeout=20)
     if g.status_code == 200:
         sha = g.json().get("sha")
-    body = {"message": "test de connexion de l'app",
+    body = {"message": "test de connexion de l'app", "branch": BRANCHE,
             "content": base64.b64encode(f"OK {datetime.now(TZ):%Y-%m-%d %H:%M}".encode()).decode()}
     if sha:
         body["sha"] = sha
