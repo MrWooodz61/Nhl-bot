@@ -137,13 +137,39 @@ class GameReport:
 # API NHL officielle
 # ==========================================================================
 
+_MEMOIRE_LNH: dict[str, tuple[float, dict]] = {}   # partagée entre les visites (le serveur reste allumé)
+
+
+class _CacheLNH:
+    """Petit dictionnaire qui oublie les réponses trop vieilles. Les échecs ({}) ne sont jamais gardés."""
+    def __contains__(self, path):
+        v = _MEMOIRE_LNH.get(path)
+        return bool(v) and time.time() - v[0] < _duree_memoire(path)
+
+    def __getitem__(self, path):
+        return _MEMOIRE_LNH[path][1]
+
+    def __setitem__(self, path, data):
+        if data:
+            _MEMOIRE_LNH[path] = (time.time(), data)
+
+
+def _duree_memoire(path: str) -> float:
+    """Combien de temps garder une réponse de l'API LNH (en secondes)."""
+    if "/roster/" in path:
+        return 12 * 3600          # les alignements changent rarement
+    if "/game-log/" in path:
+        return 3 * 3600           # change seulement après un match
+    return 8 * 60                 # horaire, scores : frais
+
+
 class NHL:
     BASE = "https://api-web.nhle.com/v1"
 
     def __init__(self, pause: float = 0.15):
         self.s = requests.Session()
         self.pause = pause
-        self._cache: dict[str, dict] = {}
+        self._cache = _CacheLNH()
 
     def _get(self, path: str) -> dict:
         if path in self._cache:
@@ -161,8 +187,9 @@ class NHL:
                 continue
             if r.status_code != 200:
                 return {}
-            self._cache[path] = r.json()
-            return self._cache[path]
+            data = r.json()
+            self._cache[path] = data
+            return data
         return {}   # l'API refuse encore : on continue sans cette donnée plutôt que de planter
 
     def games_on(self, day: date) -> list[dict]:

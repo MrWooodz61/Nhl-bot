@@ -283,6 +283,20 @@ def cartes(df: pd.DataFrame, mon_site, col_quand: str, icone: str, attenue: bool
         carte_pick(r, mon_site, str(r.get(col_quand, "")), icone, attenue)
 
 
+def cartes_par_type(df: pd.DataFrame, mon_site, col_quand: str, icone: str):
+    """Top picks en deux parties : les matchs, puis les props des joueurs."""
+    if "type" not in df:
+        return cartes(df, mon_site, col_quand, icone)
+    equipes_ = df[df["type"] != "prop"]
+    props_ = df[df["type"] == "prop"]
+    if len(equipes_):
+        st.markdown(f"**{icone} Matchs ({len(equipes_)})**")
+        cartes(equipes_, mon_site, col_quand, icone)
+    if len(props_):
+        st.markdown(f"**👤 Props des joueurs ({len(props_)})**")
+        cartes(props_, mon_site, col_quand, icone)
+
+
 def vide(titre: str, txt: str = ""):
     st.markdown(f'<div class="vide"><b>{html.escape(titre)}</b>{html.escape(txt)}</div>', unsafe_allow_html=True)
 

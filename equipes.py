@@ -453,9 +453,10 @@ def page(cle: str, get_json, gh_lire, gh_ecrire, secret, sp: str = "NFL"):
             cand["Jouable"] = [jouable(c, mn) for c, mn in zip(cand["Cote mon site"], cand["Cote min."])]
             ok = cand[(cand["Cote"] >= COTE_MIN_US) & (cand["Cote"] <= COTE_MAX_US) & (cand["Edge"] >= cand["edge_min"])
                       & (cand["Edge"] <= EDGE_SUSPECT)]   # « trop beau » = probablement une erreur
-            top = pd.concat([ok[ok["type"] == "équipe"].sort_values("Edge", ascending=False).drop_duplicates("Match"),
-                             ok[ok["type"] == "prop"].sort_values("Edge", ascending=False).drop_duplicates("joueur")]
-                            ).sort_values("Edge", ascending=False).head(NB_PICKS)
+            # jusqu'à 5 picks de matchs ET jusqu'à 5 props : les props ne prennent plus la place des matchs
+            top = pd.concat([
+                ok[ok["type"] == "équipe"].sort_values("Edge", ascending=False).drop_duplicates("Match").head(NB_PICKS),
+                ok[ok["type"] == "prop"].sort_values("Edge", ascending=False).drop_duplicates("joueur").head(NB_PICKS)])
         return cand, top
 
     # Aperçu rapide : les picks des matchs s'affichent pendant que les props des joueurs se chargent
@@ -556,7 +557,7 @@ def page(cle: str, get_json, gh_lire, gh_ecrire, secret, sp: str = "NFL"):
             ui.cartes(cand[cand["Edge"] <= EDGE_SUSPECT].sort_values("Edge", ascending=False).head(3),
                       mon_site, "Quand", ico, attenue=True)
         else:
-            ui.cartes(top, mon_site, "Quand", ico)
+            ui.cartes_par_type(top, mon_site, "Quand", ico)
             st.caption(f"Vérifie que les {cfg['cle_txt']}s jouent avant de miser.")
         ui.heure_analyse(TZ)
 

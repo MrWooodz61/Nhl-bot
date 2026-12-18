@@ -663,9 +663,18 @@ ui.etape("LNH modèle")
 forces, adv, sigma, effets, noms = construire_modele(saison, departs)
 
 ui.etape("LNH gardiens")
+@st.cache_resource
+def _echecs_lnh():
+    return {"t": 0.0}
+
+
 try:
+    if time.time() - _echecs_lnh()["t"] < 90:      # échec il y a moins de 90 s : on n'insiste pas tout de suite
+        raise RuntimeError("attente")
     reps, restantes = rapports_du_jour(aujourdhui.isoformat(), avec_props, cle)
-except RuntimeError:
+except RuntimeError as err:
+    if str(err) != "attente":
+        _echecs_lnh()["t"] = time.time()
     st.warning("Le site de la LNH est surchargé et n'a pas envoyé l'horaire du jour. "
                "Réessaie dans une minute : rafraîchis la page.")
     st.stop()
@@ -816,9 +825,9 @@ if not cand.empty:
     cand["Jouable"] = [jouable(c, m) for c, m in zip(cand["Cote mon site"], cand["Cote min."])]
     ok = cand[(cand["Cote"] >= COTE_MIN_US) & (cand["Cote"] <= COTE_MAX_US) & (cand["Edge"] >= cand["edge_min"])
               & (cand["Edge"] <= EDGE_SUSPECT)]   # « trop beau » = probablement une erreur : jamais dans Top picks
-    top = pd.concat([ok[ok["type"] == "équipe"].sort_values("Edge", ascending=False).drop_duplicates("Match"),
-                     ok[ok["type"] == "prop"].sort_values("Edge", ascending=False).drop_duplicates("joueur")]
-                    ).sort_values("Edge", ascending=False).head(NB_PICKS)
+    # jusqu'à 5 picks de matchs ET jusqu'à 5 props : les props ne prennent plus la place des matchs
+    top = pd.concat([ok[ok["type"] == "équipe"].sort_values("Edge", ascending=False).drop_duplicates("Match").head(NB_PICKS),
+                     ok[ok["type"] == "prop"].sort_values("Edge", ascending=False).drop_duplicates("joueur").head(NB_PICKS)])
 
 tab_top, tab_resultats, tab_paris, tab_bankroll, tab_gardiens, tab_blesses, tab_props, tab_journal = st.tabs(
     ["Top picks", "Résultats", "Paris", "Bankroll", "Gardiens", "Blessés", "Props", "Journal"])
@@ -837,7 +846,7 @@ with tab_top:
         st.write("")
         ui.cartes(cand[cand["Edge"] <= EDGE_SUSPECT].sort_values("Edge", ascending=False).head(3), mon_site, "Heure", "🏒", attenue=True)
     else:
-        ui.cartes(top, mon_site, "Heure", "🏒")
+        ui.cartes_par_type(top, mon_site, "Heure", "🏒")
         st.caption("Cote min. = la pire cote acceptable. Vérifie que les gardiens sont confirmés avant de miser.")
     ui.heure_analyse(TZ)
 
