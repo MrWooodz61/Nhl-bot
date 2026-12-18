@@ -332,7 +332,49 @@ def gh_ecrire(fichier: str, df: pd.DataFrame, sha: str | None) -> bool:
         body["sha"] = sha
     r = requests.put(f"https://api.github.com/repos/{repo}/contents/{fichier}",
                      headers={"Authorization": f"Bearer {tok}"}, json=body, timeout=30)
+    if r.status_code not in (200, 201):
+        print(f"[github] écriture de {fichier} refusée : {r.status_code} {r.text[:200]}", flush=True)
     return r.status_code in (200, 201)
+
+
+@st.cache_resource(ttl=10 * 60, show_spinner=False)
+def etat_github() -> tuple[bool, str]:
+    """Vérifie que l'app peut lire ET écrire dans ton GitHub (sinon : pas de résultats, pas de mémoire)."""
+    tok, repo = secret("GITHUB_TOKEN"), secret("GITHUB_REPO")
+    if not tok:
+        return False, "La ligne GITHUB_TOKEN manque dans les Secrets de Streamlit."
+    if not repo:
+        return False, 'La ligne GITHUB_REPO = "MrWooodz61/Nhl-bot" manque dans les Secrets de Streamlit.'
+    tok, repo = str(tok).strip(), str(repo).strip()
+    h = {"Authorization": f"Bearer {tok}"}
+    try:
+        r = requests.get(f"https://api.github.com/repos/{repo}", headers=h, timeout=20)
+    except requests.RequestException:
+        return True, ""    # GitHub injoignable pour l'instant : on ne s'alarme pas
+    if r.status_code == 401:
+        return False, "GitHub refuse le jeton (GITHUB_TOKEN) : il est mal copié, incomplet ou expiré."
+    if r.status_code == 404:
+        return False, (f"GitHub ne trouve pas le dépôt « {repo} » avec ce jeton. Vérifie que GITHUB_REPO est "
+                       "exactement MrWooodz61/Nhl-bot (3 « o » dans Wooodz) et que le jeton a accès au dépôt Nhl-bot.")
+    if r.status_code != 200:
+        return False, f"GitHub répond {r.status_code} : {r.text[:150]}"
+    # test d'écriture
+    chemin = f"https://api.github.com/repos/{repo}/contents/etat_app.txt"
+    sha = None
+    g = requests.get(chemin, headers=h, timeout=20)
+    if g.status_code == 200:
+        sha = g.json().get("sha")
+    body = {"message": "test de connexion de l'app",
+            "content": base64.b64encode(f"OK {datetime.now(TZ):%Y-%m-%d %H:%M}".encode()).decode()}
+    if sha:
+        body["sha"] = sha
+    w = requests.put(chemin, headers=h, json=body, timeout=20)
+    if w.status_code in (200, 201):
+        return True, ""
+    if w.status_code == 403:
+        return False, ("Le jeton peut lire mais PAS écrire. Dans GitHub, il faut mettre la permission "
+                       "Contents sur « Read and write » pour le dépôt Nhl-bot.")
+    return False, f"Écriture refusée par GitHub ({w.status_code}) : {w.text[:150]}"
 
 
 def journal_lire():
@@ -528,6 +570,10 @@ JOURS = ["lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"
 MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre",
         "novembre", "décembre"]
 ui.entete(f"{JOURS[aujourdhui.weekday()].capitalize()} {aujourdhui.day} {MOIS[aujourdhui.month - 1]}")
+_gh_ok, _gh_msg = etat_github()
+if not _gh_ok:
+    st.error("🔴 **L'app ne peut pas sauvegarder dans ton GitHub.** C'est pour ça que tes résultats disparaissent "
+             f"et que tout se recharge au complet à chaque fois.\n\n**Problème :** {_gh_msg}")
 
 SPORTS_MENU = ["🏒 LNH", "🏈 NFL", "🏀 NBA", "🥊 UFC", "📊 Bilan"]
 try:
