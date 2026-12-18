@@ -77,11 +77,19 @@ def boxscore(match_id: str, _get_json) -> list[dict]:
     return lire_boxscore(_get_json(f"{ESPN}/summary", {"event": match_id}) or {})
 
 
-def stats_joueurs(ids_ordonnes: list[str], _get_json, en_parallele) -> pd.DataFrame:
-    """ids_ordonnes : matchs terminés, du plus ancien au plus récent."""
-    res = en_parallele(lambda mid: boxscore(mid, _get_json), ids_ordonnes)
-    lignes = [dict(l, ordre=i, match_id=mid) for i, (mid, lst) in enumerate(zip(ids_ordonnes, res)) for l in lst]
-    return pd.DataFrame(lignes)
+@st.cache_data(ttl=60 * 60, show_spinner="Stats des joueurs…")
+def stats_joueurs(ids_ordonnes: list[str], _get_json, _en_parallele) -> pd.DataFrame:
+    """ids_ordonnes : matchs terminés, du plus ancien au plus récent. Feuilles gardées dans GitHub."""
+    import memoire
+    ids = [memoire.texte_id(i) for i in ids_ordonnes]
+    df = memoire.feuilles(ids, "cache_joueurs_nba.csv",
+                          lambda mid: lire_boxscore(_get_json(f"{ESPN}/summary", {"event": mid}) or {}),
+                          _en_parallele)
+    if df.empty:
+        return df
+    ordre = {m: k for k, m in enumerate(ids)}
+    df["ordre"] = df["match_id"].map(ordre)
+    return df
 
 
 @st.cache_data(ttl=30 * 60, show_spinner="Cotes des props NBA…")

@@ -42,14 +42,13 @@ MISE = 10.0
 BANKROLL_DEPART = 1000.0
 PRIOR_MATCHS = 20
 PRIOR_PROP = 15
-SITES_PREFERES = ("mise", "loto", "bet365", "betway", "stake")   # proposés d'office comme « Mon site »
+SITES_PREFERES = ("bet365", "mise", "loto", "betway", "stake")   # proposés d'office comme « Mon site »
+SITES_MANUELS = ["bet365", "bet99", "betway", "thescore", "miseojeu"]   # toujours dans le menu, même sans cotes
 
 
 def choisir_mon_site(livres, cle_widget):
     """Menu « Mon site » : le site où tu paries. La meilleure cote reste celle de tout le marché."""
-    livres = sorted({str(b) for b in livres if b})
-    if not livres:
-        return None
+    livres = sorted({str(b) for b in livres if b} | set(SITES_MANUELS))
     defaut = next((b for p in SITES_PREFERES for b in livres if p in b.lower()), None)
     options = ["(aucun)"] + livres
     choix = st.selectbox("Mon site (où je parie)", options,
@@ -253,7 +252,7 @@ def construire_modele(saison: pd.DataFrame, departs: pd.DataFrame):
     return forces, float(b[-1]), sigma, effets, noms
 
 
-@st.cache_data(ttl=30 * 60, show_spinner="Gardiens probables et blessés…")
+@st.cache_data(ttl=10 * 60, show_spinner="Gardiens probables et blessés…")
 def rapports_du_jour(jour: str, avec_props: bool, cle: str | None):
     marches = nhl.DEFAULT_MARKETS if avec_props else []
     reps, restantes = nhl.build_reports(date.fromisoformat(jour), marches,
@@ -677,6 +676,7 @@ with tab_top:
     else:
         ui.cartes(top, mon_site, "Heure", "🏒")
         st.caption("Cote min. = la pire cote acceptable. Vérifie que les gardiens sont confirmés avant de miser.")
+    ui.heure_analyse(TZ)
 
 with tab_bankroll:
     bk, sha_bk = gh_lire("bankroll_lnh.csv")
@@ -686,15 +686,14 @@ with tab_bankroll:
     bk = bk.astype({"gain": float, "mise": float, "statut": str, "selection": str, "match": str})
     bk["date"] = bk["date"].astype(str)
     change = False
-    if not top.empty:
-        deja = set(zip(bk["date"].astype(str), bk["match"], bk["selection"].astype(str)))
-        nouveaux = [{"date": aujourdhui.isoformat(), "match": r["Match"], "type": r["type"], "marche": r["Marché"],
-                     "selection": r["Sélection"], "point": r["point"], "joueur": r["joueur"], "cote": r["Cote"],
-                     "mise": ui.unites(float(r["p_bot"]), float(r["Cote"])) * ui.VALEUR_UNITE, "statut": "En attente", "gain": 0.0}
-                    for _, r in top.iterrows() if (aujourdhui.isoformat(), r["Match"], r["Sélection"]) not in deja]
-        if nouveaux:
-            bk = pd.concat([bk, pd.DataFrame(nouveaux)], ignore_index=True)
-            change = True
+    # Nouvelle analyse : les picks d'aujourd'hui dont le match n'a pas commencé sont refaits
+    nouveaux = [{"date": aujourdhui.isoformat(), "match": r["Match"], "type": r["type"], "marche": r["Marché"],
+                 "selection": r["Sélection"], "point": r["point"], "joueur": r["joueur"], "cote": r["Cote"],
+                 "mise": ui.unites(float(r["p_bot"]), float(r["Cote"])) * ui.VALEUR_UNITE, "statut": "En attente", "gain": 0.0}
+                for _, r in top.iterrows()] if not top.empty else []
+    if pas_commence or nouveaux:
+        bk, change = ui.remplacer_picks(
+            bk, nouveaux, lambda r: str(r["date"]) == aujourdhui.isoformat() and r["match"] in pas_commence)
     for d in sorted(set(bk.loc[bk["statut"] == "En attente", "date"].astype(str))):
         jeux = {f"{g['awayTeam']['abbrev']} @ {g['homeTeam']['abbrev']}": g
                 for g in (get_json(f"{NHL}/score/{d}") or {}).get("games", [])

@@ -125,6 +125,29 @@ def entete(date_txt: str):
                 unsafe_allow_html=True)
 
 
+def heure_analyse(tz) -> None:
+    from datetime import datetime
+    st.caption(f"🔄 Dernière analyse : {datetime.now(tz):%H:%M}. Le bot refait l'analyse tout seul jusqu'au début "
+               "de chaque match (gardiens, quarts, blessés, cotes). Ouvre l'app 15-30 min avant le match "
+               "pour la version finale : c'est elle qui compte dans ta bankroll.")
+
+
+def remplacer_picks(bk: pd.DataFrame, nouveaux: list[dict], encore_modifiable) -> tuple[pd.DataFrame, bool]:
+    """Refait les picks : les paris « En attente » dont le match n'a pas commencé sont remplacés par la
+    nouvelle analyse. Une fois le match commencé, le pick est figé."""
+    garde = ~((bk["statut"] == "En attente") & bk.apply(encore_modifiable, axis=1)) if len(bk) else pd.Series(dtype=bool)
+    avant = bk[~garde] if len(bk) else bk
+    apres = pd.DataFrame(nouveaux)
+    if len(apres):                              # jamais de nouveau pick sur un match déjà commencé
+        apres = apres[apres.apply(encore_modifiable, axis=1)]
+    cle = lambda df: set(zip(df["match"].astype(str), df["selection"].astype(str), df["mise"].astype(float).round(1),
+                             df["cote"].astype(float).round(0))) if len(df) else set()
+    if cle(avant) == cle(apres):
+        return bk, False
+    bk = pd.concat([bk[garde] if len(bk) else bk, apres], ignore_index=True)
+    return bk, True
+
+
 def bandeau(txt: str):
     st.markdown(f'<div class="bandeau">{html.escape(txt)}</div>', unsafe_allow_html=True)
 
@@ -172,8 +195,9 @@ def carte_pick(r: pd.Series, mon_site: str | None, quand: str, icone: str, atten
         verdict = f'<span class="verdict go">✅ JOUE-LE SUR {e(mon_site).upper()}</span>'
     elif jouable == "❌":
         verdict = f'<span class="verdict non">❌ COTE TROP BASSE SUR {e(mon_site).upper()}</span>'
-    elif mon_site:
-        verdict = f'<span class="verdict info">PAS OFFERT SUR {e(mon_site).upper()}</span>'
+    elif mon_site:   # pas de cote de mon site dans les données : je compare moi-même avec le minimum
+        verdict = (f'<span class="verdict go">✅ JOUE-LE SUR {e(mon_site).upper()} '
+                   f'SI LA COTE EST {us(r["Cote min."])} OU MIEUX</span>')
     else:
         verdict = '<span class="verdict go">PICK DU BOT</span>'
 

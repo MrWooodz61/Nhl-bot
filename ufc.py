@@ -151,18 +151,39 @@ def gala_recent(jour: str, _get_json) -> list[dict]:
     return lire_combats(_get_json(f"{ESPN}/scoreboard", {"dates": jour.replace("-", "")}) or {})
 
 
-@st.cache_data(ttl=6 * 3600, show_spinner="Historique UFC (1 min la première fois)…")
+@st.cache_data(ttl=6 * 3600, show_spinner="Historique UFC (rapide après la 1re fois)…")
 def historique(aujourdhui: str, _get_json) -> pd.DataFrame:
-    """Tous les combats UFC depuis PREMIERE_ANNEE jusqu'aux 5 prochaines semaines."""
+    """Tous les combats UFC depuis PREMIERE_ANNEE jusqu'aux 5 prochaines semaines.
+    Les galas terminés sont gardés dans GitHub (cache_ufc.csv) : on ne les redemande jamais."""
+    import memoire
     auj = date.fromisoformat(aujourdhui)
     jours = [j for a in range(PREMIERE_ANNEE, auj.year + 2) for j in calendrier(a, _get_json)]
     jours = [j for j in jours if j <= (auj + timedelta(days=JOURS_A_VENIR)).isoformat()]
     limite = (auj - timedelta(days=4)).isoformat()
-    res = en_parallele(lambda j: gala_passe(j, _get_json) if j < limite else gala_recent(j, _get_json), jours)
-    df = pd.DataFrame([dict(c, jour=j) for j, lst in zip(jours, res) for c in lst])
-    if df.empty:
-        return df
-    return df.drop_duplicates("id").sort_values("date").reset_index(drop=True)
+    cache, sha = memoire.lire("cache_ufc.csv")
+    if not cache.empty and {"id", "jour", "gagnant_id"} <= set(cache.columns):
+        for c_ in ("id", "id0", "id1", "gagnant_id"):
+            cache[c_] = cache[c_].map(memoire.texte_id)
+        cache["jour"] = cache["jour"].astype(str)
+        cache["fini"] = cache["fini"].astype(bool)
+        for c_ in ("nom0", "nom1", "fiche0", "fiche1", "methode", "temps", "evenement", "categorie"):
+            if c_ in cache:
+                cache[c_] = cache[c_].fillna("").astype(str)
+        cache = cache[cache["jour"] < limite]
+    else:
+        cache = pd.DataFrame(columns=["jour"])
+    deja = set(cache["jour"])
+    a_lire = [j for j in jours if j >= limite or j not in deja]
+    res = en_parallele(lambda j: gala_passe(j, _get_json) if j < limite else gala_recent(j, _get_json), a_lire)
+    neuf = pd.DataFrame([dict(c, jour=j) for j, lst in zip(a_lire, res) for c in lst])
+    passes_neufs = neuf[neuf["jour"] < limite] if not neuf.empty else neuf
+    if not passes_neufs.empty:
+        memoire.ecrire("cache_ufc.csv", pd.concat([cache, passes_neufs], ignore_index=True), sha)
+    df = pd.concat([cache, neuf], ignore_index=True) if not neuf.empty else cache
+    if df.empty or "id" not in df:
+        return pd.DataFrame()
+    df["gagnant_id"] = df["gagnant_id"].map(memoire.texte_id)
+    return df.drop_duplicates("id", keep="last").sort_values("date").reset_index(drop=True)
 
 
 # ---------------------------------------------------------------- modèle
@@ -190,7 +211,7 @@ def fiche_combattant(passes: pd.DataFrame, fid: str) -> dict:
     """Stats UFC d'un combattant (depuis PREMIERE_ANNEE)."""
     f = passes[(passes["id0"] == fid) | (passes["id1"] == fid)]
     v = f[f["gagnant_id"] == fid]
-    d = f[(f["gagnant_id"].notna()) & (f["gagnant_id"] != fid)]
+    d = f[(f["gagnant_id"].fillna("") != "") & (f["gagnant_id"] != fid)]
     compte = lambda df, m: int((df["methode"] == m).sum())
     serie, sens = 0, None
     for _, x in f.iloc[::-1].iterrows():
@@ -279,6 +300,8 @@ def regler(r, combat: dict):
 # ---------------------------------------------------------------- page
 
 def page(cle: str, get_json, gh_lire, gh_ecrire, secret):
+    import memoire
+    memoire.brancher(gh_lire, gh_ecrire)
     aujourdhui = datetime.now(TZ).date()
     reglages = st.expander("⚙️ Réglages")
     with reglages:
@@ -422,6 +445,7 @@ def page(cle: str, get_json, gh_lire, gh_ecrire, secret):
                       mon_site, "Quand", "🥊", attenue=True)
         else:
             ui.cartes(top, mon_site, "Quand", "🥊")
+        ui.heure_analyse(TZ)
 
     with t_combats:
         if not lignes_combats:
@@ -484,15 +508,14 @@ def page(cle: str, get_json, gh_lire, gh_ecrire, secret):
         bk = bk.astype({"gain": float, "mise": float, "statut": str, "selection": str, "match": str})
         bk["date"] = bk["date"].astype(str)
         change = False
-        if not top.empty:
-            deja = set(zip(bk["match"], bk["selection"]))
+        if True:
+            maintenant = datetime.now(TZ).astimezone(ZoneInfo("UTC")).strftime("%Y-%m-%dT%H:%M")
+            pas_commences = {str(f["id"]) for _, f in a_venir.iterrows() if str(f["date"]) > maintenant}
             nouveaux = [{"date": aujourdhui.isoformat(), "jour": r["jour"], "match": r["Match"], "marche": r["Marché"],
                          "selection": r["Sélection"], "point": r["point"], "cote": r["Cote"], "mise": ui.unites(float(r["p_bot"]), float(r["Cote"])) * ui.VALEUR_UNITE,
                          "statut": "En attente", "gain": 0.0, "combat_id": r["combat_id"]}
-                        for _, r in top.iterrows() if (r["Match"], r["Sélection"]) not in deja]
-            if nouveaux:
-                bk = pd.concat([bk, pd.DataFrame(nouveaux)], ignore_index=True)
-                change = True
+                        for _, r in top.iterrows()] if not top.empty else []
+            bk, change = ui.remplacer_picks(bk, nouveaux, lambda r: str(r.get("combat_id")) in pas_commences)
         par_id = {str(x["id"]): x for _, x in passes.iterrows()}
         for i, r in bk[bk["statut"] == "En attente"].iterrows():
             combat = par_id.get(str(r.get("combat_id")))

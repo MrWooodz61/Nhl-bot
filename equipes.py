@@ -118,15 +118,38 @@ def evenements_par_jour(d0: date, d1: date, _get_json, sp: str = "NFL") -> list[
     return [e for lst in res for e in lst]
 
 
-@st.cache_data(ttl=6 * 3600, show_spinner="Chargement de la saison (1 min la première fois)…")
+@st.cache_data(ttl=6 * 3600, show_spinner="Chargement de la saison (rapide après la 1re fois)…")
 def charger_saison(jusqua: str, sp: str, _get_json) -> pd.DataFrame:
+    """Matchs terminés de la saison. Gardés dans GitHub (cache_saison_xxx.csv) : on ne redemande
+    à ESPN que les journées depuis la dernière visite."""
+    import memoire
     fin = date.fromisoformat(jusqua)
-    evs = evenements_par_jour(debut_saison(fin, sp), fin, _get_json, sp)
-    df = pd.DataFrame([m for m in (lire_match(e) for e in evs) if m])
+    debut = debut_saison(fin, sp)
+    fichier = f"cache_saison_{sp.lower()}.csv"
+    cache, sha = memoire.lire(fichier)
+    d0 = debut
+    if not cache.empty and {"id", "debut", "jour_lu"} <= set(cache.columns):
+        cache["id"] = cache["id"].map(memoire.texte_id)
+        cache["date_espn"] = cache["date_espn"].map(memoire.texte_id)
+        cache["debut"] = pd.to_datetime(cache["debut"], utc=True).dt.tz_convert(TZ)
+        cache = cache[cache["debut"].dt.date >= debut]
+        if len(cache):
+            d0 = max(debut, date.fromisoformat(str(cache["jour_lu"].max())) - timedelta(days=3))
+    else:
+        cache = pd.DataFrame()
+    evs = evenements_par_jour(d0, fin, _get_json, sp)
+    neuf = pd.DataFrame([m for m in (lire_match(e) for e in evs) if m])
+    if not neuf.empty:
+        neuf = neuf[(neuf["etat"] == "post") & (neuf["type"].isin([2, 3]))]
+    df = pd.concat([cache, neuf], ignore_index=True) if not neuf.empty else cache
     if df.empty:
         return df
-    df = df.drop_duplicates("id")
-    return df[(df["etat"] == "post") & (df["type"].isin([2, 3]))].sort_values("debut").reset_index(drop=True)
+    df = df.drop_duplicates("id", keep="last").sort_values("debut").reset_index(drop=True)
+    if cache.empty or str(cache["jour_lu"].max()) != jusqua or len(df) != len(cache):
+        df["jour_lu"] = jusqua
+        memoire.ecrire(fichier, df, sha)
+    df["jour_lu"] = jusqua
+    return df
 
 
 @st.cache_data(ttl=30 * 60, show_spinner="Matchs à venir…")
@@ -140,44 +163,16 @@ def matchs_a_venir(jour: str, sp: str, _get_json) -> pd.DataFrame:
     return df[df["etat"] == "pre"].sort_values("debut").reset_index(drop=True)
 
 
-@st.cache_data(ttl=12 * 3600, show_spinner="Joueurs clés des derniers matchs…")
 def joueurs_cles(ids_matchs: tuple[str, ...], sp: str, _get_json) -> pd.DataFrame:
-    """NFL : quart avec le plus de passes. NBA : les 3 meilleurs marqueurs. Pour chaque équipe et chaque match."""
-    def tentatives(a):
-        try:
-            return int(str(a["stats"][0]).split("/")[1])
-        except Exception:
-            return 0
-
-    def lire(mid):
-        s = _get_json(f"{espn(sp)}/summary", {"event": mid}) or {}
-        out = []
-        for eq in s.get("boxscore", {}).get("players", []):
-            abbr = eq.get("team", {}).get("abbreviation")
-            for st_ in eq.get("statistics", []):
-                ath = st_.get("athletes") or []
-                if not ath:
-                    continue
-                if sp == "NFL" and st_.get("name") == "passing":
-                    qb = max(ath, key=tentatives)
-                    out.append({"match_id": mid, "equipe": abbr, "joueur": qb["athlete"]["displayName"],
-                                "valeur": tentatives(qb)})
-                elif sp == "NBA":
-                    labels = [str(x).upper() for x in (st_.get("labels") or st_.get("names") or [])]
-                    if "PTS" not in labels:
-                        continue
-                    k = labels.index("PTS")
-                    pts = []
-                    for a in ath:
-                        try:
-                            pts.append((float(a["stats"][k]), a["athlete"]["displayName"]))
-                        except Exception:
-                            pass
-                    for v, nom in sorted(pts, reverse=True)[:3]:
-                        out.append({"match_id": mid, "equipe": abbr, "joueur": nom, "valeur": v})
-        return out
-
-    return pd.DataFrame([x for lst in en_parallele(lire, list(ids_matchs)) for x in lst])
+    """NFL : le quart (le plus de verges par la passe). NBA : les 3 meilleurs marqueurs. Par équipe et par match."""
+    sj = module_props(sp).stats_joueurs(tuple(ids_matchs), _get_json, en_parallele)
+    if sj.empty:
+        return pd.DataFrame(columns=["match_id", "equipe", "joueur", "valeur"])
+    col, n = ("PASS_YDS", 1) if sp == "NFL" else ("PTS", 3)
+    sj = sj.dropna(subset=[col])
+    out = (sj.sort_values(col, ascending=False).groupby(["match_id", "equipe"]).head(n)
+           .rename(columns={col: "valeur"})[["match_id", "equipe", "joueur", "valeur"]])
+    return out.reset_index(drop=True)
 
 
 @st.cache_data(ttl=60 * 60, show_spinner=False)
@@ -315,6 +310,8 @@ def regler_prop(r, lignes_box: list[dict], nbp=None):
 # ---------------------------------------------------------------- page
 
 def page(cle: str, get_json, gh_lire, gh_ecrire, secret, sp: str = "NFL"):
+    import memoire
+    memoire.brancher(gh_lire, gh_ecrire)
     cfg = SPORTS[sp]
     ico, FICHIER_BANKROLL, PEN = cfg["icone"], cfg["fichier"], cfg["penalite"]
     aujourdhui = datetime.now(TZ).date()
@@ -443,7 +440,7 @@ def page(cle: str, get_json, gh_lire, gh_ecrire, secret, sp: str = "NFL"):
         for e in eqs:
             recents |= set(saison[(saison["dom"] == e) | (saison["vis"] == e)].tail(nbp.NB_MATCHS)["id"])
         ids = [i for i in saison["id"] if i in recents]
-        sj = nbp.stats_joueurs(ids, get_json, en_parallele)
+        sj = nbp.stats_joueurs(tuple(ids), get_json, en_parallele)
         cp = nbp.cotes_props(cle, tuple((m["vis"], m["dom"], m["nom_vis"], m["nom_dom"]) for _, m in a_venir.iterrows()),
                              get_json)
         cp = ui.nettoyer_cotes(cp, ["match", "marche", "joueur", "point"], cols=("plus", "moins"))
@@ -534,6 +531,7 @@ def page(cle: str, get_json, gh_lire, gh_ecrire, secret, sp: str = "NFL"):
         else:
             ui.cartes(top, mon_site, "Quand", ico)
             st.caption(f"Vérifie que les {cfg['cle_txt']}s jouent avant de miser.")
+        ui.heure_analyse(TZ)
 
     with t_matchs:
         if lignes_matchs:
@@ -554,16 +552,16 @@ def page(cle: str, get_json, gh_lire, gh_ecrire, secret, sp: str = "NFL"):
         bk = bk.astype({"gain": float, "mise": float, "statut": str, "selection": str, "match": str})
         bk["date"] = bk["date"].astype(str)
         change = False
-        if not top.empty:
-            deja = set(zip(bk["match"], bk["selection"].astype(str), bk["date_espn"].astype(str)))
+        if True:
+            pas_commences = {(f"{m['vis']} @ {m['dom']}", str(m["date_espn"])) for _, m in a_venir.iterrows()}
             nouveaux = [{"date": aujourdhui.isoformat(), "date_espn": r["date_espn"], "match": r["Match"],
                          "marche": r["Marché"], "selection": r["Sélection"], "point": r["point"],
                          "cote": r["Cote"], "mise": ui.unites(float(r["p_bot"]), float(r["Cote"])) * ui.VALEUR_UNITE, "statut": "En attente", "gain": 0.0,
                          "joueur": r.get("joueur"), "stat": r.get("stat")}
-                        for _, r in top.iterrows() if (r["Match"], r["Sélection"], str(r["date_espn"])) not in deja]
-            if nouveaux:
-                bk = pd.concat([bk, pd.DataFrame(nouveaux)], ignore_index=True)
-                change = True
+                        for _, r in top.iterrows()] if not top.empty else []
+            # nouvelle analyse : les picks des matchs pas encore commencés sont refaits (quart confirmé, cotes, etc.)
+            bk, change = ui.remplacer_picks(bk, nouveaux,
+                                            lambda r: (r["match"], str(r["date_espn"])) in pas_commences)
         termines = {f"{m['vis']} @ {m['dom']}|{m['date_espn']}": m for _, m in saison.iterrows()}
         for i, r in bk[bk["statut"] == "En attente"].iterrows():
             m = termines.get(f"{r['match']}|{r['date_espn']}")
