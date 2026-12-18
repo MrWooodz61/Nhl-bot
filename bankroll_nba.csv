@@ -1,11 +1,11 @@
 date,date_espn,match,marche,selection,point,cote,mise,statut,gain,joueur,stat,cote_matin
-2026-12-18,20261219,ORL @ BKN,Total,Plus de 212,212.0,-111,10.0,En attente,0.0,,,-111.0
-2026-12-18,20261219,OKC @ CHA,Écart,OKC -5.5,-5.5,123,10.0,En attente,0.0,,,123.0
-2026-12-18,20261219,CLE @ DET,Gagnant,DET,,-101,10.0,En attente,0.0,,,-101.0
+2026-12-18,20261219,LAL @ MIN,Écart,LAL -3,-3.0,170,10.0,En attente,0.0,,,170.0
 2026-12-18,20261219,CHI @ SA,Total,Plus de 226.5,226.5,135,10.0,En attente,0.0,,,135.0
+2026-12-18,20261219,ORL @ BKN,Total,Plus de 212,212.0,-111,10.0,En attente,0.0,,,-111.0
+2026-12-18,20261219,HOU @ MEM,Écart,MEM +3,3.0,131,10.0,En attente,0.0,,,131.0
 2026-12-18,20261219,UTAH @ BOS,Total,Moins de 223,223.0,108,10.0,En attente,0.0,,,108.0
-2026-12-18,20261219,NY @ WSH,Prop,Mikal Bridges · plus de 4.5 passes,4.5,250,10.0,En attente,0.0,Mikal Bridges,player_assists,250.0
-2026-12-18,20261219,OKC @ CHA,Prop,Brandon Miller · moins de 21.5 points,21.5,100,10.0,En attente,0.0,Brandon Miller,player_points,100.0
-2026-12-18,20261219,NY @ WSH,Prop,anthony davis · plus de 2.5 passes,2.5,104,10.0,En attente,0.0,anthony davis,player_assists,104.0
-2026-12-18,20261219,ORL @ BKN,Prop,Tristan da Silva · plus de 9.5 points,9.5,100,10.0,En attente,0.0,Tristan da Silva,player_points,100.0
-2026-12-18,20261219,HOU @ MEM,Prop,Tari Eason · plus de 1.5 passes,1.5,135,10.0,En attente,0.0,Tari Eason,player_assists,135.0
+2026-12-18,20261219,OKC @ CHA,Prop,Shai Gilgeous-Alexander · plus de 6.5 passes,6.5,220,10.0,En attente,0.0,Shai Gilgeous-Alexander,player_assists,220.0
+2026-12-18,20261219,OKC @ CHA,Prop,Isaiah Hartenstein · plus de 10.5 rebonds,10.5,130,10.0,En attente,0.0,Isaiah Hartenstein,player_rebounds,130.0
+2026-12-18,20261219,HOU @ MEM,Prop,fred vanvleet · moins de 11.5 points,11.5,-108,10.0,En attente,0.0,fred vanvleet,player_points,-108.0
+2026-12-18,20261219,CHI @ SA,Prop,Josh Giddey · plus de 7.5 points,7.5,100,10.0,En attente,0.0,Josh Giddey,player_points,100.0
+2026-12-18,20261219,CHI @ SA,Prop,Dylan Harper · moins de 4.5 rebonds,4.5,115,10.0,En attente,0.0,Dylan Harper,player_rebounds,115.0
