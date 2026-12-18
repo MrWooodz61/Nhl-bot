@@ -84,3 +84,82 @@ def avance(get_json, demandes):
             return reponses[c]          # même si c'est un échec : on ne redemande pas (ça doublait l'attente)
         return get_json(url, params, *a, **k)
     return get
+
+
+# ---------------------------------------------------------------- cotes en arrière-plan
+# Les cotes PropLine sont lentes à recevoir (jusqu'à 1-2 min par sport, log du 18 déc.).
+# Au lieu de te faire attendre à chaque fois, l'app te montre tout de suite les dernières cotes
+# reçues, et va chercher les nouvelles en arrière-plan quand elles ont plus de « ttl » secondes.
+import threading
+import time as _time
+
+_MAGASIN: dict = {}        # clé -> (moment, valeur)
+_EN_COURS: set = set()
+_VERROU = threading.Lock()
+
+
+def _vide(v) -> bool:
+    try:
+        return v is None or len(v) == 0
+    except TypeError:
+        return v is None
+
+
+def en_arriere_plan(ttl: float, texte: str = "Chargement des cotes…"):
+    def deco(fn):
+        def cle_de(args, kwargs):
+            a = tuple(x for x in args if not callable(x))
+            k = tuple(sorted((n, v) for n, v in kwargs.items() if not n.startswith("_") and not callable(v)))
+            return (fn.__module__, fn.__name__, a, k)
+
+        def lancer(cle, args, kwargs):
+            def job():
+                try:
+                    neuf = fn(*args, **kwargs)
+                    with _VERROU:
+                        ancien = _MAGASIN.get(cle)
+                        # on ne remplace pas de bonnes cotes par du vide (ex. forfait épuisé)
+                        if not (_vide(neuf) and ancien is not None and not _vide(ancien[1])):
+                            _MAGASIN[cle] = (_time.time(), neuf)
+                except Exception as err:
+                    print(f"[arriere-plan] {fn.__name__} : {err}", flush=True)
+                finally:
+                    with _VERROU:
+                        _EN_COURS.discard(cle)
+            threading.Thread(target=job, daemon=True).start()
+
+        def wrapper(*args, **kwargs):
+            cle = cle_de(args, kwargs)
+            v = _MAGASIN.get(cle)
+            if v is None:                      # première fois : il faut attendre
+                try:
+                    import streamlit as st
+                    with st.spinner(texte):
+                        valeur = fn(*args, **kwargs)
+                except Exception:
+                    valeur = fn(*args, **kwargs)
+                _MAGASIN[cle] = (_time.time(), valeur)
+                return valeur
+            n = restantes()
+            economie = n is not None and n < 150      # forfait presque vide : on garde les cotes qu'on a
+            if _time.time() - v[0] > ttl * (4 if economie else 1):
+                with _VERROU:
+                    deja = cle in _EN_COURS
+                    if not deja:
+                        _EN_COURS.add(cle)
+                if not deja:
+                    lancer(cle, args, kwargs)
+            return v[1]
+
+        def clear():
+            with _VERROU:
+                for c in [c for c in _MAGASIN if c[0] == fn.__module__ and c[1] == fn.__name__]:
+                    del _MAGASIN[c]
+
+        def age(*args, **kwargs):
+            v = _MAGASIN.get(cle_de(args, kwargs))
+            return None if v is None else _time.time() - v[0]
+
+        wrapper.clear, wrapper.age, wrapper.__name__ = clear, age, fn.__name__
+        return wrapper
+    return deco

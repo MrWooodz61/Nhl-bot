@@ -22,6 +22,7 @@ import requests
 import streamlit as st
 
 import nhl_props as nhl
+import parallele as parallele_
 
 TZ = ZoneInfo("America/Toronto")
 NHL = "https://api-web.nhle.com/v1"
@@ -86,9 +87,16 @@ def get_json(url: str, params: dict | None = None, essais: int = 6):
         return None                    # forfait PropLine du jour épuisé : inutile d'attendre
     for i in range(min(essais, 4)):
         try:
+            t0 = time.time()
             r = requests.get(url, params=params, timeout=30)
             if propline:
                 parallele.noter_restantes(r.headers)
+                try:
+                    print(f"[propline] {r.status_code} {time.time() - t0:.1f}s "
+                          f"{len(getattr(r, 'content', b'') or b'') // 1024} Ko "
+                          f"{url.split('/sports/')[-1][:60]} reste={parallele.restantes()}", flush=True)
+                except Exception:
+                    pass
             if r.status_code == 200:
                 return r.json()
             if r.status_code == 429:   # trop de requêtes : on patiente un peu (jamais plus de 5 s)
@@ -285,7 +293,7 @@ def rapports_du_jour(jour: str, avec_props: bool, cle: str | None):
     return reps, restantes
 
 
-@st.cache_data(ttl=15 * 60, show_spinner="Cotes des books…")
+@parallele_.en_arriere_plan(ttl=15 * 60, texte="Cotes des books…")
 def cotes_du_jour(cle: str, matchs: tuple[tuple[str, str, str, str], ...]) -> pd.DataFrame:
     """matchs = (abbr_vis, abbr_dom, nom_vis, nom_dom). Cotes h2h de chaque book."""
     evts = get_json(f"{PROPLINE}/events", {"apiKey": cle}) or []
@@ -511,7 +519,7 @@ def etat_matchs(jour: str) -> dict:
     return {f"{g['awayTeam']['abbrev']} @ {g['homeTeam']['abbrev']}": g.get("gameState") for g in sc.get("games", [])}
 
 
-@st.cache_data(ttl=15 * 60, show_spinner="Totaux et puck line…")
+@parallele_.en_arriere_plan(ttl=15 * 60, texte="Totaux et puck line…")
 def cotes_totaux(cle: str, matchs: tuple[tuple[str, str, str, str], ...]) -> pd.DataFrame:
     evts = get_json(f"{PROPLINE}/events", {"apiKey": cle}) or []
     import parallele

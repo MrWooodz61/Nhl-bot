@@ -14,6 +14,8 @@ import numpy as np
 import pandas as pd
 import streamlit as st
 
+import parallele as parallele_
+
 ESPN = "https://site.api.espn.com/apis/site/v2/sports/basketball/nba"
 PROPLINE = "https://api.prop-line.com/v1/sports/basketball_nba"
 # marché PropLine -> (colonne ESPN, mot en français)
@@ -92,7 +94,7 @@ def stats_joueurs(ids_ordonnes: list[str], _get_json, _en_parallele) -> pd.DataF
     return df
 
 
-@st.cache_data(ttl=30 * 60, show_spinner="Cotes des props NBA…")
+@parallele_.en_arriere_plan(ttl=30 * 60, texte="Cotes des props NBA…")
 def cotes_props(cle: str, matchs: tuple[tuple[str, str, str, str], ...], _get_json) -> pd.DataFrame:
     """Une ligne par (book, marché, joueur, ligne) avec la cote Plus et la cote Moins."""
     evts = _get_json(f"{PROPLINE}/events", {"apiKey": cle}) or []

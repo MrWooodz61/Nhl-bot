@@ -17,6 +17,8 @@ import numpy as np
 import pandas as pd
 import streamlit as st
 
+import parallele as parallele_
+
 import ui
 
 TZ = ZoneInfo("America/Toronto")
@@ -246,7 +248,7 @@ def p_plus_rounds(h: float, ligne: float) -> float:
 
 # ---------------------------------------------------------------- cotes
 
-@st.cache_data(ttl=30 * 60, show_spinner="Cotes UFC…")
+@parallele_.en_arriere_plan(ttl=30 * 60, texte="Cotes UFC…")
 def cotes_ufc(cle: str, jusqua: str, _get_json) -> pd.DataFrame:
     evts = _get_json(f"{PROPLINE}/events", {"apiKey": cle}) or []
     import parallele
@@ -382,7 +384,8 @@ def page(cle: str, get_json, gh_lire, gh_ecrire, secret):
                                "evenement": f["evenement"], "rounds_prevus": f["rounds_prevus"]})
         if cf.empty:
             continue
-        base = {"Quand": quand, "jour": f["jour"], "Match": f"{n0} vs {n1}", "combat_id": f["id"]}
+        base = {"Quand": quand, "debut_tri": str(f["date"]), "jour": f["jour"], "Match": f"{n0} vs {n1}",
+                "combat_id": f["id"]}
         # gagnant
         if p0_m is not None:
             for nom, p_b, p_m in ((n0, p0, p0_m), (n1, 1 - p0, 1 - p0_m)):
@@ -450,7 +453,7 @@ def page(cle: str, get_json, gh_lire, gh_ecrire, secret):
             ui.cartes(cand[cand["Edge"] <= EDGE_SUSPECT].sort_values("Edge", ascending=False).head(3),
                       mon_site, "Quand", "🥊", attenue=True)
         else:
-            ui.cartes(top, mon_site, "Quand", "🥊")
+            ui.cartes_par_type(top, mon_site, "Quand", "🥊")
         ui.heure_analyse(TZ)
 
     with t_combats:

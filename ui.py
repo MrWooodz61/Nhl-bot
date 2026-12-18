@@ -284,7 +284,12 @@ def cartes(df: pd.DataFrame, mon_site, col_quand: str, icone: str, attenue: bool
 
 
 def cartes_par_type(df: pd.DataFrame, mon_site, col_quand: str, icone: str):
-    """Top picks en deux parties : les matchs, puis les props des joueurs."""
+    """Top picks en deux parties : les matchs, puis les props des joueurs. Chaque partie est en ordre
+    d'heure de match (le premier match de la journée en haut)."""
+    if len(df):
+        cle_tri = "debut_tri" if "debut_tri" in df else col_quand
+        if cle_tri in df:
+            df = df.assign(_t=df[cle_tri].astype(str)).sort_values("_t", kind="stable").drop(columns="_t")
     if "type" not in df:
         return cartes(df, mon_site, col_quand, icone)
     equipes_ = df[df["type"] != "prop"]

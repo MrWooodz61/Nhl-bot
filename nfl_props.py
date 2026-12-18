@@ -14,6 +14,8 @@ import numpy as np
 import pandas as pd
 import streamlit as st
 
+import parallele as parallele_
+
 from nba_props import PAS_DE_VRAIES_COTES, norm, phi, _nombre
 
 ESPN = "https://site.api.espn.com/apis/site/v2/sports/football/nfl"
@@ -81,7 +83,7 @@ def stats_joueurs(ids_ordonnes: list[str], _get_json, _en_parallele) -> pd.DataF
     return df
 
 
-@st.cache_data(ttl=30 * 60, show_spinner="Cotes des props NFL…")
+@parallele_.en_arriere_plan(ttl=60 * 60, texte="Cotes des props NFL…")
 def cotes_props(cle: str, matchs: tuple[tuple[str, str, str, str], ...], _get_json) -> pd.DataFrame:
     evts = _get_json(f"{PROPLINE}/events", {"apiKey": cle}) or []
     import parallele

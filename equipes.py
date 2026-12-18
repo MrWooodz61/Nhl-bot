@@ -18,6 +18,8 @@ import numpy as np
 import pandas as pd
 import streamlit as st
 
+import parallele as parallele_
+
 import ui
 
 TZ = ZoneInfo("America/Toronto")
@@ -197,7 +199,7 @@ def evenements_propline(cle: str, sp: str, _get_json) -> list[dict]:
             for e in evts if isinstance(e, dict)]
 
 
-@st.cache_data(ttl=15 * 60, show_spinner="Cotes des books…")
+@parallele_.en_arriere_plan(ttl=20 * 60, texte="Cotes des books…")
 def cotes(cle: str, sp: str, matchs: tuple[tuple[str, str, str, str], ...], _get_json) -> pd.DataFrame:
     evts = _get_json(f"{propline(sp)}/events", {"apiKey": cle}) or []
     import parallele
@@ -435,7 +437,7 @@ def page(cle: str, get_json, gh_lire, gh_ecrire, secret, sp: str = "NFL"):
                     p_plus = 1 - phi((pa - total_att) / sd_total)
                     p_mod, etq, txt = (p_plus if x == "Plus" else 1 - p_plus), "Total", f"{x} de {pa:g}"
                 p_m = float(np.mean(pm[x]))
-                candidats.append({"Quand": quand, "Match": match, "Marché": etq, "Sélection": txt, "point": pt,
+                candidats.append({"Quand": quand, "debut_tri": m["debut"].isoformat(), "Match": match, "Marché": etq, "Sélection": txt, "point": pt,
                                   "Cote": int(best["cote"]), "Book": best["book"], "p_marche": p_m,
                                   "p_bot": melanger(p_m, p_mod, poids), "date_espn": m["date_espn"],
                                   "Cote mon site": int(chez_moi["cote"].iloc[0]) if not chez_moi.empty else None,
@@ -488,6 +490,7 @@ def page(cle: str, get_json, gh_lire, gh_ecrire, secret, sp: str = "NFL"):
             absents = {nbp.norm(j) for j, stt in zip(bl["joueur"], bl["statut"]) if str(stt).lower() in STATUTS_ABSENT}
         quand_de = {f"{m['vis']} @ {m['dom']}": (m["debut"].strftime("%a %d %H:%M"), m["date_espn"])
                     for _, m in a_venir.iterrows()}
+        tri_de = {f"{m['vis']} @ {m['dom']}": m["debut"].isoformat() for _, m in a_venir.iterrows()}
         if not sj.empty and not cp.empty:
             sj["cle"] = sj["joueur"].map(nbp.norm)
             for (match, marche, joueur, pt), g in cp.groupby(["match", "marche", "joueur", "point"]):
@@ -519,7 +522,7 @@ def page(cle: str, get_json, gh_lire, gh_ecrire, secret, sp: str = "NFL"):
                     best = gs.loc[gs[cote_col].apply(cote_en_decimal).idxmax()]
                     chez_moi = gs[gs["book"] == mon_site] if mon_site else gs.iloc[0:0]
                     p_bot = melanger(p_m, min(0.97, max(0.03, p_mod)), poids)
-                    candidats.append({"Quand": quand, "Match": match, "Marché": "Prop",
+                    candidats.append({"Quand": quand, "debut_tri": tri_de.get(match, ""), "Match": match, "Marché": "Prop",
                                       "Sélection": nbp.texte(joueur, marche, est_plus, pt, mot), "point": pt,
                                       "Cote": int(best[cote_col]), "Book": best["book"], "p_marche": p_m,
                                       "p_bot": p_bot, "date_espn": d_espn,
