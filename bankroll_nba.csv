@@ -1,6 +1,11 @@
 date,date_espn,match,marche,selection,point,cote,mise,statut,gain,joueur,stat,cote_matin
-2026-12-18,20261219,ORL @ BKN,Prop,Julius Randle · plus de 22.5 points,22.5,115,10.0,En attente,0.0,Julius Randle,player_points,115.0
-2026-12-18,20261219,CLE @ DET,Prop,James Harden · plus de 2.5 tirs de 3,2.5,114,10.0,En attente,0.0,James Harden,player_threes,114.0
-2026-12-18,20261219,SAC @ NO,Prop,Precious Achiuwa · plus de 5.5 points,5.5,100,10.0,En attente,0.0,Precious Achiuwa,player_points,100.0
-2026-12-18,20261219,ORL @ BKN,Prop,julius randle · plus de 21.5 points,21.5,-106,10.0,En attente,0.0,julius randle,player_points,-106.0
-2026-12-18,20261219,UTAH @ BOS,Prop,Brice Sensabaugh · plus de 13.5 points,13.5,150,10.0,En attente,0.0,Brice Sensabaugh,player_points,150.0
+2026-12-18,20261219,ORL @ BKN,Total,Plus de 212,212.0,-111,10.0,En attente,0.0,,,-111.0
+2026-12-18,20261219,OKC @ CHA,Écart,OKC -5.5,-5.5,123,10.0,En attente,0.0,,,123.0
+2026-12-18,20261219,CLE @ DET,Gagnant,DET,,-101,10.0,En attente,0.0,,,-101.0
+2026-12-18,20261219,CHI @ SA,Total,Plus de 226.5,226.5,135,10.0,En attente,0.0,,,135.0
+2026-12-18,20261219,UTAH @ BOS,Total,Moins de 223,223.0,108,10.0,En attente,0.0,,,108.0
+2026-12-18,20261219,NY @ WSH,Prop,Mikal Bridges · plus de 4.5 passes,4.5,250,10.0,En attente,0.0,Mikal Bridges,player_assists,250.0
+2026-12-18,20261219,OKC @ CHA,Prop,Brandon Miller · moins de 21.5 points,21.5,100,10.0,En attente,0.0,Brandon Miller,player_points,100.0
+2026-12-18,20261219,NY @ WSH,Prop,anthony davis · plus de 2.5 passes,2.5,104,10.0,En attente,0.0,anthony davis,player_assists,104.0
+2026-12-18,20261219,ORL @ BKN,Prop,Tristan da Silva · plus de 9.5 points,9.5,100,10.0,En attente,0.0,Tristan da Silva,player_points,100.0
+2026-12-18,20261219,HOU @ MEM,Prop,Tari Eason · plus de 1.5 passes,1.5,135,10.0,En attente,0.0,Tari Eason,player_assists,135.0
