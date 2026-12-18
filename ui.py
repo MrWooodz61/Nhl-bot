@@ -155,30 +155,51 @@ def heure_analyse(tz) -> None:
 
 
 def remplacer_picks(bk: pd.DataFrame, nouveaux: list[dict], encore_modifiable) -> tuple[pd.DataFrame, bool]:
-    """Refait les picks : les paris « En attente » dont le match n'a pas commencé sont remplacés par la
-    nouvelle analyse. Une fois le match commencé, le pick est figé."""
-    garde = ~((bk["statut"] == "En attente") & bk.apply(encore_modifiable, axis=1)) if len(bk) else pd.Series(dtype=bool)
-    avant = bk[~garde] if len(bk) else bk
+    """Règle simple :
+    - Un pick vert garde la cote du moment où il est sorti (c'est là que tu mises).
+    - Nouvelle analyse avant le match, pick encore bon : on note juste la nouvelle cote (pour le CLV).
+    - Nouvelle analyse avant le match, pick plus bon : on l'enlève de la bankroll.
+    - Une fois le match commencé, plus rien ne bouge."""
+    bk = bk.copy()
+    for c_, defaut in (("cote_finale", np.nan), ("note", ""), ("cote_matin", np.nan)):
+        if c_ not in bk:
+            bk[c_] = defaut
+    bk["note"] = bk["note"].fillna("").astype(str)
     apres = pd.DataFrame(nouveaux)
     if len(apres):                              # jamais de nouveau pick sur un match déjà commencé
         apres = apres[apres.apply(encore_modifiable, axis=1)]
-    cle = lambda df: set(zip(df["match"].astype(str), df["selection"].astype(str), df["mise"].astype(float).round(1),
-                             df["cote"].astype(float).round(0))) if len(df) else set()
-    if cle(avant) == cle(apres):
-        return bk, False
-    # CLV : on garde la cote du premier moment où le bot a choisi ce pick (« cote_matin ») ;
-    # « cote » devient la dernière cote vue avant le match (la cote finale)
-    if len(apres):
-        matin = {}
-        if len(avant) and "cote_matin" in avant:
-            for m_, s_, c_ in zip(avant["match"].astype(str), avant["selection"].astype(str), avant["cote_matin"]):
-                if pd.notna(c_):
-                    matin[(m_, s_)] = c_
-        apres = apres.copy()
-        apres["cote_matin"] = [matin.get((str(m_), str(s_)), c_)
-                               for m_, s_, c_ in zip(apres["match"], apres["selection"], apres["cote"])]
-    bk = pd.concat([bk[garde] if len(bk) else bk, apres], ignore_index=True)
-    return bk, True
+    nouv = {(str(r["match"]), str(r["selection"])): r for _, r in apres.iterrows()} if len(apres) else {}
+    change = False
+    a_enlever = []
+    if len(bk):
+        modifiables = (bk["statut"] == "En attente") & bk.apply(encore_modifiable, axis=1)
+        for i in bk.index[modifiables]:
+            k = (str(bk.at[i, "match"]), str(bk.at[i, "selection"]))
+            if k in nouv:
+                c_new = float(nouv[k]["cote"])
+                if pd.isna(bk.at[i, "cote_finale"]) or float(bk.at[i, "cote_finale"]) != c_new or bk.at[i, "note"]:
+                    bk.at[i, "cote_finale"], bk.at[i, "note"] = c_new, ""
+                    change = True
+            else:
+                a_enlever.append(i)       # le bot ne le choisirait plus : on l'enlève, pour garder des résultats propres
+    if a_enlever:
+        bk = bk.drop(index=a_enlever).reset_index(drop=True)
+        change = True
+    deja = set(zip(bk["match"].astype(str), bk["selection"].astype(str))) if len(bk) else set()
+    ajouts = []
+    for k, r in nouv.items():
+        if k not in deja:
+            d = dict(r)
+            d["cote_matin"] = d["cote_finale"] = d["cote"]
+            d["note"] = ""
+            ajouts.append(d)
+    if ajouts:
+        bk = pd.concat([bk, pd.DataFrame(ajouts)], ignore_index=True)
+        change = True
+    return bk, change
+
+
+CHANGE_IDEE = "Le bot a changé d'idée avant le match"
 
 
 def _dec(c) -> float:
@@ -189,12 +210,19 @@ def _dec(c) -> float:
 def clv(df: pd.DataFrame) -> tuple[float | None, int, int]:
     """(CLV moyen, nb de fois où la cote du matin bat la cote finale, nb de picks mesurés).
     CLV = combien la cote du moment du choix paie de plus que la cote juste avant le match."""
-    if df is None or not len(df) or "cote_matin" not in df:
+    if df is None or not len(df):
         return None, 0, 0
-    d = df.dropna(subset=["cote_matin", "cote"])
-    if not len(d):
+    if "cote_finale" in df and df["cote_finale"].notna().any():
+        d = df.dropna(subset=["cote", "cote_finale"])
+        paires = zip(d["cote"], d["cote_finale"])         # cote au choix -> cote juste avant le match
+    elif "cote_matin" in df:
+        d = df.dropna(subset=["cote_matin", "cote"])
+        paires = zip(d["cote_matin"], d["cote"])          # ancien format
+    else:
         return None, 0, 0
-    v = [(_dec(a) / _dec(b) - 1) for a, b in zip(d["cote_matin"], d["cote"])]
+    v = [(_dec(a) / _dec(b) - 1) for a, b in paires]
+    if not v:
+        return None, 0, 0
     return float(np.mean(v)), int(sum(x > 0 for x in v)), len(v)
 
 
@@ -328,12 +356,16 @@ def carte_resultat(r: pd.Series, icone: str):
         verdict = '<span class="verdict info">⏳ EN ATTENTE</span>'
     titre, sous_titre = explication(str(r.get("marche", "")), str(r.get("selection", "")))
     ligne_clv = ""
-    cm = r.get("cote_matin")
-    if cm is not None and pd.notna(cm) and pd.notna(r.get("cote")):
-        v = _dec(cm) / _dec(r["cote"]) - 1
+    cf = r.get("cote_finale")
+    choix, finale = (r.get("cote"), cf) if cf is not None and pd.notna(cf) else (r.get("cote_matin"), r.get("cote"))
+    if choix is not None and finale is not None and pd.notna(choix) and pd.notna(finale):
+        v = _dec(choix) / _dec(finale) - 1
         coul_ = "#2ECC8F" if v > 0 else "#FF6B6E" if v < 0 else "#9AA0A6"
-        ligne_clv = (f'<div class="explic">Cote au choix {us(cm)} → finale {us(r["cote"])} · '
+        ligne_clv = (f'<div class="explic">Cote au choix {us(choix)} → finale {us(finale)} · '
                      f'<b style="color:{coul_}">CLV {v:+.1%}</b></div>')
+    note_ = str(r.get("note") or "")
+    if note_ and note_ != "nan":
+        ligne_clv += f'<div class="explic">🔄 {e(note_)}</div>'
     st.markdown(f"""<div class="carte">
 <div class="bande"><span>{icone} <b>{e(r.get("match", ""))}</b></span><span>{e(r.get("date", ""))}</span></div>
 <div class="corps">{verdict}

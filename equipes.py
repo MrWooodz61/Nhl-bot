@@ -626,7 +626,8 @@ def page(cle: str, get_json, gh_lire, gh_ecrire, secret, sp: str = "NFL"):
         attente = bk[bk["statut"] == "En attente"]
         st.markdown(f"**En attente ({len(attente)})**")
         if len(attente):
-            st.dataframe(attente[["date", "match", "marche", "selection", "cote", "mise"]], hide_index=True, width="stretch")
+            st.dataframe(attente[[c_ for c_ in ["date", "match", "marche", "selection", "cote", "mise", "note"] if c_ in attente]],
+                         hide_index=True, width="stretch")
         if len(reg):
             st.markdown("**Historique**")
             st.dataframe(reg.sort_values("date", ascending=False)[["date", "match", "selection", "cote", "statut", "gain"]],

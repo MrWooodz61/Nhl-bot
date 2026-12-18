@@ -973,7 +973,8 @@ with tab_bankroll:
     attente = bk[bk["statut"] == "En attente"]
     st.markdown(f"**En attente ({len(attente)})**")
     if len(attente):
-        st.dataframe(attente[["date", "match", "marche", "selection", "cote", "mise"]], hide_index=True, width="stretch")
+        st.dataframe(attente[[c_ for c_ in ["date", "match", "marche", "selection", "cote", "mise", "note"] if c_ in attente]],
+                         hide_index=True, width="stretch")
     if len(regles_):
         st.markdown("**Historique**")
         st.dataframe(regles_.sort_values("date", ascending=False)[["date", "match", "selection", "cote", "statut", "gain"]],

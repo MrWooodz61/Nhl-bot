@@ -551,7 +551,8 @@ def page(cle: str, get_json, gh_lire, gh_ecrire, secret):
         attente = bk[bk["statut"] == "En attente"]
         st.markdown(f"**En attente ({len(attente)})**")
         if len(attente):
-            st.dataframe(attente[["date", "match", "selection", "cote", "mise"]], hide_index=True, width="stretch")
+            st.dataframe(attente[[c_ for c_ in ["date", "match", "selection", "cote", "mise", "note"] if c_ in attente]],
+                         hide_index=True, width="stretch")
 
     with t_res:
         ui.page_resultats(bk, "🥊", secret("GITHUB_TOKEN") is not None, BANKROLL_DEPART)
