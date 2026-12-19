@@ -1,11 +1,19 @@
-date,date_espn,match,marche,selection,point,cote,mise,statut,gain,joueur,stat,cote_matin
-2026-12-18,20261220,CIN @ CAR,Écart,CIN -7,-7.0,160,10.0,En attente,0.0,,,160.0
-2026-12-18,20261220,NYJ @ ARI,Écart,ARI -1.5,-1.5,230,10.0,En attente,0.0,,,230.0
-2026-12-18,20261220,CHI @ BUF,Total,Moins de 55,55.0,119,10.0,En attente,0.0,,,119.0
-2026-12-18,20261220,CLE @ NYG,Écart,NYG -4.5,-4.5,138,10.0,En attente,0.0,,,138.0
-2026-12-18,20261221,DET @ MIN,Écart,MIN -6.5,-6.5,132,10.0,En attente,0.0,,,132.0
-2026-12-18,20261220,BAL @ PIT,Prop,Darnell Washington · plus de 25.5 verges sur réception,25.5,190,10.0,En attente,0.0,Darnell Washington,player_reception_yds,190.0
-2026-12-18,20261220,JAX @ HOU,Prop,Woody Marks · plus de 37.5 verges par la course,37.5,100,10.0,En attente,0.0,Woody Marks,player_rush_yds,100.0
-2026-12-18,20261220,IND @ TEN,Prop,Tyler Warren · plus de 3.5 attrapés,3.5,100,10.0,En attente,0.0,Tyler Warren,player_receptions,100.0
-2026-12-18,20261220,CIN @ CAR,Prop,Ja'Marr Chase · plus de 59.5 verges sur réception,59.5,100,10.0,En attente,0.0,Ja'Marr Chase,player_reception_yds,100.0
-2026-12-18,20261220,DAL @ LAR,Prop,Tutu Atwell · plus de 25.5 verges sur réception,25.5,150,10.0,En attente,0.0,Tutu Atwell,player_reception_yds,150.0
+date,date_espn,match,marche,selection,point,cote,mise,statut,gain,joueur,stat,cote_matin,cote_finale,note,ajoute_le,modele
+2026-12-18,20261220,CIN @ CAR,Écart,CIN -7,-7.0,160,10.0,En attente,0.0,,,160.0,,,,
+2026-12-18,20261220,NYJ @ ARI,Écart,ARI -1.5,-1.5,230,10.0,En attente,0.0,,,230.0,,,,
+2026-12-19,20261220,CHI @ BUF,Total,Moins de 55,55.0,119,10.0,Retiré,0.0,,,119.0,,retiré par le bot avant le match (2026-12-19 13:02),,
+2026-12-18,20261220,CLE @ NYG,Écart,NYG -4.5,-4.5,138,10.0,En attente,0.0,,,138.0,,,,
+2026-12-18,20261221,DET @ MIN,Écart,MIN -6.5,-6.5,132,10.0,En attente,0.0,,,132.0,,,,
+2026-12-18,20261220,BAL @ PIT,Prop,Darnell Washington · plus de 25.5 verges sur réception,25.5,190,10.0,En attente,0.0,Darnell Washington,player_reception_yds,190.0,,,,
+2026-12-18,20261220,JAX @ HOU,Prop,Woody Marks · plus de 37.5 verges par la course,37.5,100,10.0,En attente,0.0,Woody Marks,player_rush_yds,100.0,,,,
+2026-12-18,20261220,IND @ TEN,Prop,Tyler Warren · plus de 3.5 attrapés,3.5,100,10.0,En attente,0.0,Tyler Warren,player_receptions,100.0,,,,
+2026-12-18,20261220,CIN @ CAR,Prop,Ja'Marr Chase · plus de 59.5 verges sur réception,59.5,100,10.0,En attente,0.0,Ja'Marr Chase,player_reception_yds,100.0,,,,
+2026-12-18,20261220,DAL @ LAR,Prop,Tutu Atwell · plus de 25.5 verges sur réception,25.5,150,10.0,En attente,0.0,Tutu Atwell,player_reception_yds,150.0,,,,
+2026-12-19,20261220,CHI @ BUF,Prop,Josh Allen · moins de 26.5 verges par la course,26.5,238,5.0,En attente,0.0,Josh Allen,player_rush_yds,238.0,238.0,,2026-12-19 13:02,v2
+2026-12-19,20261220,CHI @ BUF,Prop,Ray Davis · plus de 8.5 verges par la course,8.5,241,5.0,En attente,0.0,Ray Davis,player_rush_yds,241.0,241.0,,2026-12-19 13:02,v2
+2026-12-19,20261219,SEA @ PHI,Prop,Sam Darnold · plus de 13.5 verges par la course,13.5,241,5.0,En attente,0.0,Sam Darnold,player_rush_yds,241.0,241.0,,2026-12-19 13:02,v2
+2026-12-19,20261219,SEA @ PHI,Prop,Makai Lemon · plus de 4.5 attrapés,4.5,241,5.0,En attente,0.0,Makai Lemon,player_receptions,241.0,241.0,,2026-12-19 13:02,v2
+2026-12-19,20261220,CHI @ BUF,Prop,Zavion Thomas · plus de 20.5 verges sur réception,20.5,230,5.0,En attente,0.0,Zavion Thomas,player_reception_yds,230.0,230.0,,2026-12-19 13:02,v2
+2026-12-19,20261219,SEA @ PHI,Prop,Eric Saubert · marque un touché,0.5,2213,10.0,Suivi,0.0,Eric Saubert,player_anytime_td,2213.0,2213.0,"suivi seulement, pas misé",2026-12-19 13:02,v2
+2026-12-19,20261220,CHI @ BUF,Prop,Salvon Ahmed · marque un touché,0.5,2213,10.0,Suivi,0.0,Salvon Ahmed,player_anytime_td,2213.0,2213.0,"suivi seulement, pas misé",2026-12-19 13:02,v2
+2026-12-19,20261219,SEA @ PHI,Prop,DeVonta Smith · plus de 10.5 attrapés,10.5,2230,10.0,Suivi,0.0,DeVonta Smith,player_receptions,2230.0,2230.0,"suivi seulement, pas misé",2026-12-19 13:02,v2
