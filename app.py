@@ -38,9 +38,9 @@ def _recharger_modules_modifies() -> None:
             mt = os.path.getmtime(mod.__file__)
         except OSError:
             continue
-        if getattr(mod, "_charge_a", None) is None:
-            mod._charge_a = mt
-        elif mod._charge_a != mt:
+        # Pas encore marqué = chargé par une ANCIENNE version de l'app : on le recharge une fois pour être sûr
+        # (erreur du 18 déc. : « no attribute 'lecture_seule' » malgré le nouveau fichier).
+        if getattr(mod, "_charge_a", None) != mt:
             mod = importlib.reload(mod)
             mod._charge_a = mt
             print(f"[modules] {nom} rechargé (nouveau fichier)", flush=True)
