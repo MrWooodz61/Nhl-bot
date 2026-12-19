@@ -30,7 +30,7 @@ def _recharger_modules_modifies() -> None:
     import importlib
     import os
     import sys
-    for nom in ("parallele", "memoire", "ui", "nhl_props", "nba_props", "nfl_props", "equipes", "ufc"):
+    for nom in ("parallele", "memoire", "ui", "dfo", "nhl_props", "nba_props", "nfl_props", "equipes", "ufc"):
         mod = sys.modules.get(nom)
         if mod is None or not getattr(mod, "__file__", None):
             continue
@@ -817,6 +817,13 @@ if not reps:
     st.info("Aucun match de la LNH aujourd'hui.")
     st.stop()
 
+# Gardiens confirmés par Daily Faceoff (si leur page répond ; sinon on garde l'estimation du bot)
+try:
+    import dfo
+    n_conf = dfo.appliquer(reps, aujourdhui.isoformat())
+except Exception as err:   # Daily Faceoff ne doit jamais faire planter l'app
+    print(f"[dailyfaceoff] erreur : {err}", flush=True)
+    n_conf = 0
 partant = {}
 for m in reps:
     for t in (m.away, m.home):
@@ -937,7 +944,8 @@ if not cand.empty:
     notes = []
     for _, r in cand.iterrows():
         n = "⚠️ edge trop beau, revérifier la cote" if r["Edge"] > EDGE_SUSPECT else ""
-        if r["type"] == "équipe" and any(partant.get(e, (None, 0, "faible"))[2] != "élevée" for e in r["Match"].split(" @ ")):
+        if r["type"] == "équipe" and any(partant.get(e, (None, 0, "faible"))[2] not in ("élevée", "confirmé")
+                                         for e in r["Match"].split(" @ ")):
             n = (n + " · gardien à confirmer").strip(" ·")
         notes.append(n)
     cand["Note"] = notes
@@ -1065,10 +1073,17 @@ with tab_resultats:
     ui.page_resultats(bk, "🏒", secret("GITHUB_TOKEN") is not None, BANKROLL_DEPART)
 
 with tab_gardiens:
+    if n_conf:
+        st.caption(f"✅ {n_conf} gardiens confirmés par Daily Faceoff. Les autres : estimation du bot "
+                   "(derniers départs). Daily Faceoff est revérifié aux 10 minutes.")
+    else:
+        st.caption("Aucun gardien confirmé pour l'instant (Daily Faceoff ne les a pas encore annoncés, "
+                   "ou sa page n'a pas répondu). Estimation du bot d'après les derniers départs.")
     for m in reps:
         st.markdown(f"**{m.away.abbrev} @ {m.home.abbrev}** · {m.start_local}")
         for t in (m.away, m.home):
-            st.write(f"{t.abbrev} : {t.probable_goalie or '?'} — confiance {t.goalie_confidence} ({t.goalie_note})")
+            icone = "✅" if t.goalie_confidence == "confirmé" else "❔"
+            st.write(f"{icone} {t.abbrev} : {t.probable_goalie or '?'} — {t.goalie_confidence} ({t.goalie_note})")
     st.divider()
     st.caption("Meilleurs gardiens (buts sauvés par match vs la moyenne)")
     top = (pd.DataFrame([{"Gardien": noms.get(g, g), "Effet": round(e, 2),
