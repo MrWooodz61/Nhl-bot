@@ -410,10 +410,13 @@ def page(cle: str, get_json, gh_lire, gh_ecrire, secret, sp: str = "NFL"):
         c = cts[cts["match"] == match] if not cts.empty else pd.DataFrame()
         if c.empty:
             continue
+        principale = ui.ligne_principale(c[c["marche"] != "h2h"]) if (c["marche"] != "h2h").any() else {}
         for (marche, pa), gp in c.assign(pa=c["point"].abs().fillna(0)).groupby(["marche", "pa"]):
             sels = sorted(gp["sel"].unique())
             if len(sels) != 2:
                 continue
+            if marche != "h2h" and principale.get(marche) != pa:
+                continue                # ligne alternative ou total d'équipe : on ne garde que la ligne principale
             # garde-fou : une ligne loin du match complet = total d'équipe ou de demie, pas comparable
             if marche == "totals" and abs(pa - total_att) > 0.2 * total_att:
                 continue
@@ -502,7 +505,10 @@ def page(cle: str, get_json, gh_lire, gh_ecrire, secret, sp: str = "NFL"):
         tri_de = {f"{m['vis']} @ {m['dom']}": m["debut"].isoformat() for _, m in a_venir.iterrows()}
         if not sj.empty and not cp.empty:
             sj["cle"] = sj["joueur"].map(nbp.norm)
+            principales = ui.lignes_principales_props(cp)
             for (match, marche, joueur, pt), g in cp.groupby(["match", "marche", "joueur", "point"]):
+                if (match, marche, joueur, pt) not in principales:
+                    continue                # ligne alternative : on ne garde que la ligne principale du joueur
                 col, mot = nbp.MARCHES[marche]
                 if nbp.norm(joueur) in absents:
                     continue

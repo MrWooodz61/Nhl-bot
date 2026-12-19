@@ -1022,10 +1022,13 @@ if not tot.empty:
         dist = distribution(saison, dom, vis, partant.get(dom, (None, 0.0))[1], partant.get(vis, (None, 0.0))[1], p_prol,
                             dom in fatigue, vis in fatigue)
         total_prevu = sum((a + b) * v for (a, b), v in dist.items())
+        principale = ui.ligne_principale(gm)
         for (marche, pa), gp in gm.assign(pa=gm["point"].abs()).groupby(["marche", "pa"]):
             sels = sorted(gp["sel"].unique())
             if len(sels) != 2:
                 continue
+            if principale.get(marche) != pa:
+                continue                # ligne alternative ou total d'équipe : on ne garde que la ligne principale
             # garde-fou : une ligne loin du match complet = total d'équipe ou de période, pas comparable
             if marche == "totals" and abs(pa - total_prevu) > 2.0:
                 continue

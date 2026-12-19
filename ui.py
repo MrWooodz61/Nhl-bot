@@ -277,8 +277,9 @@ def ajouter_suivis(bk: pd.DataFrame, suivis: list[dict], encore_modifiable) -> t
         return bk, False
     jour = _maintenant()[:10]
     deja = set(zip(bk["match"].astype(str), bk["selection"].astype(str))) if len(bk) else set()
-    n_jour = int(((bk["statut"] == "Suivi") & (bk.get("ajoute_le", pd.Series("", index=bk.index)).astype(str)
-                                                 .str.startswith(jour))).sum()) if len(bk) else 0
+    n_jour = int(((bk["statut"] == "Suivi") & (bk.get("modele", pd.Series("", index=bk.index)).astype(str) == MODELE)
+                  & (bk.get("ajoute_le", pd.Series("", index=bk.index)).astype(str).str.startswith(jour))).sum()) \
+        if len(bk) else 0
     ajouts = []
     for d in suivis:
         if n_jour + len(ajouts) >= SUIVIS_PAR_JOUR:
@@ -292,6 +293,57 @@ def ajouter_suivis(bk: pd.DataFrame, suivis: list[dict], encore_modifiable) -> t
     if not ajouts:
         return bk, False
     return pd.concat([bk, pd.DataFrame(ajouts)], ignore_index=True), True
+
+
+def ligne_principale(gm: pd.DataFrame) -> dict:
+    """{marché: ligne principale} pour un match. PropLine mélange parfois, sous « totals », le total du
+    match, les totaux d'équipe et des lignes alternatives (ex. « Plus de 4.5 » à +336 en LNH).
+    La ligne principale = celle offerte des deux côtés par le plus de sites ; à égalité, la plus proche de 50/50."""
+    out = {}
+    g = gm.assign(pa=gm["point"].abs())
+    for marche, gmk in g.groupby("marche"):
+        meilleur = None
+        for pa, gp in gmk.groupby("pa"):
+            deux = gp.groupby("book")["sel"].nunique()
+            books = list(deux[deux == 2].index)
+            if not books:
+                continue
+            ecarts = []
+            for b in books:
+                gb = gp[gp["book"] == b]
+                c = [float(x) for x in gb.groupby("sel")["cote"].first()]
+                p = [(-x / (-x + 100)) if x < 0 else 100 / (x + 100) for x in c]
+                ecarts.append(abs(p[0] / sum(p) - 0.5))
+            cle = (len(books), -float(np.mean(ecarts)))
+            if meilleur is None or cle > meilleur[0]:
+                meilleur = (cle, pa)
+        if meilleur is not None:
+            out[marche] = meilleur[1]
+    return out
+
+
+def lignes_principales_props(cp: pd.DataFrame) -> set:
+    """{(match, marché, joueur, ligne)} : la ligne principale de chaque joueur. Les sites offrent aussi des
+    lignes alternatives (ex. « moins de 2.5 rebonds » à +431) : le bot les comparait mal (faux avantages)."""
+    garde = set()
+    if cp is None or cp.empty:
+        return garde
+    imp = lambda x: (-x / (-x + 100)) if x < 0 else 100 / (x + 100)
+    for (m, mk, j), g in cp.groupby(["match", "marche", "joueur"]):
+        meilleur = None
+        for pt, gp in g.groupby("point"):
+            deux = gp[gp["plus"].notna() & gp["moins"].notna()]
+            if len(deux):
+                ec = float(np.mean([abs(imp(float(a)) / (imp(float(a)) + imp(float(b))) - 0.5)
+                                    for a, b in zip(deux["plus"], deux["moins"])]))
+                cle = (1, deux["book"].nunique(), -ec)
+            else:
+                cle = (0, gp["book"].nunique(), 0.0)      # marché à un seul côté (ex. touché) : le plus offert
+            if meilleur is None or cle > meilleur[0]:
+                meilleur = (cle, pt)
+        if meilleur is not None:
+            garde.add((m, mk, j, meilleur[1]))
+    return garde
 
 
 def depuis_v2(bk: pd.DataFrame) -> pd.DataFrame:

@@ -390,20 +390,24 @@ SITE_PREFERE = "bet365"   # ton site : sa ligne passe en premier (19 déc.)
 
 
 def best_line(rows: list[dict]) -> list[dict]:
-    """Un seul book par joueur/marché. La ligne principale de ton site (bet365) si elle existe,
-    parce que c'est là que tu mises ; sinon la ligne la plus basse (plus facile en Over)."""
+    """Un seul book par joueur/marché, sur la LIGNE PRINCIPALE : celle offerte des deux côtés (plus/moins)
+    par le plus de sites. Les lignes alternatives (ex. plus de 0.5 tir à -400) faussaient les avantages.
+    Ta ligne bet365 passe en premier si elle est sur la ligne principale."""
     groupes: dict[tuple, list[dict]] = {}
     for r in rows:
         if r.get("over") is not None:
             groupes.setdefault((norm(r["player"]), r["market"]), []).append(r)
     choix = []
     for lst in groupes.values():
-        pref = [r for r in lst if SITE_PREFERE and SITE_PREFERE in norm(str(r["book"]))]
-        if pref:
-            principales = [r for r in pref if r.get("under") is not None] or pref
-            choix.append(min(principales, key=lambda r: r["line"]))
-        else:
-            choix.append(min(lst, key=lambda r: r["line"]))
+        deux = [r for r in lst if r.get("under") is not None]
+        base = deux or lst
+        compte: dict[float, set] = {}
+        for r in base:
+            compte.setdefault(r["line"], set()).add(r["book"])
+        ligne = max(compte, key=lambda l: (len(compte[l]), -l))
+        sur_ligne = [r for r in base if r["line"] == ligne]
+        pref = [r for r in sur_ligne if SITE_PREFERE and SITE_PREFERE in norm(str(r["book"]))]
+        choix.append(pref[0] if pref else sur_ligne[0])
     return choix
 
 
