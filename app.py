@@ -319,9 +319,20 @@ def rapports_du_jour(jour: str, avec_props: bool, cle: str | None):
     marches = nhl.DEFAULT_MARKETS if avec_props else []
     # Si le site de la LNH refuse des demandes, certaines équipes reviennent SANS gardien.
     # On réessaie (les réponses déjà reçues restent en mémoire, donc seules les manquantes sont redemandées).
+    props_de, restantes_0 = {}, None
     for essai in range(3):
-        reps, restantes = nhl.build_reports(date.fromisoformat(jour), marches,
-                                            cle if avec_props else None, nhl.PROPLINE_BASE)
+        # Les props (PropLine) ne sont demandées qu'au 1er essai : les essais suivants sont pour les gardiens
+        # seulement, sinon chaque essai redemandait toutes les props (requêtes gaspillées).
+        avec = avec_props and essai == 0
+        reps, restantes = nhl.build_reports(date.fromisoformat(jour), marches if avec else [],
+                                            cle if avec else None, nhl.PROPLINE_BASE)
+        if essai == 0:
+            props_de = {m.game_id: m.props for m in reps}
+            restantes_0 = restantes
+        else:
+            for m in reps:
+                m.props = props_de.get(m.game_id, m.props)
+            restantes = restantes or restantes_0
         manquants = [t.abbrev for m in reps for t in (m.away, m.home) if not t.probable_goalie]
         if not manquants:
             break
@@ -1146,6 +1157,7 @@ with tab_top:
     if cand.empty:
         ui.vide("Aucun pari disponible", "Pas de cotes, ou les matchs ont commencé.")
     elif top.empty:
+        ui.cartes_differees(top, mon_site, "Heure", "🏒")   # tes picks encore en jeu, s'il y en a
         ui.vide("Le marché est juste aujourd'hui", "Aucun pari ne passe les règles. Les plus proches :")
         st.write("")
         ui.cartes(cand[cand["Edge"] <= EDGE_SUSPECT].sort_values("Edge", ascending=False).head(3), mon_site, "Heure", "🏒", attenue=True)
@@ -1171,8 +1183,10 @@ with tab_bankroll:
                 for _, r in df_.iterrows()] if df_ is not None and not df_.empty else []
     nouveaux = _lignes(top)
     _modif = lambda r: str(r["date"]) == aujourdhui.isoformat() and r["match"] in pas_commence
-    if pas_commence or nouveaux:
-        bk, change = ui.remplacer_picks(bk, nouveaux, _modif, fichier="bankroll_lnh.csv")
+    # Sans cotes (PropLine en panne), on ne retire RIEN : ce n'est pas le bot qui a changé d'avis
+    if (pas_commence or nouveaux) and not (cotes.empty and tot.empty):
+        bk, change = ui.remplacer_picks(bk, nouveaux, _modif, fichier="bankroll_lnh.csv",
+                                        maintien=ui.a_maintenir(cand, EDGE_MIN_EQUIPE))
     bk, _ch = ui.ajouter_suivis(bk, _lignes(ui.paris_proches(cand, top, EDGE_SUSPECT)), _modif)
     change = change or _ch
     for d in sorted(set(bk.loc[bk["statut"].isin(["En attente", "Suivi"]), "date"].astype(str))):
@@ -1193,7 +1207,7 @@ with tab_bankroll:
         st.warning("Bankroll non sauvegardée : ajoute GITHUB_TOKEN et GITHUB_REPO dans les Secrets.")
     elif change:
         gh_ecrire("bankroll_lnh.csv", bk, sha_bk)
-    ui.afficher_cartes_differees(bk)
+    ui.afficher_cartes_differees(bk, cand)
     bk = ui.depuis_v2(bk)          # nouveau départ à 1000 $ : seulement le modèle corrigé (le fichier garde tout)
 
     regles_ = bk[bk["statut"].isin(["Gagné", "Perdu", "Remboursé", "Annulé"])]

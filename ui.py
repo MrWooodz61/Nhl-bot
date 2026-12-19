@@ -208,17 +208,33 @@ def cartes_differees(top: pd.DataFrame, mon_site, col_quand: str, icone: str) ->
     la mise vraiment enregistrée (après les limites par match et totale)."""
     import parallele
     if parallele.lecture_seule():
-        cartes_par_type(top, mon_site, col_quand, icone)
+        if top is not None and not top.empty:
+            cartes_par_type(top, mon_site, col_quand, icone)
         return
     _DIFFEREES[_session()] = (st.container(), top, mon_site, col_quand, icone)
 
 
-def afficher_cartes_differees(bk: pd.DataFrame) -> None:
+def afficher_cartes_differees(bk: pd.DataFrame, cand: pd.DataFrame | None = None) -> None:
     d = _DIFFEREES.pop(_session(), None)
     if d is None:
         return
     zone, top, mon_site, col_quand, icone = d
     top = top.copy()
+    # Picks déjà dans ta bankroll, encore presque aussi bons : ils restent affichés (pas de va-et-vient)
+    if cand is not None and not cand.empty and bk is not None and len(bk) and "statut" in bk:
+        ouv = bk[bk["statut"] == "En attente"]
+        if "modele" in ouv:
+            ouv = ouv[ouv["modele"].astype(str) == MODELE]
+        deja = set(zip(ouv["match"].astype(str), ouv["selection"].astype(str)))
+        dans_top = set(zip(top["Match"].astype(str), top["Sélection"].astype(str))) if not top.empty else set()
+        garder = cand[[(str(m), str(s)) in deja and (str(m), str(s)) not in dans_top
+                       for m, s in zip(cand["Match"], cand["Sélection"])]]
+        if len(garder):
+            garder = garder.assign(Note=[(str(n) + " · toujours dans ta bankroll (avantage un peu plus bas)").strip(" ·")
+                                         for n in garder.get("Note", pd.Series("", index=garder.index)).fillna("")])
+            top = pd.concat([top, garder], ignore_index=True)
+    if top.empty:
+        return
     if bk is not None and len(bk) and {"match", "selection", "mise", "statut"} <= set(bk.columns):
         ouv = bk[bk["statut"] == "En attente"]
         mises = {(str(m), str(s)): float(x) for m, s, x in zip(ouv["match"], ouv["selection"], ouv["mise"])}
@@ -450,8 +466,21 @@ def _maintenant() -> str:
     return datetime.now(ZoneInfo("America/Toronto")).strftime("%Y-%m-%d %H:%M")
 
 
+MARGE_MAINTIEN = 0.02   # un pick déjà donné reste tant que son avantage ne tombe pas 2 points sous le minimum
+
+
+def a_maintenir(cand: pd.DataFrame, edge_min) -> dict:
+    """{(match, sélection): cote} des paris encore « assez bons » pour rester s'ils sont déjà dans ta bankroll.
+    Évite qu'un pick disparaisse et revienne à chaque mise à jour des cotes (avantage qui oscille autour de 3 %)."""
+    if cand is None or cand.empty or "Edge" not in cand:
+        return {}
+    mins = cand["edge_min"] if "edge_min" in cand else pd.Series(edge_min, index=cand.index)
+    ok = cand[(cand["Edge"] >= mins - MARGE_MAINTIEN) & (cand["Edge"] <= 0.12)]
+    return {(str(m), str(s)): c for m, s, c in zip(ok["Match"], ok["Sélection"], ok["Cote"])}
+
+
 def remplacer_picks(bk: pd.DataFrame, nouveaux: list[dict], encore_modifiable,
-                    fichier: str | None = None) -> tuple[pd.DataFrame, bool]:
+                    fichier: str | None = None, maintien: dict | None = None) -> tuple[pd.DataFrame, bool]:
     """Règle simple :
     - Un pick vert garde la cote du moment où il est sorti (c'est là que tu mises).
     - Nouvelle analyse avant le match, pick encore bon : on note juste la nouvelle cote (pour le CLV).
@@ -486,6 +515,12 @@ def remplacer_picks(bk: pd.DataFrame, nouveaux: list[dict], encore_modifiable,
                 c_new = float(nouv[k]["cote"])
                 if pd.isna(bk.at[i, "cote_finale"]) or float(bk.at[i, "cote_finale"]) != c_new or bk.at[i, "note"]:
                     bk.at[i, "cote_finale"], bk.at[i, "note"] = c_new, ""
+                    change = True
+            elif maintien and k in maintien:
+                # encore presque aussi bon : on le garde (pas de va-et-vient), on note juste la cote
+                c_new = float(maintien[k])
+                if pd.isna(bk.at[i, "cote_finale"]) or float(bk.at[i, "cote_finale"]) != c_new:
+                    bk.at[i, "cote_finale"] = c_new
                     change = True
             else:
                 a_enlever.append(i)       # le bot ne le choisirait plus : on l'enlève, pour garder des résultats propres

@@ -405,9 +405,10 @@ def page(cle: str, get_json, gh_lire, gh_ecrire, secret):
                                                "info": f"Gagnant du combat · UFC {fi['V']}-{fi['D']} · forme {fi['forme'] or '—'}"}))
         # total de rounds
         gt = cf[cf["marche"] == "totals"]
+        principale = ui.ligne_principale(gt).get("totals") if not gt.empty else None
         for pt, gp in gt.groupby("point"):
-            if pt >= f["rounds_prevus"]:
-                continue
+            if pt >= f["rounds_prevus"] or pt != principale:
+                continue                  # seulement la ligne principale (pas les lignes alternatives)
             par_site = []
             for _, gb in gp.groupby("book"):
                 if gb["sel"].nunique() == 2:
@@ -454,6 +455,7 @@ def page(cle: str, get_json, gh_lire, gh_ecrire, secret):
             ui.vide("Pas de gala UFC aujourd'hui",
                     "Les picks apparaissent le jour du gala. Regarde l'onglet Combats en attendant.")
         elif top.empty:
+            ui.cartes_differees(top, mon_site, "Quand", "🥊")   # tes picks encore en jeu, s'il y en a
             ui.vide("Aucune cote payante", "Aucun pari ne passe les règles. Les plus proches :")
             st.write("")
             ui.cartes(cand[cand["Edge"] <= EDGE_SUSPECT].sort_values("Edge", ascending=False).head(3),
@@ -534,7 +536,10 @@ def page(cle: str, get_json, gh_lire, gh_ecrire, secret):
                         for _, r in df_.iterrows()] if df_ is not None and not df_.empty else []
             nouveaux = _lignes(top)
             _modif = lambda r: str(r.get("combat_id")) in pas_commences
-            bk, change = ui.remplacer_picks(bk, nouveaux, _modif, fichier=FICHIER_BANKROLL)
+            if not c.empty:     # sans cotes (PropLine en panne), on ne retire rien
+                bk, _c = ui.remplacer_picks(bk, nouveaux, _modif, fichier=FICHIER_BANKROLL,
+                                            maintien=ui.a_maintenir(cand, EDGE_MIN))
+                change = change or _c
             bk, _ch = ui.ajouter_suivis(bk, _lignes(ui.paris_proches(cand, top, EDGE_SUSPECT)), _modif)
             change = change or _ch
         par_id = {str(x["id"]): x for _, x in passes.iterrows()}
@@ -553,7 +558,7 @@ def page(cle: str, get_json, gh_lire, gh_ecrire, secret):
             st.warning("Bankroll non sauvegardée : ajoute GITHUB_TOKEN et GITHUB_REPO dans les Secrets.")
         elif change:
             gh_ecrire(FICHIER_BANKROLL, bk, sha)
-        ui.afficher_cartes_differees(bk)
+        ui.afficher_cartes_differees(bk, cand)
         bk = ui.depuis_v2(bk)      # nouveau départ à 1000 $ : seulement le modèle corrigé (le fichier garde tout)
         reg = bk[bk["statut"].isin(["Gagné", "Perdu", "Remboursé"])]
         gain = reg["gain"].astype(float).sum() if len(reg) else 0.0

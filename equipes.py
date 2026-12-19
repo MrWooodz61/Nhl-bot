@@ -577,6 +577,7 @@ def page(cle: str, get_json, gh_lire, gh_ecrire, secret, sp: str = "NFL"):
                 if evts:
                     st.write(pd.DataFrame(evts[:15]))
         elif top.empty:
+            ui.cartes_differees(top, mon_site, "Quand", ico)   # tes picks encore en jeu, s'il y en a
             ui.vide("Le marché est juste", "Aucun pari ne passe les règles. Les plus proches :")
             st.write("")
             ui.cartes(cand[cand["Edge"] <= EDGE_SUSPECT].sort_values("Edge", ascending=False).head(3),
@@ -629,7 +630,10 @@ def page(cle: str, get_json, gh_lire, gh_ecrire, secret, sp: str = "NFL"):
             nouveaux = _lignes(top)
             _modif = lambda r: (r["match"], str(r["date_espn"])) in pas_commences
             # nouvelle analyse : les picks des matchs pas encore commencés sont refaits (quart confirmé, cotes, etc.)
-            bk, change = ui.remplacer_picks(bk, nouveaux, _modif, fichier=FICHIER_BANKROLL)
+            if not cts.empty:   # sans cotes (PropLine en panne), on ne retire rien
+                bk, _c = ui.remplacer_picks(bk, nouveaux, _modif, fichier=FICHIER_BANKROLL,
+                                            maintien=ui.a_maintenir(cand, EDGE_MIN))
+                change = change or _c
             bk, _ch = ui.ajouter_suivis(bk, _lignes(ui.paris_proches(cand, top, EDGE_SUSPECT)), _modif)
             change = change or _ch
         termines = {f"{m['vis']} @ {m['dom']}|{m['date_espn']}": m for _, m in saison.iterrows()}
@@ -650,7 +654,7 @@ def page(cle: str, get_json, gh_lire, gh_ecrire, secret, sp: str = "NFL"):
             st.warning("Bankroll non sauvegardée : ajoute GITHUB_TOKEN et GITHUB_REPO dans les Secrets.")
         elif change:
             gh_ecrire(FICHIER_BANKROLL, bk, sha)
-        ui.afficher_cartes_differees(bk)
+        ui.afficher_cartes_differees(bk, cand)
         bk = ui.depuis_v2(bk)      # nouveau départ à 1000 $ : seulement le modèle corrigé (le fichier garde tout)
 
         reg = bk[bk["statut"].isin(["Gagné", "Perdu", "Remboursé"])]
