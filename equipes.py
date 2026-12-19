@@ -43,7 +43,7 @@ def propline(sp: str) -> str:
 
 PRIOR_MATCHS = 4          # pour les totaux : une équipe avec peu de matchs reste proche de la moyenne
 COTE_MIN_US, COTE_MAX_US = -200, 250
-EDGE_MIN, EDGE_MIN_PROP, EDGE_SUSPECT = 0.03, 0.06, 0.12
+EDGE_MIN, EDGE_MIN_PROP, EDGE_SUSPECT = 0.03, 0.03, 0.12
 NB_PICKS = 5
 MISE = 10.0
 BANKROLL_DEPART = 1000.0
@@ -78,7 +78,9 @@ def proba_vers_us(p):
 
 def melanger(p_marche: float, p_modele: float, w: float) -> float:
     lg = lambda p: log(p / (1 - p))
-    p_modele = min(0.98, max(0.02, p_modele))
+    # Le modèle maison ne peut pas s'éloigner de plus de 20 points du marché (19 déc.) :
+    # sinon une seule erreur (mauvaise ligne, stat bizarre) donne un faux avantage de 10 %.
+    p_modele = min(p_marche + 0.2, 0.98, max(p_marche - 0.2, 0.02, p_modele))
     return 1 / (1 + exp(-((1 - w) * lg(p_marche) + w * lg(p_modele))))
 
 
@@ -219,6 +221,8 @@ def cotes(cle: str, sp: str, matchs: tuple[tuple[str, str, str, str], ...], _get
             for mk in bk.get("markets", []):
                 for o in mk.get("outcomes", []):
                     if o.get("price") is None:
+                        continue
+                    if o.get("description"):   # total d'UNE équipe (ex. 106.5 points) : pas le total du match
                         continue
                     n = norm(o.get("name", ""))
                     if mk["key"] == "totals":
@@ -410,6 +414,11 @@ def page(cle: str, get_json, gh_lire, gh_ecrire, secret, sp: str = "NFL"):
             sels = sorted(gp["sel"].unique())
             if len(sels) != 2:
                 continue
+            # garde-fou : une ligne loin du match complet = total d'équipe ou de demie, pas comparable
+            if marche == "totals" and abs(pa - total_att) > 0.2 * total_att:
+                continue
+            if marche == "spreads" and abs(pa - abs(marge)) > max(10.0, 0.6 * abs(marge)):
+                continue
             pm = {x: [] for x in sels}
             for _, gb in gp.groupby("book"):
                 if gb["sel"].nunique() != 2:
@@ -521,7 +530,9 @@ def page(cle: str, get_json, gh_lire, gh_ecrire, secret, sp: str = "NFL"):
                         continue
                     best = gs.loc[gs[cote_col].apply(cote_en_decimal).idxmax()]
                     chez_moi = gs[gs["book"] == mon_site] if mon_site else gs.iloc[0:0]
-                    p_bot = melanger(p_m, min(0.97, max(0.03, p_mod)), poids)
+                    # props : le calcul maison est trop sûr de lui (des centaines de props → les « meilleures »
+                    # sont surtout du bruit). Il ne peut pas s'éloigner de plus de 20 points du marché.
+                    p_bot = melanger(p_m, min(p_m + 0.2, 0.95, max(p_m - 0.2, 0.05, p_mod)), poids)
                     candidats.append({"Quand": quand, "debut_tri": tri_de.get(match, ""), "Match": match, "Marché": "Prop",
                                       "Sélection": nbp.texte(joueur, marche, est_plus, pt, mot), "point": pt,
                                       "Cote": int(best[cote_col]), "Book": best["book"], "p_marche": p_m,
@@ -598,27 +609,31 @@ def page(cle: str, get_json, gh_lire, gh_ecrire, secret, sp: str = "NFL"):
             maintenant_ = datetime.now(TZ)
             pas_commences = {(f"{m['vis']} @ {m['dom']}", str(m["date_espn"])) for _, m in a_venir.iterrows()
                              if m["debut"] > maintenant_}
-            nouveaux = [{"date": str(r.get("debut_tri") or aujourdhui.isoformat())[:10], "date_espn": r["date_espn"], "match": r["Match"],
+            def _lignes(df_):
+                return [{"date": str(r.get("debut_tri") or aujourdhui.isoformat())[:10], "date_espn": r["date_espn"], "match": r["Match"],
                          "marche": r["Marché"], "selection": r["Sélection"], "point": r["point"],
                          "cote": r["Cote"], "mise": ui.unites(float(r["p_bot"]), float(r["Cote"])) * ui.VALEUR_UNITE, "statut": "En attente", "gain": 0.0,
                          "joueur": r.get("joueur"), "stat": r.get("stat")}
-                        for _, r in top.iterrows()] if not top.empty else []
+                        for _, r in df_.iterrows()] if df_ is not None and not df_.empty else []
+            nouveaux = _lignes(top)
+            _modif = lambda r: (r["match"], str(r["date_espn"])) in pas_commences
             # nouvelle analyse : les picks des matchs pas encore commencés sont refaits (quart confirmé, cotes, etc.)
-            bk, change = ui.remplacer_picks(bk, nouveaux,
-                                            lambda r: (r["match"], str(r["date_espn"])) in pas_commences,
-                                            fichier=FICHIER_BANKROLL)
+            bk, change = ui.remplacer_picks(bk, nouveaux, _modif, fichier=FICHIER_BANKROLL)
+            bk, _ch = ui.ajouter_suivis(bk, _lignes(ui.paris_proches(cand, top, EDGE_SUSPECT)), _modif)
+            change = change or _ch
         termines = {f"{m['vis']} @ {m['dom']}|{m['date_espn']}": m for _, m in saison.iterrows()}
-        for i, r in bk[bk["statut"] == "En attente"].iterrows():
-            m = termines.get(f"{r['match']}|{r['date_espn']}")
+        for i, r in bk[bk["statut"].isin(["En attente", "Suivi"])].iterrows():
+            m = termines.get(f"{r['match']}|{memoire.texte_id(r['date_espn'])}")
             if m is not None:
                 if str(r.get("marche")) == "Prop":
                     nbp = module_props(sp)
                     res = regler_prop(r, nbp.boxscore(m["id"], get_json), nbp)
                     if res is None:
                         continue
-                    bk.at[i, "statut"], bk.at[i, "gain"] = res
+                    bk.at[i, "statut"], bk.at[i, "gain"] = ui.statut_regle(r["statut"], res[0]), res[1]
                 else:
-                    bk.at[i, "statut"], bk.at[i, "gain"] = regler(r, m)
+                    st_, gn_ = regler(r, m)
+                    bk.at[i, "statut"], bk.at[i, "gain"] = ui.statut_regle(r["statut"], st_), gn_
                 change = True
         if secret("GITHUB_TOKEN") is None:
             st.warning("Bankroll non sauvegardée : ajoute GITHUB_TOKEN et GITHUB_REPO dans les Secrets.")

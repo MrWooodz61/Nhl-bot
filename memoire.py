@@ -64,20 +64,22 @@ def feuilles(ids: list[str], fichier: str, lire_une, en_parallele, max_nouvelles
         if len(cache.columns) > 1 else pd.DataFrame()
 
 
-def mises_ouvertes_autres(fichiers: tuple[str, ...], exclu: str) -> float:
-    """Total misé ($) sur les paris encore en attente des autres sports. Gardé 2 minutes en mémoire."""
+def mises_ouvertes_autres(fichiers: tuple[str, ...], exclu: str) -> dict:
+    """{jour du match: total misé ($)} des paris en attente des autres sports. Gardé 2 minutes."""
     import streamlit as st
 
     @st.cache_data(ttl=2 * 60, show_spinner=False)
     def _somme(fichiers, exclu):
-        total = 0.0
+        total: dict = {}
         for f in fichiers:
             if f == exclu:
                 continue
             a, _ = lire(f)
-            if not a.empty and {"statut", "mise"} <= set(a.columns):
-                total += a.loc[a["statut"] == "En attente", "mise"].astype(float).sum()
-        return float(total)
+            if not a.empty and {"statut", "mise", "date"} <= set(a.columns):
+                o = a[a["statut"] == "En attente"]
+                for j, m in o.groupby(o["date"].astype(str))["mise"].sum().items():
+                    total[j] = total.get(j, 0.0) + float(m)
+        return total
     return _somme(tuple(fichiers), exclu)
 
 

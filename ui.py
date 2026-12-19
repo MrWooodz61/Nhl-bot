@@ -188,7 +188,7 @@ def heure_analyse(tz) -> None:
 
 
 MAX_PAR_MATCH_U = 3.0     # jamais plus de 3 unités sur un même match (picks + props du match ensemble)
-MAX_OUVERT_U = 10.0       # jamais plus de 10 unités en jeu en même temps, tous sports ensemble
+MAX_OUVERT_U = 10.0       # jamais plus de 10 unités par jour de match, tous sports ensemble
 FICHIERS_BANKROLL = ("bankroll_lnh.csv", "bankroll_nfl.csv", "bankroll_nba.csv", "bankroll_ufc.csv")
 
 
@@ -227,26 +227,74 @@ def afficher_cartes_differees(bk: pd.DataFrame) -> None:
         cartes_par_type(top, mon_site, col_quand, icone)
 
 
-def limiter_mises(bk: pd.DataFrame, ajouts: list[dict], autres_ouverts: float) -> list[dict]:
+def limiter_mises(bk: pd.DataFrame, ajouts: list[dict], autres_ouverts) -> list[dict]:
     """Limite d'exposition (19 déc.) : plusieurs paris sur le même match perdent souvent ensemble.
     Les nouveaux picks arrivent du meilleur au moins bon ; on réduit la mise (ou on saute le pick)
     quand la limite par match ou la limite totale est atteinte."""
     ouverts = bk[bk["statut"] == "En attente"] if len(bk) else bk
     par_match = ouverts.groupby(ouverts["match"].astype(str))["mise"].sum().to_dict() if len(ouverts) else {}
-    total = (float(ouverts["mise"].astype(float).sum()) if len(ouverts) else 0.0) + float(autres_ouverts or 0)
+    # total par JOUR DE MATCH (les picks de dimanche ne bloquent pas ceux de ce soir)
+    par_jour = dict(autres_ouverts) if isinstance(autres_ouverts, dict) else {}
+    if len(ouverts) and "date" in ouverts:
+        for j, x in ouverts.groupby(ouverts["date"].astype(str))["mise"].sum().items():
+            par_jour[j] = par_jour.get(j, 0.0) + float(x)
     garde = []
     for d in ajouts:
         m = str(d["match"])
-        reste = min(MAX_PAR_MATCH_U * VALEUR_UNITE - par_match.get(m, 0.0), MAX_OUVERT_U * VALEUR_UNITE - total)
+        j = str(d.get("date", ""))
+        reste = min(MAX_PAR_MATCH_U * VALEUR_UNITE - par_match.get(m, 0.0), MAX_OUVERT_U * VALEUR_UNITE - par_jour.get(j, 0.0))
         mise = min(float(d.get("mise") or 0), reste)
         mise = int(mise / (UNITE_MIN * VALEUR_UNITE)) * UNITE_MIN * VALEUR_UNITE   # arrondi au 0.5 u inférieur
         if mise < UNITE_MIN * VALEUR_UNITE:
             continue                       # plus de place : pas de pick (il ne compte pas)
         d["mise"] = float(mise)
         par_match[m] = par_match.get(m, 0.0) + mise
-        total += mise
+        par_jour[j] = par_jour.get(j, 0.0) + mise
         garde.append(d)
     return garde
+
+
+SUIVIS_PAR_JOUR = 3   # paris « proches » suivis par sport et par jour (pas misés, juste pour voir)
+
+
+def paris_proches(cand: pd.DataFrame, top: pd.DataFrame, edge_max: float) -> pd.DataFrame:
+    """Les meilleurs paris que le bot n'a PAS choisis (avantage un peu trop petit)."""
+    if cand is None or cand.empty or "Edge" not in cand:
+        return pd.DataFrame()
+    c = cand[(cand["Edge"] > -0.03) & (cand["Edge"] <= edge_max)]
+    if top is not None and not top.empty:
+        pris = set(zip(top["Match"].astype(str), top["Sélection"].astype(str)))
+        c = c[[(str(m), str(s)) not in pris for m, s in zip(c["Match"], c["Sélection"])]]
+    return c.sort_values("Edge", ascending=False).head(SUIVIS_PAR_JOUR)
+
+
+def ajouter_suivis(bk: pd.DataFrame, suivis: list[dict], encore_modifiable) -> tuple[pd.DataFrame, bool]:
+    """Ajoute les paris proches avec le statut « Suivi » : 1 u fictive, comptée NULLE PART dans ta bankroll.
+    Ils sont réglés comme les autres, pour voir s'ils auraient passé."""
+    import parallele
+    if parallele.lecture_seule() or parallele.cotes_vieilles() or not suivis:
+        return bk, False
+    jour = _maintenant()[:10]
+    deja = set(zip(bk["match"].astype(str), bk["selection"].astype(str))) if len(bk) else set()
+    n_jour = int(((bk["statut"] == "Suivi") & (bk.get("ajoute_le", pd.Series("", index=bk.index)).astype(str)
+                                                 .str.startswith(jour))).sum()) if len(bk) else 0
+    ajouts = []
+    for d in suivis:
+        if n_jour + len(ajouts) >= SUIVIS_PAR_JOUR:
+            break
+        if (str(d["match"]), str(d["selection"])) in deja or not encore_modifiable(pd.Series(d)):
+            continue
+        d = dict(d, statut="Suivi", mise=float(VALEUR_UNITE), gain=0.0, ajoute_le=_maintenant(),
+                 cote_matin=d.get("cote"), cote_finale=d.get("cote"), note="suivi seulement, pas misé")
+        ajouts.append(d)
+    if not ajouts:
+        return bk, False
+    return pd.concat([bk, pd.DataFrame(ajouts)], ignore_index=True), True
+
+
+def statut_regle(avant: str, res: str) -> str:
+    """Un pari suivi garde son étiquette : « Suivi · Gagné », jamais compté dans la bankroll."""
+    return f"Suivi · {res}" if str(avant) == "Suivi" else res
 
 
 def _maintenant() -> str:
@@ -295,7 +343,7 @@ def remplacer_picks(bk: pd.DataFrame, nouveaux: list[dict], encore_modifiable,
         bk.loc[a_enlever, "gain"] = 0.0
         bk.loc[a_enlever, "note"] = f"retiré par le bot avant le match ({_maintenant()})"
         change = True
-    actifs = bk[bk["statut"] != "Retiré"] if len(bk) else bk
+    actifs = bk[~bk["statut"].astype(str).str.startswith(("Retiré", "Suivi"))] if len(bk) else bk
     deja = set(zip(actifs["match"].astype(str), actifs["selection"].astype(str))) if len(actifs) else set()
     ajouts = []
     for k, r in nouv.items():
@@ -306,13 +354,13 @@ def remplacer_picks(bk: pd.DataFrame, nouveaux: list[dict], encore_modifiable,
             d["ajoute_le"] = _maintenant()             # traçabilité : quand le bot a sorti ce pick
             ajouts.append(d)
     if ajouts:
-        autres = 0.0
+        autres = {}
         if fichier:
             try:
                 import memoire
                 autres = memoire.mises_ouvertes_autres(FICHIERS_BANKROLL, fichier)
             except Exception:
-                autres = 0.0
+                autres = {}
         ajouts = limiter_mises(bk, ajouts, autres)
     if ajouts:
         bk = pd.concat([bk, pd.DataFrame(ajouts)], ignore_index=True)
@@ -417,7 +465,7 @@ def carte_pick(r: pd.Series, mon_site: str | None, quand: str, icone: str, atten
         ligne_mise = ""
     elif u <= 0:
         ligne_mise = ('<div class="pied"><span>Mise conseillée</span>'
-                      '<span><b>0</b> · limite atteinte (max 3 u par match, 10 u en jeu)</span></div>')
+                      '<span><b>0</b> · limite atteinte (max 3 u par match, 10 u par jour)</span></div>')
     else:
         ligne_mise = (f'<div class="pied"><span>Mise conseillée</span>'
                       f'<span><b>{fmt_u(u)}</b> ({u * VALEUR_UNITE:.0f} $)</span></div>')
@@ -485,6 +533,9 @@ def carte_resultat(r: pd.Series, icone: str):
         verdict = f'<span class="verdict non">❌ PERDU · {gain:+.2f} $</span>'
     elif statut in ("Remboursé", "Annulé"):
         verdict = f'<span class="verdict info">↩ {e(statut.upper())} · 0 $</span>'
+    elif statut.startswith("Suivi"):
+        res = statut.split("·")[-1].strip() if "·" in statut else "en attente"
+        verdict = f'<span class="verdict info">👀 SUIVI (PAS MISÉ) · {e(res.upper())}</span>'
     elif statut == "Retiré":
         verdict = '<span class="verdict info">🚫 RETIRÉ · pas compté</span>'
     else:

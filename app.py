@@ -66,7 +66,7 @@ MIN_MATCHS_TEST = 150
 
 # Règles prudentes de Gab pour les Top picks
 COTE_MIN_US, COTE_MAX_US = -200, 250
-EDGE_MIN_EQUIPE, EDGE_MIN_PROP, EDGE_SUSPECT = 0.03, 0.06, 0.12
+EDGE_MIN_EQUIPE, EDGE_MIN_PROP, EDGE_SUSPECT = 0.03, 0.03, 0.12
 NB_PICKS = 5
 MISE = 10.0
 BANKROLL_DEPART = 1000.0
@@ -162,6 +162,9 @@ def logit(p: float) -> float:
 
 
 def melanger(p_marche: float, p_modele: float, w: float) -> float:
+    # Le modèle maison ne peut pas s'éloigner de plus de 20 points du marché (19 déc.) :
+    # sinon une seule erreur (mauvaise ligne, stat bizarre) donne un faux avantage de 10 %.
+    p_modele = min(p_marche + 0.2, 0.98, max(p_marche - 0.2, 0.02, p_modele))
     return 1 / (1 + exp(-((1 - w) * logit(p_marche) + w * logit(p_modele))))
 
 
@@ -632,6 +635,8 @@ def cotes_totaux(cle: str, matchs: tuple[tuple[str, str, str, str], ...]) -> pd.
                 for o in mk.get("outcomes", []):
                     if o.get("price") is None or o.get("point") is None:
                         continue
+                    if o.get("description"):   # total d'UNE équipe (ex. 3.5 buts) : pas le total du match
+                        continue
                     if mk["key"] == "totals":
                         sel = "Plus" if str(o["name"]).lower() == "over" else "Moins"
                     elif mk["key"] == "spreads":
@@ -846,6 +851,19 @@ if sport == "📊 Bilan":
             st.dataframe(pd.DataFrame(lignes_t), hide_index=True, width="stretch")
             st.caption("Chaque type se juge seul : il faut environ 100 paris réglés d'un type avant de conclure "
                        "qu'il est rentable. Les paris retirés ne comptent nulle part.")
+    if not tout.empty:
+        sv = tout[tout["statut"].astype(str).isin(["Suivi · Gagné", "Suivi · Perdu"])]
+        en_cours = int((tout["statut"].astype(str) == "Suivi").sum())
+        if len(sv) or en_cours:
+            st.markdown("**👀 Paris suivis (proches, pas misés)**")
+            g_sv = sv["gain"].astype(float).sum()
+            m_sv = sv["mise"].astype(float).sum()
+            ui.stats([("Fiche", f"{(sv['statut'] == 'Suivi · Gagné').sum()}-{(sv['statut'] == 'Suivi · Perdu').sum()}", None),
+                      ("Si tu avais misé 1 u", f"{g_sv / ui.VALEUR_UNITE:+.1f} u", ui.VERT if g_sv > 0 else ui.ROUGE if g_sv < 0 else None),
+                      ("ROI", f"{g_sv / m_sv:+.1%}" if m_sv else "—", None)])
+            st.caption(f"Les {ui.SUIVIS_PAR_JOUR} meilleurs paris que le bot n'a pas choisis, chaque jour et dans chaque sport. "
+                       f"Ils ne comptent pas dans ta bankroll. En attente : {en_cours}. "
+                       "Si ce ROI devient meilleur que celui de tes vrais picks, le seuil d'avantage est peut-être trop haut.")
     st.markdown("**Tous les sports**")
     ui.page_resultats(tout, "📊", secret("GITHUB_TOKEN") is not None, BANKROLL_DEPART)
     st.stop()
@@ -991,9 +1009,15 @@ if not tot.empty:
             continue
         p_prol = proba(forces[dom] - forces[vis] + adv, sigma)
         dist = distribution(saison, dom, vis, partant.get(dom, (None, 0.0))[1], partant.get(vis, (None, 0.0))[1], p_prol)
+        total_prevu = sum((a + b) * v for (a, b), v in dist.items())
         for (marche, pa), gp in gm.assign(pa=gm["point"].abs()).groupby(["marche", "pa"]):
             sels = sorted(gp["sel"].unique())
             if len(sels) != 2:
+                continue
+            # garde-fou : une ligne loin du match complet = total d'équipe ou de période, pas comparable
+            if marche == "totals" and abs(pa - total_prevu) > 2.0:
+                continue
+            if marche == "spreads" and not 1.0 <= pa <= 3.0:
                 continue
             pm = {x: [] for x in sels}
             for _, gb in gp.groupby("book"):
@@ -1036,7 +1060,7 @@ for m in reps:
                           "joueur": pr.player, "Cote": int(pr.over), "Book": pr.book, "p_marche": p_m,
                           "marche_brut": "prop", "sel_brut": None,
                           # même règle que les autres sports : 85 % marché, 15 % historique du joueur
-                          "p_bot": melanger(p_m, min(0.95, max(0.05, p_hist)), poids)})
+                          "p_bot": melanger(p_m, min(p_m + 0.2, 0.95, max(p_m - 0.2, 0.05, p_hist)), poids)})
 
 cand = pd.DataFrame(candidats)
 top = pd.DataFrame()
@@ -1122,26 +1146,30 @@ with tab_bankroll:
     bk["date"] = bk["date"].astype(str)
     change = False
     # Nouvelle analyse : les picks d'aujourd'hui dont le match n'a pas commencé sont refaits
-    nouveaux = [{"date": aujourdhui.isoformat(), "match": r["Match"], "type": r["type"], "marche": r["Marché"],
+    def _lignes(df_):
+        return [{"date": aujourdhui.isoformat(), "match": r["Match"], "type": r["type"], "marche": r["Marché"],
                  "selection": r["Sélection"], "point": r["point"], "joueur": r["joueur"], "cote": r["Cote"],
                  "mise": ui.unites(float(r["p_bot"]), float(r["Cote"])) * ui.VALEUR_UNITE, "statut": "En attente", "gain": 0.0}
-                for _, r in top.iterrows()] if not top.empty else []
+                for _, r in df_.iterrows()] if df_ is not None and not df_.empty else []
+    nouveaux = _lignes(top)
+    _modif = lambda r: str(r["date"]) == aujourdhui.isoformat() and r["match"] in pas_commence
     if pas_commence or nouveaux:
-        bk, change = ui.remplacer_picks(
-            bk, nouveaux, lambda r: str(r["date"]) == aujourdhui.isoformat() and r["match"] in pas_commence,
-            fichier="bankroll_lnh.csv")
-    for d in sorted(set(bk.loc[bk["statut"] == "En attente", "date"].astype(str))):
+        bk, change = ui.remplacer_picks(bk, nouveaux, _modif, fichier="bankroll_lnh.csv")
+    bk, _ch = ui.ajouter_suivis(bk, _lignes(ui.paris_proches(cand, top, EDGE_SUSPECT)), _modif)
+    change = change or _ch
+    for d in sorted(set(bk.loc[bk["statut"].isin(["En attente", "Suivi"]), "date"].astype(str))):
         jeux = {f"{g['awayTeam']['abbrev']} @ {g['homeTeam']['abbrev']}": g
                 for g in (get_json(f"{NHL}/score/{d}") or {}).get("games", [])
                 if g.get("gameState") in ("FINAL", "OFF")}
         boxes = {}
-        for i, r in bk[(bk["date"].astype(str) == d) & (bk["statut"] == "En attente")].iterrows():
+        for i, r in bk[(bk["date"].astype(str) == d) & bk["statut"].isin(["En attente", "Suivi"])].iterrows():
             g = jeux.get(r["match"])
             if not g:
                 continue
             if r["type"] == "prop" and g["id"] not in boxes:
                 boxes[g["id"]] = get_json(f"{NHL}/gamecenter/{g['id']}/boxscore")
-            bk.at[i, "statut"], bk.at[i, "gain"] = regler(r, g, boxes.get(g["id"]))
+            st_, gn_ = regler(r, g, boxes.get(g["id"]))
+            bk.at[i, "statut"], bk.at[i, "gain"] = ui.statut_regle(r["statut"], st_), gn_
             change = True
     if secret("GITHUB_TOKEN") is None:
         st.warning("Bankroll non sauvegardée : ajoute GITHUB_TOKEN et GITHUB_REPO dans les Secrets.")

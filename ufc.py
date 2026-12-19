@@ -61,6 +61,9 @@ def proba_vers_us(p):
 def melanger(p_marche: float, p_modele: float, w: float) -> float:
     lg = lambda p: log(p / (1 - p))
     p_marche, p_modele = min(0.98, max(0.02, p_marche)), min(0.98, max(0.02, p_modele))
+    # Le modèle maison ne peut pas s'éloigner de plus de 20 points du marché (19 déc.) :
+    # sinon une seule erreur (mauvaise ligne, stat bizarre) donne un faux avantage de 10 %.
+    p_modele = min(p_marche + 0.2, 0.98, max(p_marche - 0.2, 0.02, p_modele))
     return 1 / (1 + exp(-((1 - w) * lg(p_marche) + w * lg(p_modele))))
 
 
@@ -524,14 +527,18 @@ def page(cle: str, get_json, gh_lire, gh_ecrire, secret):
         if True:
             maintenant = datetime.now(TZ).astimezone(ZoneInfo("UTC")).strftime("%Y-%m-%dT%H:%M")
             pas_commences = {str(f["id"]) for _, f in a_venir.iterrows() if str(f["date"]) > maintenant}
-            nouveaux = [{"date": aujourdhui.isoformat(), "jour": r["jour"], "match": r["Match"], "marche": r["Marché"],
+            def _lignes(df_):
+                return [{"date": aujourdhui.isoformat(), "jour": r["jour"], "match": r["Match"], "marche": r["Marché"],
                          "selection": r["Sélection"], "point": r["point"], "cote": r["Cote"], "mise": ui.unites(float(r["p_bot"]), float(r["Cote"])) * ui.VALEUR_UNITE,
                          "statut": "En attente", "gain": 0.0, "combat_id": r["combat_id"]}
-                        for _, r in top.iterrows()] if not top.empty else []
-            bk, change = ui.remplacer_picks(bk, nouveaux, lambda r: str(r.get("combat_id")) in pas_commences,
-                                        fichier=FICHIER_BANKROLL)
+                        for _, r in df_.iterrows()] if df_ is not None and not df_.empty else []
+            nouveaux = _lignes(top)
+            _modif = lambda r: str(r.get("combat_id")) in pas_commences
+            bk, change = ui.remplacer_picks(bk, nouveaux, _modif, fichier=FICHIER_BANKROLL)
+            bk, _ch = ui.ajouter_suivis(bk, _lignes(ui.paris_proches(cand, top, EDGE_SUSPECT)), _modif)
+            change = change or _ch
         par_id = {str(x["id"]): x for _, x in passes.iterrows()}
-        for i, r in bk[bk["statut"] == "En attente"].iterrows():
+        for i, r in bk[bk["statut"].isin(["En attente", "Suivi"])].iterrows():
             combat = par_id.get(str(r.get("combat_id")))
             if combat is None:   # anciens paris sans id : on cherche par noms
                 noms = {norm(x) for x in str(r["match"]).split(" vs ")}
@@ -539,7 +546,8 @@ def page(cle: str, get_json, gh_lire, gh_ecrire, secret):
                 m = m[m["jour"] >= str(r.get("jour") or r["date"])[:10]]
                 combat = m.iloc[0] if not m.empty else None
             if combat is not None:
-                bk.at[i, "statut"], bk.at[i, "gain"] = regler(r, combat)
+                st_, gn_ = regler(r, combat)
+                bk.at[i, "statut"], bk.at[i, "gain"] = ui.statut_regle(r["statut"], st_), gn_
                 change = True
         if secret("GITHUB_TOKEN") is None:
             st.warning("Bankroll non sauvegardée : ajoute GITHUB_TOKEN et GITHUB_REPO dans les Secrets.")
