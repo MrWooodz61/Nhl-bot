@@ -36,3 +36,5 @@ date,match,type,marche,selection,point,joueur,cote,mise,statut,gain,cote_matin,c
 2026-12-19,MTL @ MIN,prop,shots_on_goal,Josh Anderson plus de 1.5,1.5,Josh Anderson,148,5.0,Retiré,0.0,148.0,148.0,retiré par le bot avant le match (2026-12-19 12:56),2026-12-19 12:48,
 2026-12-19,TBL @ TOR,équipe,Gagnant,TOR,,,114,10.0,Suivi,0.0,114.0,114.0,"suivi seulement, pas misé",2026-12-19 13:31,v2
 2026-12-19,UTA @ EDM,équipe,Gagnant,EDM,,,-120,10.0,Suivi,0.0,-120.0,-120.0,"suivi seulement, pas misé",2026-12-19 13:31,v2
+2026-12-19,MTL @ MIN,prop,points_1plus,Bobby Brink plus de 0.5,0.5,Bobby Brink,183,5.0,En attente,0.0,183.0,183.0,,2026-12-19 13:38,v2
+2026-12-19,STL @ WSH,prop,points_1plus,Justin Barron plus de 0.5,0.5,Justin Barron,267,10.0,Suivi,0.0,267.0,267.0,"suivi seulement, pas misé",2026-12-19 13:38,v2
