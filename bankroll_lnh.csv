@@ -22,8 +22,14 @@ date,match,type,marche,selection,point,joueur,cote,mise,statut,gain,cote_matin,c
 2026-12-19,DAL @ WPG,équipe,Total,Plus de 2.5,2.5,,-171,10.0,Retiré,0.0,-171.0,-171.0,retiré par le bot avant le match (2026-12-19 12:06),
 2026-12-19,CGY @ FLA,équipe,Puck line,FLA -1.5,-1.5,,105,10.0,Retiré,0.0,105.0,105.0,retiré par le bot avant le match (2026-12-19 12:06),
 2026-12-19,BOS @ NJD,équipe,Total,Plus de 3,3.0,,100,10.0,Retiré,0.0,100.0,100.0,retiré par le bot avant le match (2026-12-19 12:06),
-2026-12-19,DAL @ WPG,équipe,Total,Plus de 3.5,3.5,,130,10.0,En attente,0.0,130.0,130.0,,2026-12-19 12:15
-2026-12-19,CGY @ FLA,équipe,Total,Plus de 2,2.0,,-167,10.0,En attente,0.0,-167.0,-167.0,,2026-12-19 12:15
-2026-12-19,SJS @ VAN,équipe,Total,Plus de 3.5,3.5,,-123,10.0,En attente,0.0,-123.0,-123.0,,2026-12-19 12:15
-2026-12-19,LAK @ CBJ,équipe,Total,Plus de 2.5,2.5,,-154,10.0,En attente,0.0,-154.0,-154.0,,2026-12-19 12:15
-2026-12-19,UTA @ EDM,équipe,Total,Plus de 2.5,2.5,,-178,10.0,En attente,0.0,-178.0,-178.0,,2026-12-19 12:15
+2026-12-19,DAL @ WPG,équipe,Total,Plus de 3.5,3.5,,130,10.0,Retiré,0.0,130.0,130.0,retiré par le bot avant le match (2026-12-19 12:39),2026-12-19 12:15
+2026-12-19,CGY @ FLA,équipe,Total,Plus de 2,2.0,,-167,10.0,Retiré,0.0,-167.0,-167.0,retiré par le bot avant le match (2026-12-19 12:39),2026-12-19 12:15
+2026-12-19,SJS @ VAN,équipe,Total,Plus de 3.5,3.5,,-123,10.0,Retiré,0.0,-123.0,-123.0,retiré par le bot avant le match (2026-12-19 12:39),2026-12-19 12:15
+2026-12-19,LAK @ CBJ,équipe,Total,Plus de 2.5,2.5,,-154,10.0,Retiré,0.0,-154.0,-154.0,retiré par le bot avant le match (2026-12-19 12:39),2026-12-19 12:15
+2026-12-19,UTA @ EDM,équipe,Total,Plus de 2.5,2.5,,-178,10.0,Retiré,0.0,-178.0,-178.0,retiré par le bot avant le match (2026-12-19 12:39),2026-12-19 12:15
+2026-12-19,MTL @ MIN,équipe,Total,Moins de 5,5.0,,218,5.0,En attente,0.0,218.0,218.0,,2026-12-19 12:39
+2026-12-19,CGY @ FLA,équipe,Total,Plus de 4.5,4.5,,180,5.0,En attente,0.0,180.0,180.0,,2026-12-19 12:39
+2026-12-19,STL @ WSH,équipe,Gagnant,STL,,,146,5.0,En attente,0.0,146.0,146.0,,2026-12-19 12:39
+2026-12-19,LAK @ CBJ,équipe,Total,Plus de 4.5,4.5,,336,10.0,Suivi,0.0,336.0,336.0,"suivi seulement, pas misé",2026-12-19 12:39
+2026-12-19,DAL @ WPG,équipe,Total,Plus de 4.5,4.5,,303,10.0,Suivi,0.0,303.0,303.0,"suivi seulement, pas misé",2026-12-19 12:39
+2026-12-19,UTA @ EDM,équipe,Total,Plus de 4.5,4.5,,278,10.0,Suivi,0.0,278.0,278.0,"suivi seulement, pas misé",2026-12-19 12:39
