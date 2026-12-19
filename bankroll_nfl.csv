@@ -13,7 +13,8 @@ date,date_espn,match,marche,selection,point,cote,mise,statut,gain,joueur,stat,co
 2026-12-19,20261220,CHI @ BUF,Prop,Ray Davis · plus de 8.5 verges par la course,8.5,241,5.0,En attente,0.0,Ray Davis,player_rush_yds,241.0,241.0,,2026-12-19 13:02,v2
 2026-12-19,20261219,SEA @ PHI,Prop,Sam Darnold · plus de 13.5 verges par la course,13.5,241,5.0,En attente,0.0,Sam Darnold,player_rush_yds,241.0,241.0,,2026-12-19 13:02,v2
 2026-12-19,20261219,SEA @ PHI,Prop,Makai Lemon · plus de 4.5 attrapés,4.5,241,5.0,En attente,0.0,Makai Lemon,player_receptions,241.0,241.0,,2026-12-19 13:02,v2
-2026-12-19,20261220,CHI @ BUF,Prop,Zavion Thomas · plus de 20.5 verges sur réception,20.5,230,5.0,En attente,0.0,Zavion Thomas,player_reception_yds,230.0,230.0,,2026-12-19 13:02,v2
+2026-12-19,20261220,CHI @ BUF,Prop,Zavion Thomas · plus de 20.5 verges sur réception,20.5,230,5.0,Retiré,0.0,Zavion Thomas,player_reception_yds,230.0,230.0,retiré par le bot avant le match (2026-12-19 13:18),2026-12-19 13:02,v2
 2026-12-19,20261219,SEA @ PHI,Prop,Eric Saubert · marque un touché,0.5,2213,10.0,Suivi,0.0,Eric Saubert,player_anytime_td,2213.0,2213.0,"suivi seulement, pas misé",2026-12-19 13:02,v2
 2026-12-19,20261220,CHI @ BUF,Prop,Salvon Ahmed · marque un touché,0.5,2213,10.0,Suivi,0.0,Salvon Ahmed,player_anytime_td,2213.0,2213.0,"suivi seulement, pas misé",2026-12-19 13:02,v2
 2026-12-19,20261219,SEA @ PHI,Prop,DeVonta Smith · plus de 10.5 attrapés,10.5,2230,10.0,Suivi,0.0,DeVonta Smith,player_receptions,2230.0,2230.0,"suivi seulement, pas misé",2026-12-19 13:02,v2
+2026-12-19,20261220,CHI @ BUF,Prop,Zavion Thomas · plus de 21.5 verges sur réception,21.5,245,5.0,En attente,0.0,Zavion Thomas,player_reception_yds,245.0,245.0,,2026-12-19 13:18,v2
