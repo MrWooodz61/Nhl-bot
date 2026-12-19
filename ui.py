@@ -455,6 +455,45 @@ def page_suivis(bk: pd.DataFrame, icone: str) -> None:
             carte_resultat(r, icone)
 
 
+def historique_par_jour(tout: pd.DataFrame) -> None:
+    """📅 Tous tes paris d'une journée : une section par sport, puis le total de la journée."""
+    if tout is None or tout.empty or "statut" not in tout:
+        return
+    vrais = tout[tout["statut"].isin(["En attente", "Gagné", "Perdu", "Remboursé"])].copy()
+    if vrais.empty:
+        return
+    jours = sorted(set(vrais["date"].astype(str)), reverse=True)
+    st.markdown("**📅 Historique par jour**")
+    jour = st.selectbox("Journée", jours, index=0, key="histo_jour", label_visibility="collapsed")
+    d = vrais[vrais["date"].astype(str) == jour]
+    total_g, total_m, n_g, n_p, n_att = 0.0, 0.0, 0, 0, 0
+    for sport, ds in d.groupby("sport", sort=False):
+        lignes = []
+        for _, r in ds.iterrows():
+            stt = str(r["statut"])
+            mise = float(r.get("mise") or 0)
+            gain = float(r.get("gain") or 0)
+            lignes.append({"Type": type_pari(r.get("marche", "")),
+                           "Pari": f"{r.get('match', '')} · {r.get('selection', '')}",
+                           "Cote": us(r.get("cote")), "Mise": f"{mise / VALEUR_UNITE:g} u ({mise:.0f} $)",
+                           "Résultat": {"Gagné": "✅ Gagné", "Perdu": "❌ Perdu", "Remboursé": "↩ Remboursé"}.get(stt, "⏳ En attente"),
+                           "Profit": f"{gain:+.2f} $ ({gain / VALEUR_UNITE:+.2f} u)" if stt != "En attente" else "—"})
+        regles = ds[ds["statut"].isin(["Gagné", "Perdu", "Remboursé"])]
+        g = regles["gain"].astype(float).sum() if len(regles) else 0.0
+        m = ds.loc[ds["statut"].isin(["Gagné", "Perdu"]), "mise"].astype(float).sum()
+        ng, np_ = int((ds["statut"] == "Gagné").sum()), int((ds["statut"] == "Perdu").sum())
+        na = int((ds["statut"] == "En attente").sum())
+        total_g, total_m, n_g, n_p, n_att = total_g + g, total_m + m, n_g + ng, n_p + np_, n_att + na
+        st.markdown(f"**{sport}** · {ng}-{np_}" + (f" · {na} en attente" if na else "")
+                    + f" · profit **{g:+.2f} $** ({g / VALEUR_UNITE:+.2f} u)")
+        st.dataframe(pd.DataFrame(lignes), hide_index=True, width="stretch")
+    stats([("Profit de la journée", f"{total_g:+.2f} $ ({total_g / VALEUR_UNITE:+.2f} u)",
+            VERT if total_g > 0 else ROUGE if total_g < 0 else None),
+           ("Fiche", f"{n_g}-{n_p}" + (f" · {n_att} en attente" if n_att else ""), None),
+           ("ROI du jour", f"{total_g / total_m:+.1%}" if total_m else "—", None)])
+    st.caption("Tous sports ensemble. Les paris retirés et les paris suivis (pas misés) ne sont pas comptés ici.")
+
+
 def statut_regle(avant: str, res: str) -> str:
     """Un pari suivi garde son étiquette : « Suivi · Gagné », jamais compté dans la bankroll."""
     return f"Suivi · {res}" if str(avant) == "Suivi" else res

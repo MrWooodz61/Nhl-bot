@@ -389,6 +389,13 @@ def page(cle: str, get_json, gh_lire, gh_ecrire, secret, sp: str = "NFL"):
     with reglages:
         mon_site = st.session_state["choisir_mon_site"](list(cts["book"]) if not cts.empty else [], f"site_{sp}")
     jouable = st.session_state["jouable"]
+    # Vraies cotes bet365 « gagnant du match » (OddsPapi), si la clé est dans les Secrets
+    try:
+        import oddspapi
+        _b365 = oddspapi.gagnants(secret("ODDSPAPI_KEY"), sp) \
+            if mon_site and "bet365" in str(mon_site).lower() and not a_venir.empty else []
+    except Exception:
+        _b365 = []
     candidats, lignes_matchs = [], []
     for _, m in a_venir.iterrows():
         dom, vis = m["dom"], m["vis"]
@@ -449,10 +456,14 @@ def page(cle: str, get_json, gh_lire, gh_ecrire, secret, sp: str = "NFL"):
                     p_plus = 1 - phi((pa - total_att) / sd_total)
                     p_mod, etq, txt = (p_plus if x == "Plus" else 1 - p_plus), "Total", f"{x} de {pa:g}"
                 p_m = float(np.mean(pm[x]))
+                c_site = int(chez_moi["cote"].iloc[0]) if not chez_moi.empty else None
+                if c_site is None and marche == "h2h" and _b365:     # vraie cote bet365 (OddsPapi)
+                    c_site = oddspapi.cote_bet365(_b365, m["nom_dom"] if x == dom else m["nom_vis"],
+                                                  m["nom_vis"] if x == dom else m["nom_dom"])
                 candidats.append({"Quand": quand, "debut_tri": m["debut"].isoformat(), "Match": match, "Marché": etq, "Sélection": txt, "point": pt,
                                   "Cote": int(best["cote"]), "Book": best["book"], "p_marche": p_m,
                                   "p_bot": melanger(p_m, p_mod, poids), "date_espn": m["date_espn"],
-                                  "Cote mon site": int(chez_moi["cote"].iloc[0]) if not chez_moi.empty else None,
+                                  "Cote mon site": c_site,
                                   "note_qb": note_qb, "type": "équipe", "joueur": None, "stat": None})
 
     def calculer(candidats):

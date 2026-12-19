@@ -880,6 +880,7 @@ if sport == "📊 Bilan":
         if len(sv):
             st.markdown("**👀 Paris suivis (proches, pas misés), tous les sports**")
             ui.bilan_suivis(sv)
+    ui.historique_par_jour(tout)
     st.markdown("**Tous les sports**")
     ui.page_resultats(ui.sans_suivis(tout), "📊", secret("GITHUB_TOKEN") is not None, BANKROLL_DEPART)
     st.stop()
@@ -1143,6 +1144,21 @@ if not cand.empty:
         return None if d.empty else int(d["cote"].iloc[0])
 
     cand["Cote mon site"] = [cote_mon_site(r) for _, r in cand.iterrows()]
+    # Vraie cote bet365 (OddsPapi) pour « gagnant du match », si la clé est là
+    try:
+        import oddspapi
+        _b365 = oddspapi.gagnants(secret("ODDSPAPI_KEY"), "LNH") if mon_site and "bet365" in str(mon_site).lower() else []
+    except Exception:
+        _b365 = []
+    if _b365:
+        _noms = {t.abbrev: t.name for m_ in reps for t in (m_.home, m_.away)}
+        def _c365(r):
+            if r["marche_brut"] != "h2h" or pd.notna(r["Cote mon site"]):
+                return r["Cote mon site"]
+            autre = [e for e in str(r["Match"]).split(" @ ") if e != r["sel_brut"]]
+            return oddspapi.cote_bet365(_b365, _noms.get(r["sel_brut"], r["sel_brut"]),
+                                        _noms.get(autre[0], "") if autre else "")
+        cand["Cote mon site"] = [_c365(r) for _, r in cand.iterrows()]
     cand["Jouable"] = [jouable(c, m) for c, m in zip(cand["Cote mon site"], cand["Cote min."])]
     cand = ui.sur_mon_site(cand, mon_site)
     if not cand.empty:
