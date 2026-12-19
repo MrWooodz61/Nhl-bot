@@ -43,3 +43,8 @@ date,match,type,marche,selection,point,joueur,cote,mise,statut,gain,cote_matin,c
 2026-12-19,MTL @ MIN,prop,points_1plus,Bobby Brink plus de 0.5,0.5,Bobby Brink,183,5.0,En attente,0.0,183.0,183.0,,2026-12-19 16:20,v2
 2026-12-19,TBL @ TOR,prop,points_1plus,Morgan Rielly plus de 0.5,0.5,Morgan Rielly,221,10.0,Suivi,0.0,221.0,221.0,"suivi seulement, pas misé",2026-12-19 17:16,v2
 2026-12-19,MTL @ MIN,prop,points_1plus,Blake Coleman plus de 0.5,0.5,Blake Coleman,127,10.0,Suivi,0.0,127.0,127.0,"suivi seulement, pas misé",2026-12-19 17:16,v2
+2026-12-19,DAL @ WPG,prop,points_1plus,Neal Pionk plus de 0.5,0.5,Neal Pionk,210,10.0,En attente,0.0,210.0,210.0,,2026-12-19 18:13,v2
+2026-12-19,SJS @ VAN,prop,points_1plus,Tyler Toffoli plus de 0.5,0.5,Tyler Toffoli,110,10.0,En attente,0.0,110.0,110.0,,2026-12-19 18:13,v2
+2026-12-19,MTL @ MIN,prop,shots_on_goal,Noah Dobson plus de 1.5,1.5,Noah Dobson,-116,20.0,En attente,0.0,-116.0,-116.0,,2026-12-19 18:13,v2
+2026-12-19,SJS @ VAN,prop,points_1plus,Drew O'Connor plus de 0.5,0.5,Drew O'Connor,145,10.0,En attente,0.0,145.0,145.0,,2026-12-19 18:13,v2
+2026-12-19,LAK @ CBJ,prop,points_1plus,Luca Del Bel Belluz plus de 0.5,0.5,Luca Del Bel Belluz,145,10.0,En attente,0.0,145.0,145.0,,2026-12-19 18:13,v2
