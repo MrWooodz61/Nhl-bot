@@ -545,11 +545,11 @@ def page(cle: str, get_json, gh_lire, gh_ecrire, secret):
             gh_ecrire(FICHIER_BANKROLL, bk, sha)
         reg = bk[bk["statut"].isin(["Gagné", "Perdu", "Remboursé"])]
         gain = reg["gain"].astype(float).sum() if len(reg) else 0.0
-        autres = memoire.gains_autres(tuple(FICHIERS_BANKROLL), FICHIER_BANKROLL)
+        mise_tot = reg["mise"].astype(float).sum() if len(reg) else 0.0
         coul = lambda x: ui.VERT if x > 0 else ui.ROUGE if x < 0 else None
         ui.stats([("Solde UFC", f"{BANKROLL_DEPART + gain:,.0f} $", coul(gain)),
                   ("Paris réglés", str(len(reg)), None),
-                  ("Tous les sports", f"{gain + autres:+.0f} $", coul(gain + autres))])
+                  ("Profit UFC", f"{gain / ui.VALEUR_UNITE:+.1f} u · {mise_tot / ui.VALEUR_UNITE:g} u misés", coul(gain))])
         attente = bk[bk["statut"] == "En attente"]
         st.markdown(f"**En attente ({len(attente)})**")
         if len(attente):

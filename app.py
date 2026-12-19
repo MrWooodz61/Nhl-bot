@@ -410,31 +410,74 @@ def _verifier_branche() -> bool:
     return True
 
 
+@st.cache_resource(show_spinner=False)
+def _lectures_ratees() -> dict:
+    return {}
+
+
+def _csv_de(j: dict, h: dict, repo: str) -> pd.DataFrame:
+    contenu = j.get("content") or ""
+    if not contenu.strip() and j.get("size", 0):
+        # fichier de plus de 1 Mo : GitHub ne le met pas dans la réponse, on le lit autrement
+        b = requests.get(f"https://api.github.com/repos/{repo}/git/blobs/{j['sha']}", headers=h, timeout=60)
+        b.raise_for_status()
+        contenu = b.json().get("content") or ""
+    texte = base64.b64decode(contenu).decode()
+    return pd.read_csv(io.StringIO(texte)) if texte.strip() else pd.DataFrame()
+
+
 def gh_lire(fichier: str) -> tuple[pd.DataFrame, str | None]:
+    """Lit un fichier. Si la lecture rate (réseau, GitHub en panne…), le fichier est bloqué en
+    écriture : on n'écrase JAMAIS ton historique avec une copie vide ou incomplète."""
     h, repo = _gh()
     if not h:
         return pd.DataFrame(), None
+    ratees = _lectures_ratees()
     url = f"https://api.github.com/repos/{repo}/contents/{fichier}"
-    if _branche_prete():
-        r = requests.get(url, headers=h, params={"ref": BRANCHE}, timeout=30)
-        if r.status_code == 200:
-            j = r.json()
-            return pd.read_csv(io.StringIO(base64.b64decode(j["content"]).decode())), j["sha"]
-    # pas encore dans « donnees » : on reprend l'ancienne copie de « main » (une seule fois)
-    r = requests.get(url, headers=h, timeout=30)
-    if r.status_code != 200:
+    try:
+        if _branche_prete():
+            r = requests.get(url, headers=h, params={"ref": BRANCHE}, timeout=30)
+            if r.status_code == 200:
+                j = r.json()
+                df = _csv_de(j, h, repo)
+                ratees.pop(fichier, None)
+                return df, j["sha"]
+            if r.status_code != 404:
+                raise RuntimeError(f"lecture {r.status_code}")
+        # pas encore dans « donnees » : on reprend l'ancienne copie de « main » (une seule fois)
+        r = requests.get(url, headers=h, timeout=30)
+        if r.status_code == 404:
+            ratees.pop(fichier, None)
+            return pd.DataFrame(), None          # le fichier n'existe pas encore : normal
+        if r.status_code != 200:
+            raise RuntimeError(f"lecture {r.status_code}")
+        j = r.json()
+        df = _csv_de(j, h, repo)
+        ratees.pop(fichier, None)
+        return df, (None if _branche_prete() else j["sha"])
+    except Exception as err:
+        ratees[fichier] = True
+        print(f"[github] lecture de {fichier} ratée ({err}) : écriture bloquée pour protéger l'historique", flush=True)
         return pd.DataFrame(), None
-    j = r.json()
-    df = pd.read_csv(io.StringIO(base64.b64decode(j["content"]).decode()))
-    return df, (None if _branche_prete() else j["sha"])
 
 
 def gh_ecrire(fichier: str, df: pd.DataFrame, sha: str | None) -> bool:
+    try:
+        return _gh_ecrire(fichier, df, sha)
+    except Exception as err:          # réseau : on n'écrit pas cette fois, l'app ne plante pas
+        print(f"[github] écriture de {fichier} ratée : {err}", flush=True)
+        return False
+
+
+def _gh_ecrire(fichier: str, df: pd.DataFrame, sha: str | None) -> bool:
     import parallele
     if parallele.lecture_seule():
         return False                   # visiteur : ne touche jamais à ta bankroll ni à ta mémoire
     h, repo = _gh()
     if not h:
+        return False
+    if _lectures_ratees().get(fichier):
+        print(f"[github] {fichier} pas sauvegardé : la dernière lecture a raté", flush=True)
         return False
     body = {"message": f"{fichier} {datetime.now(TZ):%Y-%m-%d %H:%M}",
             "content": base64.b64encode(df.to_csv(index=False).encode()).decode()}
@@ -444,7 +487,9 @@ def gh_ecrire(fichier: str, df: pd.DataFrame, sha: str | None) -> bool:
         body["sha"] = sha
     r = requests.put(f"https://api.github.com/repos/{repo}/contents/{fichier}",
                      headers=h, json=body, timeout=30)
-    if r.status_code == 409 or (r.status_code == 422 and "sha" in r.text):   # sha périmé : on relit et on réessaie
+    if sha and (r.status_code == 409 or (r.status_code == 422 and "sha" in r.text)):
+        # sha périmé (une autre visite vient d'écrire) : on relit et on réessaie.
+        # Sans sha (fichier jamais lu), on n'écrase rien.
         g = requests.get(f"https://api.github.com/repos/{repo}/contents/{fichier}", headers=h,
                          params={"ref": BRANCHE} if _branche_prete() else None, timeout=30)
         if g.status_code == 200:
@@ -734,8 +779,9 @@ if sport == "📊 Bilan":
         b, _ = gh_lire(f)
         if b.empty or "statut" not in b:
             continue
-        if "cote_matin" not in b:
-            b["cote_matin"] = np.nan
+        for c_ in ("date", "match", "marche", "selection", "point", "cote", "cote_matin", "mise", "gain"):
+            if c_ not in b:
+                b[c_] = np.nan
         b = b.assign(sport=nom)[["date", "match", "marche", "selection", "point", "cote", "cote_matin", "mise",
                                  "statut", "gain", "sport"]]
         morceaux.append(b)
@@ -749,6 +795,17 @@ if sport == "📊 Bilan":
                        "ROI": f"{gain_ / mise_:+.1%}" if mise_ else "—",
                        "CLV": (lambda c: f"{c[0]:+.1%} ({c[1]}/{c[2]})" if c[2] else "—")(ui.clv(fini_))})
     ui.bandeau("Bilan des 4 sports ensemble. Chaque sport a aussi son onglet Résultats.")
+    if morceaux:   # ligne Total : les 4 sports additionnés
+        t_ = pd.concat(morceaux, ignore_index=True)
+        f_ = t_[t_["statut"].isin(["Gagné", "Perdu"])]
+        m_ = f_["mise"].astype(float).sum()
+        g_ = t_[t_["statut"].isin(["Gagné", "Perdu", "Remboursé"])]["gain"].astype(float).sum()
+        lignes.append({"Sport": "TOTAL", "Fiche": f"{(f_['statut'] == 'Gagné').sum()}-{(f_['statut'] == 'Perdu').sum()}",
+                       "Réussite": f"{(f_['statut'] == 'Gagné').mean():.0%}" if len(f_) else "—",
+                       "Misé": f"{m_ / ui.VALEUR_UNITE:g} u ({m_:.0f} $)",
+                       "Profit": f"{g_ / ui.VALEUR_UNITE:+.1f} u ({g_:+.0f} $)",
+                       "ROI": f"{g_ / m_:+.1%}" if m_ else "—",
+                       "CLV": (lambda c: f"{c[0]:+.1%} ({c[1]}/{c[2]})" if c[2] else "—")(ui.clv(f_))})
     if lignes:
         st.markdown("**Par sport**")
         st.dataframe(pd.DataFrame(lignes), hide_index=True, width="stretch")

@@ -186,9 +186,13 @@ def remplacer_picks(bk: pd.DataFrame, nouveaux: list[dict], encore_modifiable) -
             else:
                 a_enlever.append(i)       # le bot ne le choisirait plus : on l'enlève, pour garder des résultats propres
     if a_enlever:
-        bk = bk.drop(index=a_enlever).reset_index(drop=True)
+        # gardé dans l'historique, mais compté nulle part (ni gagné, ni perdu, ni misé)
+        bk.loc[a_enlever, "statut"] = "Retiré"
+        bk.loc[a_enlever, "gain"] = 0.0
+        bk.loc[a_enlever, "note"] = "retiré par le bot avant le match"
         change = True
-    deja = set(zip(bk["match"].astype(str), bk["selection"].astype(str))) if len(bk) else set()
+    actifs = bk[bk["statut"] != "Retiré"] if len(bk) else bk
+    deja = set(zip(actifs["match"].astype(str), actifs["selection"].astype(str))) if len(actifs) else set()
     ajouts = []
     for k, r in nouv.items():
         if k not in deja:
@@ -355,6 +359,8 @@ def carte_resultat(r: pd.Series, icone: str):
         verdict = f'<span class="verdict non">❌ PERDU · {gain:+.2f} $</span>'
     elif statut in ("Remboursé", "Annulé"):
         verdict = f'<span class="verdict info">↩ {e(statut.upper())} · 0 $</span>'
+    elif statut == "Retiré":
+        verdict = '<span class="verdict info">🚫 RETIRÉ · pas compté</span>'
     else:
         verdict = '<span class="verdict info">⏳ EN ATTENTE</span>'
     titre, sous_titre = explication(str(r.get("marche", "")), str(r.get("selection", "")))
@@ -394,7 +400,7 @@ def page_resultats(bk: pd.DataFrame, icone: str, sauvegarde: bool, depart: float
     bk["date"] = bk["date"].astype(str)
     h = bk[bk["date"] == hier]
     reg = h[h["statut"].isin(["Gagné", "Perdu"])]
-    g = h["gain"].astype(float).sum() if len(h) else 0.0
+    g = h.loc[h["statut"].isin(["Gagné", "Perdu"]), "gain"].astype(float).sum() if len(h) else 0.0
     couleur = VERT_TXT if g > 0 else ROUGE_TXT if g < 0 else None
     # ---- Bilan : taux de réussite par jour, de la semaine et depuis le début
     fini = bk[bk["statut"].isin(["Gagné", "Perdu"])].copy()
@@ -424,7 +430,7 @@ def page_resultats(bk: pd.DataFrame, icone: str, sauvegarde: bool, depart: float
     stats([("Misé semaine", f"{m_sem / VALEUR_UNITE:g} u · {m_sem:.0f} $", None),
            ("Misé total", f"{m_tot / VALEUR_UNITE:g} u · {m_tot:.0f} $", None),
            ("En jeu", f"{mise_de(df_attente) / VALEUR_UNITE:g} u · {mise_de(df_attente):.0f} $", None)])
-    c_moy, c_bat, c_n = clv(bk[bk["statut"] != "En attente"])
+    c_moy, c_bat, c_n = clv(bk[bk["statut"].isin(["Gagné", "Perdu", "Remboursé"])])
     if c_n:
         stats([("CLV moyen", f"{c_moy:+.1%}", VERT_TXT if c_moy > 0 else ROUGE_TXT if c_moy < 0 else None),
                ("Cote finale battue", f"{c_bat}/{c_n}", None),

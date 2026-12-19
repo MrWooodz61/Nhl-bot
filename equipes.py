@@ -584,9 +584,18 @@ def page(cle: str, get_json, gh_lire, gh_ecrire, secret, sp: str = "NFL"):
         bk = bk.astype({"gain": float, "mise": float, "statut": str, "selection": str, "match": str})
         bk["date"] = bk["date"].astype(str)
         change = False
+        # La colonne « date » = le jour du MATCH (avant : le jour de l'analyse, donc des matchs
+        # du lendemain affichés au 18 déc.). On corrige aussi les anciennes lignes.
+        jour_du_match = {f"{m['vis']} @ {m['dom']}|{m['date_espn']}": m["debut"].date().isoformat()
+                         for df_ in (saison, a_venir) if not df_.empty for _, m in df_.iterrows()}
+        if len(bk):
+            vrais = [jour_du_match.get(f"{r['match']}|{memoire.texte_id(r['date_espn'])}", r["date"]) for _, r in bk.iterrows()]
+            if list(bk["date"]) != vrais:
+                bk["date"] = vrais
+                change = True
         if True:
             pas_commences = {(f"{m['vis']} @ {m['dom']}", str(m["date_espn"])) for _, m in a_venir.iterrows()}
-            nouveaux = [{"date": aujourdhui.isoformat(), "date_espn": r["date_espn"], "match": r["Match"],
+            nouveaux = [{"date": str(r.get("debut_tri") or aujourdhui.isoformat())[:10], "date_espn": r["date_espn"], "match": r["Match"],
                          "marche": r["Marché"], "selection": r["Sélection"], "point": r["point"],
                          "cote": r["Cote"], "mise": ui.unites(float(r["p_bot"]), float(r["Cote"])) * ui.VALEUR_UNITE, "statut": "En attente", "gain": 0.0,
                          "joueur": r.get("joueur"), "stat": r.get("stat")}
@@ -618,11 +627,11 @@ def page(cle: str, get_json, gh_lire, gh_ecrire, secret, sp: str = "NFL"):
         il_y_a_7 = (aujourdhui - timedelta(days=7)).isoformat()
         s7 = reg[reg["date"].astype(str) >= il_y_a_7]
         mise7 = s7["mise"].astype(float).sum() if len(s7) else 0.0
-        gain_lnh = memoire.gains_autres(tuple(FICHIERS_BANKROLL), FICHIER_BANKROLL)   # gains des autres sports
+        mise_tot = reg["mise"].astype(float).sum() if len(reg) else 0.0
         couleur = lambda x: ui.VERT if x > 0 else ui.ROUGE if x < 0 else None
         ui.stats([(f"Solde {sp}", f"{BANKROLL_DEPART + gain(reg):,.0f} $", couleur(gain(reg))),
                   ("ROI 7 jours", f"{gain(s7) / mise7:+.1%}" if mise7 else "—", couleur(gain(s7))),
-                  ("Tous les sports", f"{gain(reg) + gain_lnh:+.0f} $", couleur(gain(reg) + gain_lnh))])
+                  (f"Profit {sp}", f"{gain(reg) / ui.VALEUR_UNITE:+.1f} u · {mise_tot / ui.VALEUR_UNITE:g} u misés", couleur(gain(reg)))])
         attente = bk[bk["statut"] == "En attente"]
         st.markdown(f"**En attente ({len(attente)})**")
         if len(attente):
