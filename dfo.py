@@ -46,13 +46,16 @@ def _parcourir(obj, trouve: dict):
             for k in (f"{cote}NewsStrengthName", f"{cote}GoalieStatus", f"{cote}Status", f"{cote}_status",
                       f"{cote}StrengthName"):
                 statut = statut or _statut(obj.get(k))
+            quand = next((str(obj.get(k)) for k in (f"{cote}NewsCreatedAt", f"{cote}NewsUpdatedAt",
+                                                    f"{cote}GoalieUpdatedAt", f"{cote}UpdatedAt")
+                           if obj.get(k)), "")
             if nom and statut:
-                trouve[norm(nom)] = (str(nom), statut)
+                trouve[norm(nom)] = (str(nom), statut, quand)
         # forme générique : {"name": "...", "status": "Confirmed"}
         nom = obj.get("goalieName") or obj.get("name")
         statut = _statut(obj.get("newsStrengthName") or obj.get("status") or obj.get("strengthName"))
         if isinstance(nom, str) and statut and len(nom.split()) >= 2:
-            trouve.setdefault(norm(nom), (nom, statut))
+            trouve.setdefault(norm(nom), (nom, statut, str(obj.get("newsCreatedAt") or obj.get("updatedAt") or "")))
         for v in obj.values():
             _parcourir(v, trouve)
     elif isinstance(obj, list):
@@ -77,8 +80,31 @@ def lire_page(html: str) -> dict[str, tuple[str, str]]:
     return trouve
 
 
+LU_A: dict = {}   # jour -> heure de la dernière lecture réussie de la page
+
+
+def _nom_famille(nom: str) -> str:
+    """Nom de famille sans accents, sans « Jr. » ni initiales : « Ukko-Pekka Luukkonen » -> luukkonen."""
+    mots = [m for m in re.split(r"[\s.]+", str(nom)) if m and norm(m) not in ("jr", "sr", "ii", "iii")]
+    return norm(mots[-1]) if mots else ""
+
+
+def frais(quand: str, heures: float = 18) -> bool:
+    """Vrai si l'annonce date de moins de 18 h (ou si la page ne donne pas d'heure)."""
+    from datetime import datetime, timezone
+    if not quand:
+        return True
+    try:
+        t = datetime.fromisoformat(str(quand).replace("Z", "+00:00"))
+        if t.tzinfo is None:
+            t = t.replace(tzinfo=timezone.utc)
+        return (datetime.now(timezone.utc) - t).total_seconds() < heures * 3600
+    except ValueError:
+        return True
+
+
 @st.cache_data(ttl=10 * 60, show_spinner=False)
-def gardiens_du_jour(jour: str) -> dict[str, tuple[str, str]]:
+def gardiens_du_jour(jour: str) -> dict[str, tuple]:
     try:
         r = requests.get(URL.format(jour=jour), timeout=15, headers={
             "User-Agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 "
@@ -88,6 +114,10 @@ def gardiens_du_jour(jour: str) -> dict[str, tuple[str, str]]:
             print(f"[dailyfaceoff] réponse {r.status_code}", flush=True)
             return {}
         trouve = lire_page(r.text)
+        if trouve:
+            from datetime import datetime
+            from zoneinfo import ZoneInfo
+            LU_A[jour] = datetime.now(ZoneInfo("America/Toronto")).strftime("%H:%M")
         print(f"[dailyfaceoff] {len(trouve)} gardiens lus "
               f"({sum(1 for _, s in trouve.values() if s == 'confirmé')} confirmés)", flush=True)
         return trouve
@@ -101,15 +131,26 @@ def appliquer(reps, jour: str) -> int:
     dfo = gardiens_du_jour(jour)
     if not dfo:
         return 0
-    cle2 = lambda nom: norm(str(nom).split()[-1]) + norm(nom)[:1]    # nom de famille + 1re lettre du prénom
+    # Les deux sites n'écrivent pas toujours le nom pareil (« J. Fowler » / « Jacob Fowler »,
+    # accents, « Jr. »). On essaie : nom complet, puis nom de famille + initiale, puis nom de famille seul
+    # (seulement s'il est unique, pour ne jamais confondre deux gardiens).
+    cle2 = lambda nom: _nom_famille(nom) + norm(nom)[:1]
     dfo2 = {cle2(v[0]): v for v in dfo.values()}
+    par_famille: dict = {}
+    for v in dfo.values():
+        par_famille.setdefault(_nom_famille(v[0]), []).append(v)
     confirmes = 0
+    relies = set()
     for m in reps:
         for t in (m.away, m.home):
             for g in t.goalies:          # on relie par le nom du gardien : pas besoin du nom d'équipe
-                info = dfo.get(norm(g.name)) or dfo2.get(cle2(g.name))
+                seul = par_famille.get(_nom_famille(g.name), [])
+                info = dfo.get(norm(g.name)) or dfo2.get(cle2(g.name)) or (seul[0] if len(seul) == 1 else None)
                 if not info or info[1] == "non confirmé":
                     continue
+                relies.add(norm(info[0]))
+                if len(info) > 2 and not frais(info[2]):
+                    continue             # annonce trop vieille (d'hier) : on ne s'y fie pas
                 t.probable_goalie = g.name
                 if info[1] == "confirmé":
                     t.goalie_confidence, t.goalie_note = "confirmé", "Confirmé par Daily Faceoff"
@@ -117,4 +158,7 @@ def appliquer(reps, jour: str) -> int:
                 elif t.goalie_confidence != "élevée":
                     t.goalie_confidence, t.goalie_note = "moyenne", "Probable selon Daily Faceoff"
                 break
+    oublies = [v[0] for v in dfo.values() if norm(v[0]) not in relies and v[1] != "non confirmé"]
+    if oublies:
+        print(f"[dailyfaceoff] gardiens pas reliés à une équipe : {oublies}", flush=True)
     return confirmes

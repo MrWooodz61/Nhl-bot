@@ -1226,8 +1226,10 @@ with tab_resultats:
     ui.page_resultats(bk, "🏒", secret("GITHUB_TOKEN") is not None, BANKROLL_DEPART)
 
 with tab_gardiens:
+    _lu = getattr(globals().get("dfo"), "LU_A", {}).get(aujourdhui.isoformat())
     if n_conf:
-        st.caption(f"✅ {n_conf} gardiens confirmés par Daily Faceoff. Les autres : estimation du bot "
+        st.caption(f"✅ {n_conf} gardiens confirmés par Daily Faceoff"
+                   f"{f' (page lue à {_lu})' if _lu else ''}. Les autres : estimation du bot "
                    "(derniers départs). Daily Faceoff est revérifié aux 10 minutes.")
     else:
         st.caption("Aucun gardien confirmé pour l'instant (Daily Faceoff ne les a pas encore annoncés, "
