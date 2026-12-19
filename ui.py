@@ -266,7 +266,8 @@ def paris_proches(cand: pd.DataFrame, top: pd.DataFrame, edge_max: float) -> pd.
     if top is not None and not top.empty:
         pris = set(zip(top["Match"].astype(str), top["Sélection"].astype(str)))
         c = c[[(str(m), str(s)) not in pris for m, s in zip(c["Match"], c["Sélection"])]]
-    return c.sort_values("Edge", ascending=False).head(SUIVIS_PAR_JOUR)
+    c = c.assign(_cle=c["Sélection"].astype(str).str.lower().str.split().str.join(" "))
+    return c.sort_values("Edge", ascending=False).drop_duplicates(["Match", "_cle"]).drop(columns="_cle").head(SUIVIS_PAR_JOUR)
 
 
 def ajouter_suivis(bk: pd.DataFrame, suivis: list[dict], encore_modifiable) -> tuple[pd.DataFrame, bool]:
@@ -276,7 +277,7 @@ def ajouter_suivis(bk: pd.DataFrame, suivis: list[dict], encore_modifiable) -> t
     if parallele.lecture_seule() or parallele.cotes_vieilles() or not suivis:
         return bk, False
     jour = _maintenant()[:10]
-    deja = set(zip(bk["match"].astype(str), bk["selection"].astype(str))) if len(bk) else set()
+    deja = {(str(m), " ".join(str(s).lower().split())) for m, s in zip(bk["match"], bk["selection"])} if len(bk) else set()
     n_jour = int(((bk["statut"] == "Suivi") & (bk.get("modele", pd.Series("", index=bk.index)).astype(str) == MODELE)
                   & (bk.get("ajoute_le", pd.Series("", index=bk.index)).astype(str).str.startswith(jour))).sum()) \
         if len(bk) else 0
@@ -284,8 +285,10 @@ def ajouter_suivis(bk: pd.DataFrame, suivis: list[dict], encore_modifiable) -> t
     for d in suivis:
         if n_jour + len(ajouts) >= SUIVIS_PAR_JOUR:
             break
-        if (str(d["match"]), str(d["selection"])) in deja or not encore_modifiable(pd.Series(d)):
+        cle = (str(d["match"]), " ".join(str(d["selection"]).lower().split()))
+        if cle in deja or not encore_modifiable(pd.Series(d)):
             continue
+        deja.add(cle)
         d = dict(d, statut="Suivi", mise=float(VALEUR_UNITE), gain=0.0, ajoute_le=_maintenant(),
                  cote_matin=d.get("cote"), cote_finale=d.get("cote"), note="suivi seulement, pas misé",
                  modele=MODELE)
@@ -691,6 +694,13 @@ def carte_resultat(r: pd.Series, icone: str):
     else:
         verdict = '<span class="verdict info">⏳ EN ATTENTE</span>'
     titre, sous_titre = explication(str(r.get("marche", "")), str(r.get("selection", "")))
+    # Sur quoi tu as misé, en clair (19 déc.)
+    tp = type_pari(r.get("marche", ""))
+    sel_ = str(r.get("selection", "")).lower()
+    sens = " · OVER (plus de)" if "plus de" in sel_ else " · UNDER (moins de)" if "moins de" in sel_ else ""
+    libelle = {"Gagnant": "💰 Gagnant du match (moneyline)", "Total": "🔢 Total du match" + sens,
+               "Écart / puck line": "📏 Écart (spread / puck line)", "Props": "👤 Prop de joueur" + sens,
+               "Rounds (UFC)": "⏱️ Rounds (UFC)" + sens}.get(tp, tp)
     ligne_clv = ""
     cf = r.get("cote_finale")
     choix, finale = (r.get("cote"), cf) if cf is not None and pd.notna(cf) else (r.get("cote_matin"), r.get("cote"))
@@ -705,6 +715,7 @@ def carte_resultat(r: pd.Series, icone: str):
     st.markdown(f"""<div class="carte">
 <div class="bande"><span>{icone} <b>{e(r.get("match", ""))}</b></span><span>{e(r.get("date", ""))}</span></div>
 <div class="corps">{verdict}
+<div class="explic"><b>{e(libelle)}</b></div>
 <div class="pari">{e(titre)}</div>
 <div class="explic">{e(sous_titre)} · cote {us(r.get("cote"))} · mise {float(r.get("mise", 0) or 0) / VALEUR_UNITE:g} u ({float(r.get("mise", 0) or 0):.0f} $)</div>
 {ligne_clv}

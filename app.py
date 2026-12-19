@@ -893,7 +893,7 @@ reglages = st.expander("⚙️ Réglages")
 with reglages:
     poids = st.slider("Poids de ton modèle", 0.0, 1.0, 0.15, 0.05,
                       help="0 = 100 % marché, 1 = 100 % ton modèle. Le journal te dira la bonne valeur.")
-    avec_props = st.toggle("Player props", value=False, help="Utilise plus de requêtes PropLine.",
+    avec_props = st.toggle("Player props", value=True, help="Activé par défaut. Désactive-le si tes requêtes PropLine baissent trop.",
                            disabled=not _proprio) and _proprio
 with reglages:
     st.caption("Les cotes se mettent à jour toutes seules aux 15 minutes, les gardiens et blessés aux 30 minutes, "

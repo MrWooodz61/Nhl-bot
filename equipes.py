@@ -496,6 +496,11 @@ def page(cle: str, get_json, gh_lire, gh_ecrire, secret, sp: str = "NFL"):
         ui.etape("cotes props")
         cp = nbp.cotes_props(cle, tuple((m["vis"], m["dom"], m["nom_vis"], m["nom_dom"]) for _, m in a_venir.iterrows()),
                              get_json)
+        if not cp.empty:
+            # même joueur écrit autrement selon le site (« naji marshall » / « Naji Marshall ») : un seul nom
+            _formes = cp.groupby(cp["joueur"].map(nbp.norm))["joueur"].agg(
+                lambda s: max(s, key=lambda x: (sum(ch.isupper() for ch in str(x)) > 0, list(s).count(x))))
+            cp["joueur"] = cp["joueur"].map(lambda j: _formes.get(nbp.norm(j), j))
         cp = ui.nettoyer_cotes(cp, ["match", "marche", "joueur", "point"], cols=("plus", "moins"))
         absents = set()
         if not bl.empty:
