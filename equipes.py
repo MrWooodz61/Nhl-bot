@@ -457,9 +457,14 @@ def page(cle: str, get_json, gh_lire, gh_ecrire, secret, sp: str = "NFL"):
                     p_mod, etq, txt = (p_plus if x == "Plus" else 1 - p_plus), "Total", f"{x} de {pa:g}"
                 p_m = float(np.mean(pm[x]))
                 c_site = int(chez_moi["cote"].iloc[0]) if not chez_moi.empty else None
-                if c_site is None and marche == "h2h" and _b365:     # vraie cote bet365 (OddsPapi)
-                    c_site = oddspapi.cote_bet365(_b365, m["nom_dom"] if x == dom else m["nom_vis"],
-                                                  m["nom_vis"] if x == dom else m["nom_dom"])
+                if _b365:     # 1) vraie cote bet365 (OddsPapi) ; 2) sinon PropLine ; 3) sinon cote estimée
+                    c_op = None
+                    if marche == "h2h":
+                        c_op = oddspapi.cote_bet365(_b365, m["nom_dom"] if x == dom else m["nom_vis"],
+                                                    m["nom_vis"] if x == dom else m["nom_dom"])
+                    elif marche == "totals":
+                        c_op = oddspapi.cote_total(_b365, m["nom_dom"], m["nom_vis"], x == "Plus", pa)
+                    c_site = c_op if c_op is not None else c_site
                 candidats.append({"Quand": quand, "debut_tri": m["debut"].isoformat(), "Match": match, "Marché": etq, "Sélection": txt, "point": pt,
                                   "Cote": int(best["cote"]), "Book": best["book"], "p_marche": p_m,
                                   "p_bot": melanger(p_m, p_mod, poids), "date_espn": m["date_espn"],
@@ -552,6 +557,12 @@ def page(cle: str, get_json, gh_lire, gh_ecrire, secret, sp: str = "NFL"):
                         continue
                     best = gs.loc[gs[cote_col].apply(cote_en_decimal).idxmax()]
                     chez_moi = gs[gs["book"] == mon_site] if mon_site else gs.iloc[0:0]
+                    _c_op = None
+                    if _b365:     # vraie cote bet365 de la prop (OddsPapi), si bet365 a la même ligne
+                        _m_ = a_venir[(a_venir["vis"] + " @ " + a_venir["dom"]) == match]
+                        if not _m_.empty:
+                            _c_op = oddspapi.cote_prop(_b365, _m_["nom_dom"].iloc[0], _m_["nom_vis"].iloc[0], joueur,
+                                                       marche, est_plus, None if marche == "player_anytime_td" else pt)
                     # props : le calcul maison est trop sûr de lui (des centaines de props → les « meilleures »
                     # sont surtout du bruit). Il ne peut pas s'éloigner de plus de 20 points du marché.
                     p_bot = melanger(p_m, min(p_m + 0.2, 0.95, max(p_m - 0.2, 0.05, p_mod)), poids)
@@ -559,7 +570,8 @@ def page(cle: str, get_json, gh_lire, gh_ecrire, secret, sp: str = "NFL"):
                                       "Sélection": nbp.texte(joueur, marche, est_plus, pt, mot), "point": pt,
                                       "Cote": int(best[cote_col]), "Book": best["book"], "p_marche": p_m,
                                       "p_bot": p_bot, "date_espn": d_espn,
-                                      "Cote mon site": int(chez_moi[cote_col].iloc[0]) if not chez_moi.empty else None,
+                                      "Cote mon site": _c_op if _c_op is not None else (
+                                          int(chez_moi[cote_col].iloc[0]) if not chez_moi.empty else None),
                                       "note_qb": "", "hist": f"moyenne {moy:.1f} · {au_dessus}/{len(hist)} matchs au-dessus",
                                       "Sous-titre": f"Stat du joueur · moyenne {moy:.1f} · {au_dessus}/{len(hist)} matchs au-dessus",
                                       "type": "prop", "joueur": joueur, "stat": marche})

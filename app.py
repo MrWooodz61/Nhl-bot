@@ -926,12 +926,12 @@ with reglages:
                 import oddspapi
                 _lg, _res = oddspapi.tester(_cle_op, _sp_op)
                 st.write(f"Ligue : {_res['ligue']} · {_res['matchs']} matchs · sites reçus : "
-                         f"{', '.join(_res['sites']) or 'aucun'} · {_res['marchés']} marchés dont {_res['props']} props "
+                         f"{', '.join(_res['sites']) or 'aucun'} · {_res['marchés']} cotes de totaux · {_res['props']} cotes de props "
                          f"· {_res['requêtes']} requête(s) utilisée(s)")
                 if _lg:
                     st.dataframe(pd.DataFrame(_lg), hide_index=True, width="stretch")
                 else:
-                    st.warning("Aucune cote « gagnant du match » de bet365 reçue.")
+                    st.warning("Aucune cote de bet365 reçue pour ce sport.")
             except Exception as _err:
                 st.error(f"Le test n'a pas marché : {_err}")
 
@@ -1153,11 +1153,18 @@ if not cand.empty:
     if _b365:
         _noms = {t.abbrev: t.name for m_ in reps for t in (m_.home, m_.away)}
         def _c365(r):
-            if r["marche_brut"] != "h2h" or pd.notna(r["Cote mon site"]):
-                return r["Cote mon site"]
-            autre = [e for e in str(r["Match"]).split(" @ ") if e != r["sel_brut"]]
-            return oddspapi.cote_bet365(_b365, _noms.get(r["sel_brut"], r["sel_brut"]),
-                                        _noms.get(autre[0], "") if autre else "")
+            # 1) la vraie cote bet365 (OddsPapi) ; 2) sinon, ce que PropLine donne ; 3) sinon, la cote estimée
+            vis_, dom_ = (str(r["Match"]).split(" @ ") + ["", ""])[:2]
+            n_dom, n_vis = _noms.get(dom_, dom_), _noms.get(vis_, vis_)
+            c = None
+            if r["marche_brut"] == "h2h":
+                autre = vis_ if r["sel_brut"] == dom_ else dom_
+                c = oddspapi.cote_bet365(_b365, _noms.get(r["sel_brut"], r["sel_brut"]), _noms.get(autre, ""))
+            elif r["marche_brut"] == "totals":
+                c = oddspapi.cote_total(_b365, n_dom, n_vis, str(r["sel_brut"]).startswith("Plus"), r["point"])
+            elif r["marche_brut"] == "prop":
+                c = oddspapi.cote_prop(_b365, n_dom, n_vis, r.get("joueur"), r["Marché"], True, r["point"])
+            return c if c is not None else r["Cote mon site"]
         cand["Cote mon site"] = [_c365(r) for _, r in cand.iterrows()]
     cand["Jouable"] = [jouable(c, m) for c, m in zip(cand["Cote mon site"], cand["Cote min."])]
     cand = ui.sur_mon_site(cand, mon_site)
