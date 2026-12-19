@@ -60,6 +60,7 @@ PROPLINE = "https://api.prop-line.com/v1/sports/hockey_nhl"
 # Réglages trouvés avec tes tests dans Colab
 LAM = 30               # lissage des forces d'équipe
 K_GARDIEN = 3.0        # poids du gardien
+FATIGUE_B2B = 0.15     # 2e match en 2 soirs : environ 0,15 but de moins au différentiel (≈ 3 % de buts pour/contre)
 TIRS_PAR_MATCH = 28
 PRIOR_TIRS = 1000
 MIN_MATCHS_TEST = 150
@@ -576,7 +577,7 @@ def nom_court(nom: str) -> str:   # "Nick Suzuki" -> "n. suzuki" (format des box
     return f"{parts[0][0]}. {' '.join(parts[1:])}".lower() if len(parts) > 1 else nom.lower()
 
 
-def distribution(saison, dom, vis, g_dom, g_vis, p_dom_prol):
+def distribution(saison, dom, vis, g_dom, g_vis, p_dom_prol, fat_dom=False, fat_vis=False):
     """Proba de chaque score final (Poisson) ; égalité -> +1 but au gagnant en prolongation."""
     moy_d, moy_v = saison["bd"].mean(), saison["bv"].mean()
     moy = (moy_d + moy_v) / 2
@@ -592,6 +593,9 @@ def distribution(saison, dom, vis, g_dom, g_vis, p_dom_prol):
     att_v, def_v = ratios(vis)
     lam_d = max(0.5, moy_d * att_d * def_v - g_vis)
     lam_v = max(0.5, moy_v * att_v * def_d - g_dom)
+    # équipe fatiguée (2e match en 2 soirs) : marque ~3 % de moins et en accorde ~3 % de plus
+    lam_d *= (0.97 if fat_dom else 1.0) * (1.03 if fat_vis else 1.0)
+    lam_v *= (0.97 if fat_vis else 1.0) * (1.03 if fat_dom else 1.0)
     import math
     fd = [math.exp(-lam_d) * lam_d ** k / math.factorial(k) for k in range(13)]
     fv = [math.exp(-lam_v) * lam_v ** k / math.factorial(k) for k in range(13)]
@@ -910,6 +914,11 @@ if saison.empty:
     st.stop()
 ui.etape("LNH modèle")
 forces, adv, sigma, effets, noms = construire_modele(saison, departs)
+# Équipes qui ont joué hier (2e match en 2 soirs ce soir) : un peu moins fortes
+_hier = (aujourdhui - timedelta(days=1)).isoformat()
+_s_hier = saison[saison["date"].astype(str) == _hier]
+fatigue = set(_s_hier["dom"]) | set(_s_hier["vis"])
+fat = lambda eq: FATIGUE_B2B if eq in fatigue else 0.0
 
 ui.etape("LNH gardiens")
 @st.cache_resource
@@ -969,7 +978,8 @@ for m in reps:
         continue
     if dom not in forces or vis not in forces:
         continue
-    p_mod_dom = proba(forces[dom] - forces[vis] + adv + K_GARDIEN * (partant[dom][1] - partant[vis][1]), sigma)
+    p_mod_dom = proba(forces[dom] - forces[vis] + adv + K_GARDIEN * (partant[dom][1] - partant[vis][1])
+                      - fat(dom) + fat(vis), sigma)
     p_dom = melanger(pm_dom, p_mod_dom, poids)
     for eq, p, p_m in ((dom, p_dom, pm_dom), (vis, 1 - p_dom, 1 - pm_dom)):
         cote = float(meilleure[eq]["cote"])
@@ -1008,8 +1018,9 @@ if not tot.empty:
         dom, vis = gm["dom"].iloc[0], gm["vis"].iloc[0]
         if dom not in forces or vis not in forces:
             continue
-        p_prol = proba(forces[dom] - forces[vis] + adv, sigma)
-        dist = distribution(saison, dom, vis, partant.get(dom, (None, 0.0))[1], partant.get(vis, (None, 0.0))[1], p_prol)
+        p_prol = proba(forces[dom] - forces[vis] + adv - fat(dom) + fat(vis), sigma)
+        dist = distribution(saison, dom, vis, partant.get(dom, (None, 0.0))[1], partant.get(vis, (None, 0.0))[1], p_prol,
+                            dom in fatigue, vis in fatigue)
         total_prevu = sum((a + b) * v for (a, b), v in dist.items())
         for (marche, pa), gp in gm.assign(pa=gm["point"].abs()).groupby(["marche", "pa"]):
             sels = sorted(gp["sel"].unique())
@@ -1077,6 +1088,9 @@ if not cand.empty:
         if r["type"] == "équipe" and any(partant.get(e, (None, 0, "faible"))[2] not in ("élevée", "confirmé")
                                          for e in r["Match"].split(" @ ")):
             n = (n + " · gardien à confirmer").strip(" ·")
+        fatigues_ = [e for e in r["Match"].split(" @ ") if e in fatigue]
+        if fatigues_:
+            n = (n + f" · {' et '.join(fatigues_)} a joué hier (fatigue comptée)").strip(" ·")
         notes.append(n)
     cand["Note"] = notes
 
