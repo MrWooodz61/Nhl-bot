@@ -271,7 +271,7 @@ def limiter_mises(bk: pd.DataFrame, ajouts: list[dict], autres_ouverts) -> list[
 
 
 MODELE = "v2"   # 19 déc. : cote typique, bornes à ±20 pts du marché, totaux d'équipe ignorés
-SUIVIS_PAR_JOUR = 3   # paris « proches » suivis par sport et par jour (pas misés, juste pour voir)
+SUIVIS_PAR_JOUR = 5   # paris « proches » suivis par sport et par jour (pas misés, juste pour voir)
 
 
 def paris_proches(cand: pd.DataFrame, top: pd.DataFrame, edge_max: float) -> pd.DataFrame:
@@ -614,6 +614,11 @@ def explication(marche: str, selection: str) -> tuple[str, str]:
     if m == "Rounds":
         return selection, "Plus de 1.5 = le combat dépasse 2 min 30 du 2e round"
     if m == "Prop":
+        if "ne marque pas de touché" in selection:
+            return selection, "Sur bet365 : « Marqueur de touché à tout moment » (Anytime TD), côté NON"
+        if "touché" in selection:
+            return selection, ("Sur bet365 : « Marqueur de touché à tout moment » (Anytime TD). "
+                               "Pas le premier touché : n'importe quand dans le match")
         return selection, "Stat du joueur dans le match (prolongation comprise)"
     return selection, m.replace("_", " ")
 

@@ -913,6 +913,26 @@ with reglages:
         for f in (cotes_du_jour, cotes_totaux, etat_matchs, rapports_du_jour):
             f.clear()
         st.rerun()
+    # ---- Test OddsPapi : les vraies cotes bet365 ? (plan gratuit : 250 requêtes par MOIS)
+    _cle_op = secret("ODDSPAPI_KEY")
+    if _proprio and _cle_op:
+        st.markdown("**🧪 Test des cotes bet365 (OddsPapi)**")
+        st.caption("Compare ces cotes avec ton app bet365. 1re fois : environ 4 requêtes, ensuite 1 par test. "
+                   "Ton plan gratuit en a 250 par mois.")
+        _sp_op = st.radio("Sport à tester", ["LNH", "NBA", "NFL"], horizontal=True, key="op_sport")
+        if st.button("Tester maintenant", key="op_test"):
+            try:
+                import oddspapi
+                _lg, _res = oddspapi.tester(_cle_op, _sp_op)
+                st.write(f"Ligue : {_res['ligue']} · {_res['matchs']} matchs · sites reçus : "
+                         f"{', '.join(_res['sites']) or 'aucun'} · {_res['marchés']} marchés dont {_res['props']} props "
+                         f"· {_res['requêtes']} requête(s) utilisée(s)")
+                if _lg:
+                    st.dataframe(pd.DataFrame(_lg), hide_index=True, width="stretch")
+                else:
+                    st.warning("Aucune cote « gagnant du match » de bet365 reçue.")
+            except Exception as _err:
+                st.error(f"Le test n'a pas marché : {_err}")
 
 if not cle:
     st.error("Ajoute PROPLINE_API_KEY dans les Secrets de l'app.")
