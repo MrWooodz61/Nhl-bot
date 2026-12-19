@@ -110,6 +110,43 @@ def lecture_seule() -> bool:
         return False
 _EN_COURS: set = set()
 _VERROU = threading.Lock()
+_AGES: dict = {}           # session -> [(âge en s, ttl)] des cotes montrées pendant cette analyse
+VIEILLE_MIN = 30 * 60      # des cotes de plus de 30 min (et de plus de 1,5 × leur ttl) sont « vieilles »
+
+
+def _session() -> str | None:
+    try:
+        from streamlit.runtime.scriptrunner import get_script_run_ctx
+        ctx = get_script_run_ctx()
+        return ctx.session_id if ctx else None
+    except Exception:
+        return None
+
+
+def nouvelle_page() -> None:
+    """Au début de chaque chargement de la page."""
+    s = _session()
+    if s:
+        _AGES[s] = []
+
+
+def _noter_age(age: float, ttl: float) -> None:
+    s = _session()
+    if s:
+        _AGES.setdefault(s, []).append((age, ttl))
+
+
+def age_cotes() -> float | None:
+    """Âge (secondes) des plus vieilles cotes utilisées dans cette analyse."""
+    lst = _AGES.get(_session() or "", [])
+    return max(a for a, _ in lst) if lst else None
+
+
+def cotes_vieilles() -> float | None:
+    """Âge en minutes si des cotes trop vieilles ont servi à l'analyse, sinon None."""
+    lst = _AGES.get(_session() or "", [])
+    vieux = [a for a, t in lst if a > max(VIEILLE_MIN, 1.5 * t)]
+    return max(vieux) / 60 if vieux else None
 
 
 def _vide(v) -> bool:
@@ -153,12 +190,18 @@ def en_arriere_plan(ttl: float, texte: str = "Chargement des cotes…"):
             if v is None:                      # première fois : il faut attendre
                 try:
                     import streamlit as st
-                    with st.spinner(texte):
-                        valeur = fn(*args, **kwargs)
+                    attente = st.spinner(texte)
                 except Exception:
+                    attente = None
+                if attente is not None:        # une seule requête, même si la fonction plante
+                    with attente:
+                        valeur = fn(*args, **kwargs)
+                else:
                     valeur = fn(*args, **kwargs)
                 _MAGASIN[cle] = (_time.time(), valeur)
+                _noter_age(0.0, ttl)
                 return valeur
+            _noter_age(_time.time() - v[0], ttl)
             n = restantes()
             economie = n is not None and n < 150      # forfait presque vide : on garde les cotes qu'on a
             if _time.time() - v[0] > ttl * (4 if economie else 1):

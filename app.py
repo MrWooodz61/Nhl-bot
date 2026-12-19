@@ -47,6 +47,8 @@ def _recharger_modules_modifies() -> None:
 
 
 _recharger_modules_modifies()
+import parallele as _p0  # noqa: E402
+_p0.nouvelle_page()
 
 import nhl_props as nhl  # noqa: E402
 import parallele as parallele_  # noqa: E402
@@ -476,6 +478,8 @@ def _gh_ecrire(fichier: str, df: pd.DataFrame, sha: str | None) -> bool:
     h, repo = _gh()
     if not h:
         return False
+    if fichier.startswith("bankroll") and len(df):
+        df = df.drop_duplicates()          # lignes strictement identiques : on en garde une seule (jamais tronqué)
     if _lectures_ratees().get(fichier):
         print(f"[github] {fichier} pas sauvegardé : la dernière lecture a raté", flush=True)
         return False
@@ -600,7 +604,7 @@ def distribution(saison, dom, vis, g_dom, g_vis, p_dom_prol):
     return out
 
 
-@st.cache_data(ttl=5 * 60, show_spinner=False)
+@st.cache_data(ttl=60, show_spinner=False)
 def etat_matchs(jour: str) -> dict:
     sc = get_json(f"{NHL}/score/{jour}") or {}
     if not sc.get("games"):
@@ -779,10 +783,10 @@ if sport == "📊 Bilan":
         b, _ = gh_lire(f)
         if b.empty or "statut" not in b:
             continue
-        for c_ in ("date", "match", "marche", "selection", "point", "cote", "cote_matin", "mise", "gain"):
+        for c_ in ("date", "match", "marche", "selection", "point", "cote", "cote_matin", "cote_finale", "mise", "gain"):
             if c_ not in b:
                 b[c_] = np.nan
-        b = b.assign(sport=nom)[["date", "match", "marche", "selection", "point", "cote", "cote_matin", "mise",
+        b = b.assign(sport=nom)[["date", "match", "marche", "selection", "point", "cote", "cote_matin", "cote_finale", "mise",
                                  "statut", "gain", "sport"]]
         morceaux.append(b)
         fini_ = b[b["statut"].isin(["Gagné", "Perdu"])]
@@ -810,6 +814,38 @@ if sport == "📊 Bilan":
         st.markdown("**Par sport**")
         st.dataframe(pd.DataFrame(lignes), hide_index=True, width="stretch")
     tout = pd.concat(morceaux, ignore_index=True) if morceaux else pd.DataFrame()
+    if not tout.empty:
+        # Chaque type de pari a son propre bilan : gagner sur les matchs ne prouve rien pour les props
+        def type_de(m):
+            m = str(m)
+            if m in ("Gagnant", "h2h"):
+                return "Gagnant"
+            if m.startswith("Total") or m == "totals":
+                return "Total"
+            if m in ("Écart", "Puck line", "spreads"):
+                return "Écart / puck line"
+            if m == "Rounds":
+                return "Rounds (UFC)"
+            if m in ("", "nan", "None"):
+                return "Autre"
+            return "Props"                 # tout le reste = props de joueurs
+        t2 = tout.assign(type_pari=tout["marche"].map(type_de))
+        lignes_t = []
+        for tp, d in t2.groupby("type_pari"):
+            f_ = d[d["statut"].isin(["Gagné", "Perdu"])]
+            if f_.empty:
+                continue
+            m_ = f_["mise"].astype(float).sum()
+            g_ = d[d["statut"].isin(["Gagné", "Perdu", "Remboursé"])]["gain"].astype(float).sum()
+            lignes_t.append({"Type": tp, "Fiche": f"{(f_['statut'] == 'Gagné').sum()}-{(f_['statut'] == 'Perdu').sum()}",
+                             "Misé": f"{m_ / ui.VALEUR_UNITE:g} u", "Profit": f"{g_ / ui.VALEUR_UNITE:+.1f} u",
+                             "ROI": f"{g_ / m_:+.1%}" if m_ else "—",
+                             "CLV": (lambda c: f"{c[0]:+.1%} ({c[1]}/{c[2]})" if c[2] else "—")(ui.clv(f_))})
+        if lignes_t:
+            st.markdown("**Par type de pari**")
+            st.dataframe(pd.DataFrame(lignes_t), hide_index=True, width="stretch")
+            st.caption("Chaque type se juge seul : il faut environ 100 paris réglés d'un type avant de conclure "
+                       "qu'il est rentable. Les paris retirés ne comptent nulle part.")
     st.markdown("**Tous les sports**")
     ui.page_resultats(tout, "📊", secret("GITHUB_TOKEN") is not None, BANKROLL_DEPART)
     st.stop()
@@ -999,7 +1035,8 @@ for m in reps:
                           "Marché": pr.market, "Sélection": f"{pr.player} plus de {pr.line:g}", "point": pr.line,
                           "joueur": pr.player, "Cote": int(pr.over), "Book": pr.book, "p_marche": p_m,
                           "marche_brut": "prop", "sel_brut": None,
-                          "p_bot": (pr.games * p_hist + PRIOR_PROP * p_m) / (pr.games + PRIOR_PROP)})
+                          # même règle que les autres sports : 85 % marché, 15 % historique du joueur
+                          "p_bot": melanger(p_m, min(0.95, max(0.05, p_hist)), poids)})
 
 cand = pd.DataFrame(candidats)
 top = pd.DataFrame()
@@ -1026,7 +1063,7 @@ if not cand.empty:
         elif r["marche_brut"] in ("totals", "spreads") and not tot.empty:
             d = tot[(tot["match"] == r["Match"]) & (tot["marche"] == r["marche_brut"]) & (tot["sel"] == r["sel_brut"])
                     & (tot["point"] == r["point"]) & (tot["book"] == mon_site)]
-        elif r["marche_brut"] == "prop" and r["Book"] == mon_site:
+        elif r["marche_brut"] == "prop" and nhl.norm(str(r["Book"])) == nhl.norm(str(mon_site)):
             return r["Cote"]
         else:
             return None
@@ -1034,9 +1071,17 @@ if not cand.empty:
 
     cand["Cote mon site"] = [cote_mon_site(r) for _, r in cand.iterrows()]
     cand["Jouable"] = [jouable(c, m) for c, m in zip(cand["Cote mon site"], cand["Cote min."])]
+    cand = ui.sur_mon_site(cand, mon_site)
+    if not cand.empty:
+        cand["Edge"] = cand["p_bot"] * cand["Cote"].apply(cote_en_decimal) - 1
+        cand["Note"] = [(("⚠️ edge trop beau, revérifier la cote" if e > EDGE_SUSPECT else "") + " · " +
+                         str(n).replace("⚠️ edge trop beau, revérifier la cote", "")).strip(" ·")
+                        for e, n in zip(cand["Edge"], cand["Note"])]
+    else:
+        cand = cand.assign(Edge=pd.Series(dtype=float))
     # Match où le bot n'a pas trouvé de gardien (site LNH surchargé) : analyse incomplète, pas de pick
     sans_gardien = {abbr for abbr, (nom_, _, _) in partant.items() if not nom_}
-    incomplet = cand["Match"].apply(lambda mt: any(e in sans_gardien for e in str(mt).split(" @ ")))
+    incomplet = cand["Match"].apply(lambda mt: any(e in sans_gardien for e in str(mt).split(" @ "))).astype(bool)
     if sans_gardien:
         st.warning(f"⚠️ Gardien introuvable pour {', '.join(sorted(sans_gardien))} (site de la LNH surchargé). "
                    "Pas de pick sur ces matchs. Réessaie dans quelques minutes avec « Mettre à jour » dans Réglages.")
@@ -1063,7 +1108,7 @@ with tab_top:
         st.write("")
         ui.cartes(cand[cand["Edge"] <= EDGE_SUSPECT].sort_values("Edge", ascending=False).head(3), mon_site, "Heure", "🏒", attenue=True)
     else:
-        ui.cartes_par_type(top, mon_site, "Heure", "🏒")
+        ui.cartes_differees(top, mon_site, "Heure", "🏒")
         st.caption("Cote min. = la pire cote acceptable. Vérifie que les gardiens sont confirmés avant de miser.")
     ui.heure_analyse(TZ)
 
@@ -1083,7 +1128,8 @@ with tab_bankroll:
                 for _, r in top.iterrows()] if not top.empty else []
     if pas_commence or nouveaux:
         bk, change = ui.remplacer_picks(
-            bk, nouveaux, lambda r: str(r["date"]) == aujourdhui.isoformat() and r["match"] in pas_commence)
+            bk, nouveaux, lambda r: str(r["date"]) == aujourdhui.isoformat() and r["match"] in pas_commence,
+            fichier="bankroll_lnh.csv")
     for d in sorted(set(bk.loc[bk["statut"] == "En attente", "date"].astype(str))):
         jeux = {f"{g['awayTeam']['abbrev']} @ {g['homeTeam']['abbrev']}": g
                 for g in (get_json(f"{NHL}/score/{d}") or {}).get("games", [])
@@ -1101,6 +1147,7 @@ with tab_bankroll:
         st.warning("Bankroll non sauvegardée : ajoute GITHUB_TOKEN et GITHUB_REPO dans les Secrets.")
     elif change:
         gh_ecrire("bankroll_lnh.csv", bk, sha_bk)
+    ui.afficher_cartes_differees(bk)
 
     regles_ = bk[bk["statut"].isin(["Gagné", "Perdu", "Remboursé", "Annulé"])]
     hier = (aujourdhui - timedelta(days=1)).isoformat()

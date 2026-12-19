@@ -386,14 +386,25 @@ def match_odds_event(events: list[dict], home_name: str, away_name: str) -> dict
     return None
 
 
+SITE_PREFERE = "bet365"   # ton site : sa ligne passe en premier (19 déc.)
+
+
 def best_line(rows: list[dict]) -> list[dict]:
-    """Un seul book par joueur/marché : la ligne la plus basse (plus facile en Over)."""
-    best: dict[tuple, dict] = {}
+    """Un seul book par joueur/marché. La ligne principale de ton site (bet365) si elle existe,
+    parce que c'est là que tu mises ; sinon la ligne la plus basse (plus facile en Over)."""
+    groupes: dict[tuple, list[dict]] = {}
     for r in rows:
-        k = (norm(r["player"]), r["market"])
-        if k not in best or r["line"] < best[k]["line"]:
-            best[k] = r
-    return list(best.values())
+        if r.get("over") is not None:
+            groupes.setdefault((norm(r["player"]), r["market"]), []).append(r)
+    choix = []
+    for lst in groupes.values():
+        pref = [r for r in lst if SITE_PREFERE and SITE_PREFERE in norm(str(r["book"]))]
+        if pref:
+            principales = [r for r in pref if r.get("under") is not None] or pref
+            choix.append(min(principales, key=lambda r: r["line"]))
+        else:
+            choix.append(min(lst, key=lambda r: r["line"]))
+    return choix
 
 
 # ==========================================================================

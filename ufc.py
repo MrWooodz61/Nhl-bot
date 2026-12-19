@@ -429,6 +429,7 @@ def page(cle: str, get_json, gh_lire, gh_ecrire, secret):
     cand = pd.DataFrame(candidats)
     if not cand.empty:   # picks seulement pour les combats d'aujourd'hui (demande du 18 déc.)
         cand = cand[cand["jour"].astype(str) == aujourdhui.isoformat()]
+        cand = ui.sur_mon_site(cand, mon_site)
     top = pd.DataFrame()
     if not cand.empty:
         cand["Edge"] = cand["p_bot"] * cand["Cote"].apply(cote_en_decimal) - 1
@@ -455,7 +456,7 @@ def page(cle: str, get_json, gh_lire, gh_ecrire, secret):
             ui.cartes(cand[cand["Edge"] <= EDGE_SUSPECT].sort_values("Edge", ascending=False).head(3),
                       mon_site, "Quand", "🥊", attenue=True)
         else:
-            ui.cartes_par_type(top, mon_site, "Quand", "🥊")
+            ui.cartes_differees(top, mon_site, "Quand", "🥊")
         ui.heure_analyse(TZ)
 
     with t_combats:
@@ -527,7 +528,8 @@ def page(cle: str, get_json, gh_lire, gh_ecrire, secret):
                          "selection": r["Sélection"], "point": r["point"], "cote": r["Cote"], "mise": ui.unites(float(r["p_bot"]), float(r["Cote"])) * ui.VALEUR_UNITE,
                          "statut": "En attente", "gain": 0.0, "combat_id": r["combat_id"]}
                         for _, r in top.iterrows()] if not top.empty else []
-            bk, change = ui.remplacer_picks(bk, nouveaux, lambda r: str(r.get("combat_id")) in pas_commences)
+            bk, change = ui.remplacer_picks(bk, nouveaux, lambda r: str(r.get("combat_id")) in pas_commences,
+                                        fichier=FICHIER_BANKROLL)
         par_id = {str(x["id"]): x for _, x in passes.iterrows()}
         for i, r in bk[bk["statut"] == "En attente"].iterrows():
             combat = par_id.get(str(r.get("combat_id")))
@@ -543,6 +545,7 @@ def page(cle: str, get_json, gh_lire, gh_ecrire, secret):
             st.warning("Bankroll non sauvegardée : ajoute GITHUB_TOKEN et GITHUB_REPO dans les Secrets.")
         elif change:
             gh_ecrire(FICHIER_BANKROLL, bk, sha)
+        ui.afficher_cartes_differees(bk)
         reg = bk[bk["statut"].isin(["Gagné", "Perdu", "Remboursé"])]
         gain = reg["gain"].astype(float).sum() if len(reg) else 0.0
         mise_tot = reg["mise"].astype(float).sum() if len(reg) else 0.0

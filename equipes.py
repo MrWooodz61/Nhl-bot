@@ -444,7 +444,7 @@ def page(cle: str, get_json, gh_lire, gh_ecrire, secret, sp: str = "NFL"):
                                   "note_qb": note_qb, "type": "équipe", "joueur": None, "stat": None})
 
     def calculer(candidats):
-        cand = pd.DataFrame(candidats)
+        cand = ui.sur_mon_site(pd.DataFrame(candidats), mon_site)
         top = pd.DataFrame()
         if not cand.empty:
             cand["Edge"] = cand["p_bot"] * cand["Cote"].apply(cote_en_decimal) - 1
@@ -560,7 +560,7 @@ def page(cle: str, get_json, gh_lire, gh_ecrire, secret, sp: str = "NFL"):
             ui.cartes(cand[cand["Edge"] <= EDGE_SUSPECT].sort_values("Edge", ascending=False).head(3),
                       mon_site, "Quand", ico, attenue=True)
         else:
-            ui.cartes_par_type(top, mon_site, "Quand", ico)
+            ui.cartes_differees(top, mon_site, "Quand", ico)
             st.caption(f"Vérifie que les {cfg['cle_txt']}s jouent avant de miser.")
         ui.heure_analyse(TZ)
 
@@ -594,7 +594,10 @@ def page(cle: str, get_json, gh_lire, gh_ecrire, secret, sp: str = "NFL"):
                 bk["date"] = vrais
                 change = True
         if True:
-            pas_commences = {(f"{m['vis']} @ {m['dom']}", str(m["date_espn"])) for _, m in a_venir.iterrows()}
+            # la liste ESPN est gardée 30 min : on vérifie aussi l'heure de début (un match commencé est figé)
+            maintenant_ = datetime.now(TZ)
+            pas_commences = {(f"{m['vis']} @ {m['dom']}", str(m["date_espn"])) for _, m in a_venir.iterrows()
+                             if m["debut"] > maintenant_}
             nouveaux = [{"date": str(r.get("debut_tri") or aujourdhui.isoformat())[:10], "date_espn": r["date_espn"], "match": r["Match"],
                          "marche": r["Marché"], "selection": r["Sélection"], "point": r["point"],
                          "cote": r["Cote"], "mise": ui.unites(float(r["p_bot"]), float(r["Cote"])) * ui.VALEUR_UNITE, "statut": "En attente", "gain": 0.0,
@@ -602,7 +605,8 @@ def page(cle: str, get_json, gh_lire, gh_ecrire, secret, sp: str = "NFL"):
                         for _, r in top.iterrows()] if not top.empty else []
             # nouvelle analyse : les picks des matchs pas encore commencés sont refaits (quart confirmé, cotes, etc.)
             bk, change = ui.remplacer_picks(bk, nouveaux,
-                                            lambda r: (r["match"], str(r["date_espn"])) in pas_commences)
+                                            lambda r: (r["match"], str(r["date_espn"])) in pas_commences,
+                                            fichier=FICHIER_BANKROLL)
         termines = {f"{m['vis']} @ {m['dom']}|{m['date_espn']}": m for _, m in saison.iterrows()}
         for i, r in bk[bk["statut"] == "En attente"].iterrows():
             m = termines.get(f"{r['match']}|{r['date_espn']}")
@@ -620,6 +624,7 @@ def page(cle: str, get_json, gh_lire, gh_ecrire, secret, sp: str = "NFL"):
             st.warning("Bankroll non sauvegardée : ajoute GITHUB_TOKEN et GITHUB_REPO dans les Secrets.")
         elif change:
             gh_ecrire(FICHIER_BANKROLL, bk, sha)
+        ui.afficher_cartes_differees(bk)
 
         reg = bk[bk["statut"].isin(["Gagné", "Perdu", "Remboursé"])]
         gain = lambda df: df["gain"].astype(float).sum() if len(df) else 0.0

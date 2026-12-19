@@ -116,6 +116,20 @@ def nettoyer_cotes(df: pd.DataFrame, cles: list[str], cols=("cote",)) -> pd.Data
     return df.dropna(subset=list(cols), how="all")
 
 
+def sur_mon_site(cand: pd.DataFrame, mon_site) -> pd.DataFrame:
+    """L'avantage se calcule avec la cote de TON site (19 déc.) : la meilleure cote de tous les sites
+    donnait de faux avantages de 10 % (un site en retard) que tu ne peux même pas jouer.
+    Pari absent de ton site = pas de pick."""
+    if cand is None or cand.empty or not mon_site or "Cote mon site" not in cand:
+        return cand
+    c = cand[pd.to_numeric(cand["Cote mon site"], errors="coerce").notna()].copy()
+    if c.empty:
+        return c
+    c["Cote"] = c["Cote mon site"].astype(float).astype(int)
+    c["Book"] = mon_site
+    return c
+
+
 _CHRONO = {"t": None, "nom": None}
 
 
@@ -149,12 +163,89 @@ def heure_analyse(tz) -> None:
     if parallele.quota_epuise():
         st.warning("⚠️ Le forfait gratuit PropLine (1000 requêtes par jour) est épuisé : certaines cotes manquent. "
                    "Il revient à 19 h (minuit UTC).")
+    age = parallele.age_cotes()
+    vieilles = parallele.cotes_vieilles()
+    if vieilles:
+        st.warning(f"⏳ Certaines cotes datent de {vieilles:.0f} min : la mise à jour se fait en arrière-plan. "
+                   "Les picks ne sont pas jouables et ta bankroll ne change pas tant qu'elles ne sont pas fraîches. "
+                   "Recharge la page dans 1-2 minutes.")
+    elif age is not None:
+        st.caption(f"💱 Cotes reçues il y a {age / 60:.0f} min.")
     st.caption(f"🔄 Dernière analyse : {datetime.now(tz):%H:%M}. Le bot refait l'analyse tout seul jusqu'au début "
                "de chaque match (gardiens, quarts, blessés, cotes). Ouvre l'app 15-30 min avant le match "
                "pour la version finale : c'est elle qui compte dans ta bankroll.")
 
 
-def remplacer_picks(bk: pd.DataFrame, nouveaux: list[dict], encore_modifiable) -> tuple[pd.DataFrame, bool]:
+MAX_PAR_MATCH_U = 3.0     # jamais plus de 3 unités sur un même match (picks + props du match ensemble)
+MAX_OUVERT_U = 10.0       # jamais plus de 10 unités en jeu en même temps, tous sports ensemble
+FICHIERS_BANKROLL = ("bankroll_lnh.csv", "bankroll_nfl.csv", "bankroll_nba.csv", "bankroll_ufc.csv")
+
+
+_DIFFEREES: dict = {}
+
+
+def _session() -> str:
+    try:
+        from streamlit.runtime.scriptrunner import get_script_run_ctx
+        return get_script_run_ctx().session_id
+    except Exception:
+        return "?"
+
+
+def cartes_differees(top: pd.DataFrame, mon_site, col_quand: str, icone: str) -> None:
+    """Réserve la place des cartes. Elles sont dessinées après la bankroll, pour afficher
+    la mise vraiment enregistrée (après les limites par match et totale)."""
+    import parallele
+    if parallele.lecture_seule():
+        cartes_par_type(top, mon_site, col_quand, icone)
+        return
+    _DIFFEREES[_session()] = (st.container(), top, mon_site, col_quand, icone)
+
+
+def afficher_cartes_differees(bk: pd.DataFrame) -> None:
+    d = _DIFFEREES.pop(_session(), None)
+    if d is None:
+        return
+    zone, top, mon_site, col_quand, icone = d
+    top = top.copy()
+    if bk is not None and len(bk) and {"match", "selection", "mise", "statut"} <= set(bk.columns):
+        ouv = bk[bk["statut"] == "En attente"]
+        mises = {(str(m), str(s)): float(x) for m, s, x in zip(ouv["match"], ouv["selection"], ouv["mise"])}
+        top["mise_bk"] = [mises.get((str(m), str(s)), 0.0) for m, s in zip(top["Match"], top["Sélection"])]
+    with zone:
+        cartes_par_type(top, mon_site, col_quand, icone)
+
+
+def limiter_mises(bk: pd.DataFrame, ajouts: list[dict], autres_ouverts: float) -> list[dict]:
+    """Limite d'exposition (19 déc.) : plusieurs paris sur le même match perdent souvent ensemble.
+    Les nouveaux picks arrivent du meilleur au moins bon ; on réduit la mise (ou on saute le pick)
+    quand la limite par match ou la limite totale est atteinte."""
+    ouverts = bk[bk["statut"] == "En attente"] if len(bk) else bk
+    par_match = ouverts.groupby(ouverts["match"].astype(str))["mise"].sum().to_dict() if len(ouverts) else {}
+    total = (float(ouverts["mise"].astype(float).sum()) if len(ouverts) else 0.0) + float(autres_ouverts or 0)
+    garde = []
+    for d in ajouts:
+        m = str(d["match"])
+        reste = min(MAX_PAR_MATCH_U * VALEUR_UNITE - par_match.get(m, 0.0), MAX_OUVERT_U * VALEUR_UNITE - total)
+        mise = min(float(d.get("mise") or 0), reste)
+        mise = int(mise / (UNITE_MIN * VALEUR_UNITE)) * UNITE_MIN * VALEUR_UNITE   # arrondi au 0.5 u inférieur
+        if mise < UNITE_MIN * VALEUR_UNITE:
+            continue                       # plus de place : pas de pick (il ne compte pas)
+        d["mise"] = float(mise)
+        par_match[m] = par_match.get(m, 0.0) + mise
+        total += mise
+        garde.append(d)
+    return garde
+
+
+def _maintenant() -> str:
+    from datetime import datetime
+    from zoneinfo import ZoneInfo
+    return datetime.now(ZoneInfo("America/Toronto")).strftime("%Y-%m-%d %H:%M")
+
+
+def remplacer_picks(bk: pd.DataFrame, nouveaux: list[dict], encore_modifiable,
+                    fichier: str | None = None) -> tuple[pd.DataFrame, bool]:
     """Règle simple :
     - Un pick vert garde la cote du moment où il est sorti (c'est là que tu mises).
     - Nouvelle analyse avant le match, pick encore bon : on note juste la nouvelle cote (pour le CLV).
@@ -163,6 +254,8 @@ def remplacer_picks(bk: pd.DataFrame, nouveaux: list[dict], encore_modifiable) -
     import parallele
     if parallele.lecture_seule():
         return bk, False                 # visiteur : la bankroll ne bouge pas
+    if parallele.cotes_vieilles():
+        return bk, False                 # cotes trop vieilles : on n'ajoute, ne retire et ne change rien
     bk = bk.copy()
     for c_, defaut in (("cote_finale", np.nan), ("note", ""), ("cote_matin", np.nan)):
         if c_ not in bk:
@@ -189,7 +282,7 @@ def remplacer_picks(bk: pd.DataFrame, nouveaux: list[dict], encore_modifiable) -
         # gardé dans l'historique, mais compté nulle part (ni gagné, ni perdu, ni misé)
         bk.loc[a_enlever, "statut"] = "Retiré"
         bk.loc[a_enlever, "gain"] = 0.0
-        bk.loc[a_enlever, "note"] = "retiré par le bot avant le match"
+        bk.loc[a_enlever, "note"] = f"retiré par le bot avant le match ({_maintenant()})"
         change = True
     actifs = bk[bk["statut"] != "Retiré"] if len(bk) else bk
     deja = set(zip(actifs["match"].astype(str), actifs["selection"].astype(str))) if len(actifs) else set()
@@ -199,7 +292,17 @@ def remplacer_picks(bk: pd.DataFrame, nouveaux: list[dict], encore_modifiable) -
             d = dict(r)
             d["cote_matin"] = d["cote_finale"] = d["cote"]
             d["note"] = ""
+            d["ajoute_le"] = _maintenant()             # traçabilité : quand le bot a sorti ce pick
             ajouts.append(d)
+    if ajouts:
+        autres = 0.0
+        if fichier:
+            try:
+                import memoire
+                autres = memoire.mises_ouvertes_autres(FICHIERS_BANKROLL, fichier)
+            except Exception:
+                autres = 0.0
+        ajouts = limiter_mises(bk, ajouts, autres)
     if ajouts:
         bk = pd.concat([bk, pd.DataFrame(ajouts)], ignore_index=True)
         change = True
@@ -274,8 +377,12 @@ def carte_pick(r: pd.Series, mon_site: str | None, quand: str, icone: str, atten
     titre, sous_titre = explication(r["Marché"], r["Sélection"])
     if str(r.get("Sous-titre") or "").strip() and str(r.get("Sous-titre")) != "nan":
         sous_titre = r["Sous-titre"]
+    import parallele
     if attenue:
         verdict = '<span class="verdict info">PROCHE, MAIS NON</span>'
+    elif parallele.cotes_vieilles():
+        verdict = '<span class="verdict info">⏳ COTES À METTRE À JOUR · ATTENDS</span>'
+        jouable = None
     elif jouable == "✅":
         verdict = f'<span class="verdict go">✅ JOUE-LE SUR {e(mon_site).upper()}</span>'
     elif jouable == "❌":
@@ -293,8 +400,16 @@ def carte_pick(r: pd.Series, mon_site: str | None, quand: str, icone: str, atten
                     f'<div class="val">{us(r.get("Cote mon site"))}</div></div>')
     alerte = f'<div class="alerte">⚠️ {e(r["Note"])}</div>' if str(r.get("Note") or "").strip() else ""
     u = unites(float(r["p_bot"]), float(r["Cote"]))
-    ligne_mise = "" if attenue else (f'<div class="pied"><span>Mise conseillée</span>'
-                                     f'<span><b>{fmt_u(u)}</b> ({u * VALEUR_UNITE:.0f} $)</span></div>')
+    if "mise_bk" in r and pd.notna(r["mise_bk"]):
+        u = float(r["mise_bk"]) / VALEUR_UNITE        # la mise enregistrée dans ta bankroll (limites comprises)
+    if attenue:
+        ligne_mise = ""
+    elif u <= 0:
+        ligne_mise = ('<div class="pied"><span>Mise conseillée</span>'
+                      '<span><b>0</b> · limite atteinte (max 3 u par match, 10 u en jeu)</span></div>')
+    else:
+        ligne_mise = (f'<div class="pied"><span>Mise conseillée</span>'
+                      f'<span><b>{fmt_u(u)}</b> ({u * VALEUR_UNITE:.0f} $)</span></div>')
     st.markdown(f"""<div class="carte{' attenue' if attenue else ''}">
 <div class="bande"><span>{icone} <b>{e(r["Match"])}</b></span><span>{e(quand)}</span></div>
 <div class="corps">
