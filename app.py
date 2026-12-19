@@ -918,6 +918,13 @@ with reglages:
     _cle_op = secret("ODDSPAPI_KEY")
     if _proprio and _cle_op:
         st.markdown("**🧪 Test des cotes bet365 (OddsPapi)**")
+        try:
+            import oddspapi as _op
+            _u = _op.utilisees_ce_mois()
+            st.caption(f"📊 Requêtes OddsPapi ce mois-ci : **{_u} sur {_op.LIMITE_MOIS}** "
+                       f"(il en reste {max(0, _op.LIMITE_MOIS - _u)}). Le bot s'arrête tout seul 5 avant la limite.")
+        except Exception:
+            pass
         st.caption("Compare ces cotes avec ton app bet365. 1re fois : environ 4 requêtes, ensuite 1 par test. "
                    "Ton plan gratuit en a 250 par mois.")
         _sp_op = st.radio("Sport à tester", ["LNH", "NBA", "NFL"], horizontal=True, key="op_sport")
@@ -939,6 +946,8 @@ if not cle:
     st.error("Ajoute PROPLINE_API_KEY dans les Secrets de l'app.")
     st.stop()
 
+import memoire as _mem  # noqa: E402
+_mem.brancher(gh_lire, gh_ecrire)     # la mémoire GitHub (compteur OddsPapi, caches) est prête dès le début
 ui.etape("LNH saison")
 saison, departs = charger_saison(aujourdhui.isoformat())
 if saison.empty:

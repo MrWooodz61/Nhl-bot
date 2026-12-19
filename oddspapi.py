@@ -13,11 +13,53 @@ SPORTS = {"LNH": (15, "nhl"), "NBA": (11, "nba"), "NFL": (14, "nfl")}
 _COMPTE = {"utilisees": 0}
 
 
+FICHIER_COMPTEUR = "cache_oddspapi_compteur.csv"
+LIMITE_MOIS = 250
+
+
+def _mois() -> str:
+    from datetime import datetime
+    from zoneinfo import ZoneInfo
+    return datetime.now(ZoneInfo("America/Toronto")).strftime("%Y-%m")
+
+
+def utilisees_ce_mois() -> int:
+    """Requêtes OddsPapi utilisées ce mois-ci (gardé sur GitHub, survit aux reboots)."""
+    try:
+        import memoire
+        df, _ = memoire.lire(FICHIER_COMPTEUR)
+        if df.empty or "mois" not in df:
+            return 0
+        d = df[df["mois"].astype(str) == _mois()]
+        return int(d["requetes"].iloc[0]) if len(d) else 0
+    except Exception:
+        return 0
+
+
+def _compter(n: int = 1) -> None:
+    try:
+        import memoire
+        import pandas as pd
+        df, sha = memoire.lire(FICHIER_COMPTEUR)
+        mois = _mois()
+        avant = 0
+        if not df.empty and "mois" in df and (df["mois"].astype(str) == mois).any():
+            avant = int(df.loc[df["mois"].astype(str) == mois, "requetes"].iloc[0])
+        autres = df[df["mois"].astype(str) != mois] if not df.empty and "mois" in df else pd.DataFrame()
+        neuf = pd.concat([autres, pd.DataFrame([{"mois": mois, "requetes": avant + n}])], ignore_index=True)
+        memoire.ecrire(FICHIER_COMPTEUR, neuf, sha)
+    except Exception as err:
+        print(f"[oddspapi] compteur pas sauvegardé : {err}", flush=True)
+
+
 def _get(chemin: str, cle: str, **params):
+    if utilisees_ce_mois() >= LIMITE_MOIS - 5:
+        raise RuntimeError(f"limite du mois presque atteinte ({LIMITE_MOIS} requêtes) : on arrête jusqu'au mois prochain")
     params["apiKey"] = cle
     for essai in range(2):
         r = requests.get(f"{BASE}/{chemin}", params=params, timeout=30)
         _COMPTE["utilisees"] += 1
+        _compter(1)
         if r.status_code == 429 and essai == 0:
             time.sleep(1.5)
             continue
@@ -113,6 +155,10 @@ def _gagnants(cle: str, sport: str, _periode: str, site: str = "bet365") -> list
         if not info_m:
             continue
         n1, n2 = info_m[1], info_m[2]          # participant1 = domicile, participant2 = visiteur
+        try:   # jour du match, heure de l'Est (la liste contient aussi les matchs des prochains jours)
+            jour = _dt.fromisoformat(str(info_m[3]).replace("Z", "+00:00")).astimezone(_ZI("America/Toronto")).date().isoformat()
+        except (ValueError, TypeError):
+            jour = ""
         prix, lignes = {}, []
         for _, b in (ev.get("bookmakerOdds") or {}).items():
             for mid, mk in (b.get("markets") or {}).items():
@@ -141,7 +187,7 @@ def _gagnants(cle: str, sport: str, _periode: str, site: str = "bet365") -> list
                                 prix[n1] = float(pl["price"])
                             elif issue in ("2", "Away"):
                                 prix[n2] = float(pl["price"])
-        out.append({"noms": (n1, n2), "prix": prix, "lignes": lignes})
+        out.append({"noms": (n1, n2), "prix": prix, "lignes": lignes, "jour": jour})
     print(f"[oddspapi] {sport} : {len(out)} matchs, {sum(len(e['lignes']) for e in out)} cotes bet365", flush=True)
     return out
 
@@ -161,22 +207,18 @@ def gagnants(cle: str | None, sport: str) -> list[dict]:
         return []
 
 
-def cote_bet365(lst: list[dict], nom_choisi: str, nom_autre: str) -> int | None:
+def cote_bet365(lst: list[dict], nom_choisi: str, nom_autre: str, jour: str | None = None) -> int | None:
     """Cote américaine bet365 pour « nom_choisi gagne », ou None. On relie par le dernier mot du nom
-    (« Canadiens », « Lightning », « Eagles ») : les deux sites n'écrivent pas les noms pareil."""
+    (« Canadiens », « Lightning », « Eagles ») et par la date du match."""
     if not lst or not nom_choisi:
         return None
+    ev = _match(lst, nom_choisi, nom_autre, jour)
+    if not ev:
+        return None
     mot = lambda s: (_n(s).split() or [""])[-1]
-    a, b = mot(nom_choisi), mot(nom_autre)
-    for ev in lst:
-        n1, n2 = ev["noms"]
-        m1, m2 = mot(n1), mot(n2)
-        for nom_api, m in ((n1, m1), (n2, m2)):
-            autre = m2 if nom_api == n1 else m1
-            if m == a and (not b or autre == b):
-                d = ev["prix"].get(nom_api)
-                if d and d > 1:
-                    return int(round((d - 1) * 100)) if d >= 2 else int(round(-100 / (d - 1)))
+    for nom_api, d in ev["prix"].items():
+        if mot(nom_api) == mot(nom_choisi):
+            return _us(d)
     return None
 
 
@@ -186,19 +228,26 @@ def _us(d: float) -> int | None:
     return int(round((d - 1) * 100)) if d >= 2 else int(round(-100 / (d - 1)))
 
 
-def _match(lst: list[dict], nom_a: str, nom_b: str) -> dict | None:
+def _aujourdhui() -> str:
+    return _dt.now(_ZI("America/Toronto")).date().isoformat()
+
+
+def _match(lst: list[dict], nom_a: str, nom_b: str, jour: str | None = None) -> dict | None:
+    """Le match de CE jour-là (deux équipes peuvent se revoir deux jours plus tard)."""
     mot = lambda s: (_n(s).split() or [""])[-1]
     a, b = mot(nom_a), mot(nom_b)
+    jour = jour or _aujourdhui()
     for ev in lst:
         m = {mot(x) for x in ev["noms"]}
-        if a in m and (not b or b in m):
+        if a in m and (not b or b in m) and (not ev.get("jour") or ev["jour"] == jour):
             return ev
     return None
 
 
-def cote_total(lst: list[dict], nom_dom: str, nom_vis: str, plus: bool, ligne: float) -> int | None:
+def cote_total(lst: list[dict], nom_dom: str, nom_vis: str, plus: bool, ligne: float,
+               jour: str | None = None) -> int | None:
     """Cote bet365 « plus/moins de X » (total du match complet). None si bet365 n'a pas cette ligne exacte."""
-    ev = _match(lst, nom_dom, nom_vis)
+    ev = _match(lst, nom_dom, nom_vis, jour)
     if not ev:
         return None
     for l in ev["lignes"]:
@@ -209,37 +258,55 @@ def cote_total(lst: list[dict], nom_dom: str, nom_vis: str, plus: bool, ligne: f
     return None
 
 
-# nos marchés de props -> mot du marché chez OddsPapi (« playertotals-points », « players-td »…)
-_PROPS = {"player_points": "points", "player_rebounds": "rebounds", "player_assists": "assists",
-          "player_threes": "threes", "player_receptions": "receptions", "player_anytime_td": "td",
-          "player_pass_yds": "passingyards", "player_rush_yds": "rushingyards",
-          "player_reception_yds": "receivingyards", "player_shots_on_goal": "shotsongoal",
-          "shots_on_goal": "shotsongoal", "player_points_1plus": "points", "points_1plus": "points",
-          "goalie_saves": "saves", "player_total_saves": "saves"}
+# nos marchés de props -> noms possibles chez OddsPapi (vus le 19 déc. : « players-blocks » avec « 1+, 3+, 5+ »)
+_PROPS = {"player_points": ["points"], "player_rebounds": ["rebounds"], "player_assists": ["assists"],
+          "player_threes": ["threes", "threepointers", "3pointers", "threepointersmade"],
+          "player_receptions": ["receptions"], "player_anytime_td": ["td", "touchdowns", "anytimetd"],
+          "player_pass_yds": ["passingyards", "passyards"], "player_rush_yds": ["rushingyards", "rushyards"],
+          "player_reception_yds": ["receivingyards", "receptionyards"],
+          "player_shots_on_goal": ["shots", "shotsongoal", "sog"], "shots_on_goal": ["shots", "shotsongoal", "sog"],
+          "player_points_1plus": ["points"], "points_1plus": ["points"],
+          "goalie_saves": ["saves", "goaliesaves"], "player_total_saves": ["saves", "goaliesaves"]}
+
+
+def _nom_normal(nom: str) -> list[str]:
+    """« Stolarz, Anthony » -> [anthony, stolarz]."""
+    nom = str(nom)
+    if "," in nom:
+        nom_f, _, prenom = nom.partition(",")
+        nom = f"{prenom} {nom_f}"
+    return _n(nom).split()
 
 
 def _meme_joueur(a: str, b: str) -> bool:
-    na, nb = _n(a).split(), _n(b).split()
+    na, nb = _nom_normal(a), _nom_normal(b)
     if not na or not nb:
         return False
     return na == nb or (na[-1] == nb[-1] and na[0][:1] == nb[0][:1])
 
 
 def cote_prop(lst: list[dict], nom_dom: str, nom_vis: str, joueur: str, marche: str, plus: bool,
-              ligne: float | None) -> int | None:
-    """Cote bet365 d'une prop de joueur (même joueur, même stat, même ligne). None si introuvable."""
-    mot = _PROPS.get(str(marche))
-    ev = _match(lst, nom_dom, nom_vis)
-    if not mot or not ev:
+              ligne: float | None, jour: str | None = None) -> int | None:
+    """Cote bet365 d'une prop de joueur (même joueur, même stat, même ligne). None si introuvable.
+    Deux formes chez OddsPapi : « playertotals-X » (plus/moins de 2.5) et « players-X » (« 3+ » = plus de 2.5)."""
+    mots = _PROPS.get(str(marche))
+    ev = _match(lst, nom_dom, nom_vis, jour)
+    if not mots or not ev:
         return None
-    oui_non = ligne is None or float(ligne) == 0.5 and mot in ("td", "points")
     for l in ev["lignes"]:
         if not l["prop"] or not l["joueur"] or not _meme_joueur(l["joueur"], joueur):
             continue
-        t = l["type"].replace("_", "-")
-        if oui_non and t == f"players-{mot}" and l["issue"] == ("Yes" if plus else "No"):
-            return _us(l["prix"])
-        if t == f"playertotals-{mot}" and ligne is not None and l["ligne"] is not None \
-                and abs(float(l["ligne"]) - float(ligne)) < 1e-6 and l["issue"] == ("Over" if plus else "Under"):
+        t = l["type"].replace("_", "-").lower()
+        issue = str(l["issue"]).strip()
+        if any(t == f"players-{m}" for m in mots):
+            if issue.endswith("+") and issue[:-1].isdigit():       # « 3+ » = plus de 2.5
+                if plus and (ligne is None and issue == "1+" or ligne is not None
+                             and abs(int(issue[:-1]) - 0.5 - float(ligne)) < 1e-6):
+                    return _us(l["prix"])
+            elif issue in ("Yes", "No") and (ligne is None or float(ligne) == 0.5):
+                if issue == ("Yes" if plus else "No"):
+                    return _us(l["prix"])
+        if any(t == f"playertotals-{m}" for m in mots) and ligne is not None and l["ligne"] is not None \
+                and abs(float(l["ligne"]) - float(ligne)) < 1e-6 and issue == ("Over" if plus else "Under"):
             return _us(l["prix"])
     return None
