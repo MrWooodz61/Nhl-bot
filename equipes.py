@@ -26,10 +26,10 @@ TZ = ZoneInfo("America/Toronto")
 SPORTS = {
     "NFL": dict(espn="football/nfl", propline="football_nfl", lam=4.0, penalite=4.0, icone="🏈",
                 fichier="bankroll_nfl.csv", debut=(9, 1), sd_min=9.0, cle="QB", cle_txt="quart-arrière",
-                nb_cles=1, jours=7, unite="points"),
+                nb_cles=1, jours=0, unite="points"),
     "NBA": dict(espn="basketball/nba", propline="basketball_nba", lam=6.0, penalite=3.0, icone="🏀",
                 fichier="bankroll_nba.csv", debut=(10, 1), sd_min=12.0, cle="Vedette", cle_txt="vedette",
-                nb_cles=2, jours=2, unite="points"),
+                nb_cles=2, jours=0, unite="points"),
 }
 FICHIERS_BANKROLL = ["bankroll_lnh.csv", "bankroll_nfl.csv", "bankroll_nba.csv", "bankroll_ufc.csv"]
 
@@ -120,7 +120,7 @@ def evenements_par_jour(d0: date, d1: date, _get_json, sp: str = "NFL") -> list[
     return [e for lst in res for e in lst]
 
 
-@st.cache_data(ttl=6 * 3600, show_spinner="Chargement de la saison (rapide après la 1re fois)…")
+@st.cache_data(ttl=15 * 60, show_spinner="Chargement de la saison (rapide après la 1re fois)…")
 def charger_saison(jusqua: str, sp: str, _get_json) -> pd.DataFrame:
     """Matchs terminés de la saison. Gardés dans GitHub (cache_saison_xxx.csv) : on ne redemande
     à ESPN que les journées depuis la dernière visite."""
@@ -544,7 +544,7 @@ def page(cle: str, get_json, gh_lire, gh_ecrire, secret, sp: str = "NFL"):
     ren = {"p_marche": "Marché %", "p_bot": "Bot %", "Cote mon site": f"Cote {mon_site or 'mon site'}"}
 
     with t_top:
-        ui.bandeau(f"Matchs des {cfg['jours']} prochains jours. Vert ✅ = joue-le · Rouge ❌ = passe ton tour. "
+        ui.bandeau((f"Matchs des {cfg['jours']} prochains jours." if cfg['jours'] else "Matchs d'aujourd'hui.") + f" Vert ✅ = joue-le · Rouge ❌ = passe ton tour. "
                    f"Vérifie que les {cfg['cle_txt']}s jouent avant de miser.")
         if cand.empty:
             ui.vide("Pas encore de cotes", "PropLine n'a pas de cotes pour les prochains matchs.")
@@ -570,7 +570,7 @@ def page(cle: str, get_json, gh_lire, gh_ecrire, secret, sp: str = "NFL"):
             st.caption("Écart prévu : positif = l'équipe à domicile est favorite. "
                        f"{cfg['cle_txt'].capitalize()} absent(e) : -{PEN:g} points (estimation).")
         else:
-            st.info(f"Aucun match {sp} dans les {cfg['jours']} prochains jours.")
+            st.info(f"Aucun match {sp} dans les {cfg['jours']} prochains jours." if cfg['jours'] else f"Aucun match {sp} à venir aujourd'hui.")
 
     ui.etape("bankroll")
     with t_bank:

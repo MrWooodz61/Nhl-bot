@@ -558,6 +558,8 @@ def distribution(saison, dom, vis, g_dom, g_vis, p_dom_prol):
 @st.cache_data(ttl=5 * 60, show_spinner=False)
 def etat_matchs(jour: str) -> dict:
     sc = get_json(f"{NHL}/score/{jour}") or {}
+    if not sc.get("games"):
+        raise RuntimeError("scores LNH non reçus")   # échec : on ne garde PAS ce résultat vide en mémoire
     return {f"{g['awayTeam']['abbrev']} @ {g['homeTeam']['abbrev']}": g.get("gameState") for g in sc.get("games", [])}
 
 
@@ -870,8 +872,17 @@ for m in reps:
 
 # --- Top picks : gagnant + totaux + puck line + props
 ui.etape("LNH picks")
-etats = etat_matchs(aujourdhui.isoformat())
-pas_commence = {m for m, e in etats.items() if e in ("FUT", "PRE")}
+try:
+    etats = etat_matchs(aujourdhui.isoformat())
+except RuntimeError:
+    etats = {}
+if etats:
+    pas_commence = {m for m, e in etats.items() if e in ("FUT", "PRE")}
+else:
+    # Le site de la LNH n'a pas répondu (log du 18 déc. : tous les picks disparaissaient) :
+    # on se fie à l'heure de début de chaque match
+    maintenant = datetime.now(TZ).strftime("%H:%M")
+    pas_commence = {f"{m.away.abbrev} @ {m.home.abbrev}" for m in reps if str(m.start_local) > maintenant}
 candidats = []
 for p in paris:
     candidats.append({"Match": p["Match"], "Heure": p["Heure"], "type": "équipe", "Marché": "Gagnant",

@@ -427,6 +427,8 @@ def page(cle: str, get_json, gh_lire, gh_ecrire, secret):
                                                "info": f"Durée du combat · {h:.0%} de risque de finition par round"}))
 
     cand = pd.DataFrame(candidats)
+    if not cand.empty:   # picks seulement pour les combats d'aujourd'hui (demande du 18 déc.)
+        cand = cand[cand["jour"].astype(str) == aujourdhui.isoformat()]
     top = pd.DataFrame()
     if not cand.empty:
         cand["Edge"] = cand["p_bot"] * cand["Cote"].apply(cote_en_decimal) - 1
@@ -445,8 +447,8 @@ def page(cle: str, get_json, gh_lire, gh_ecrire, secret):
         ui.bandeau("Le bot mélange la forme des combattants (Elo UFC) avec les cotes des sites. "
                    "Vert ✅ = joue-le · Rouge ❌ = passe ton tour.")
         if cand.empty:
-            ui.vide("Pas de cotes UFC pour l'instant",
-                    "Les cotes arrivent souvent quelques jours avant le gala. Regarde l'onglet Combats en attendant.")
+            ui.vide("Pas de gala UFC aujourd'hui",
+                    "Les picks apparaissent le jour du gala. Regarde l'onglet Combats en attendant.")
         elif top.empty:
             ui.vide("Aucune cote payante", "Aucun pari ne passe les règles. Les plus proches :")
             st.write("")

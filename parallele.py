@@ -58,12 +58,13 @@ def _en_bloc(get_json, demandes) -> dict:
         if len(items) < 2 or (base, tuple(sorted(params))) in BLOC_NON_SUPPORTE:
             continue
         bloc = get_json(f"{base}/odds", params)
-        if not isinstance(bloc, list) or not any(isinstance(e, dict) and e.get("bookmakers") is not None for e in bloc):
+        # accepté seulement s'il contient de VRAIES cotes (log du 18 déc. : sinon, aucun pari affiché)
+        if not isinstance(bloc, list) or not any(isinstance(e, dict) and e.get("bookmakers") for e in bloc):
             BLOC_NON_SUPPORTE.add((base, tuple(sorted(params))))
             continue
-        par_id = {str(e.get("id")): e for e in bloc if isinstance(e, dict)}
+        par_id = {str(e.get("id")): e for e in bloc if isinstance(e, dict) and e.get("bookmakers")}
         for ev_id, u, p in items:
-            if ev_id in par_id:
+            if ev_id in par_id:          # match sans cotes dans le bloc : redemandé seul, plus bas
                 reponses[_cle(u, p)] = par_id[ev_id]
     return reponses
 
