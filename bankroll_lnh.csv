@@ -9,7 +9,11 @@ date,match,type,marche,selection,point,joueur,cote,mise,statut,gain,cote_matin,c
 2026-12-18,MTL @ BUF,prop,points_1plus,Rasmus Dahlin plus de 0.5,0.5,Rasmus Dahlin,-162,10.0,Gagné,6.17,-162.0,-162.0,
 2026-12-18,CAR @ COL,équipe,Puck line,CAR -1.5,-1.5,,204,5.0,Perdu,-5.0,204.0,204.0,
 2026-12-19,LAK @ CBJ,équipe,Total,Moins de 5,5.0,,201,10.0,En attente,0.0,201.0,201.0,
-2026-12-19,TBL @ TOR,équipe,Total,Moins de 5,5.0,,238,10.0,En attente,0.0,238.0,238.0,
-2026-12-19,CGY @ FLA,équipe,Total,Moins de 5,5.0,,241,10.0,En attente,0.0,241.0,241.0,
-2026-12-19,BOS @ NJD,équipe,Gagnant,BOS,,,170,10.0,En attente,0.0,170.0,170.0,
-2026-12-19,STL @ WSH,équipe,Total,Plus de 3,3.0,,-200,10.0,En attente,0.0,-200.0,-200.0,
+2026-12-19,TBL @ TOR,équipe,Total,Moins de 5,5.0,,238,10.0,Retiré,0.0,238.0,238.0,retiré par le bot avant le match
+2026-12-19,CGY @ FLA,équipe,Total,Moins de 5,5.0,,241,10.0,Retiré,0.0,241.0,241.0,retiré par le bot avant le match
+2026-12-19,BOS @ NJD,équipe,Gagnant,BOS,,,170,10.0,Retiré,0.0,170.0,170.0,retiré par le bot avant le match
+2026-12-19,STL @ WSH,équipe,Total,Plus de 3,3.0,,-200,10.0,Retiré,0.0,-200.0,-200.0,retiré par le bot avant le match
+2026-12-19,STL @ WSH,équipe,Total,Plus de 7.5,7.5,,245,10.0,En attente,0.0,245.0,245.0,
+2026-12-19,BOS @ NJD,équipe,Total,Plus de 7.5,7.5,,215,10.0,En attente,0.0,215.0,215.0,
+2026-12-19,DAL @ WPG,équipe,Total,Moins de 5,5.0,,197,10.0,En attente,0.0,197.0,197.0,
+2026-12-19,CGY @ FLA,équipe,Gagnant,CGY,,,232,10.0,En attente,0.0,232.0,232.0,
