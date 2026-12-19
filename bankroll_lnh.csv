@@ -6,3 +6,8 @@ date,match,type,marche,selection,point,joueur,cote,mise,statut,gain,cote_matin,c
 2026-12-18,NYI @ VGK,équipe,Total,Moins de 5,5.0,,240,10.0,En attente,0.0,240.0,240.0,
 2026-12-18,ANA @ MIN,équipe,Total,Plus de 6.5,6.5,,-103,15.0,En attente,0.0,-103.0,-105.0,
 2026-12-18,MTL @ BUF,équipe,Total,Moins de 6,6.0,,127,10.0,En attente,0.0,127.0,128.0,
+2026-12-18,NYI @ VGK,prop,points_1plus,Rasmus Andersson plus de 0.5,0.5,Rasmus Andersson,210,10.0,En attente,0.0,210.0,210.0,
+2026-12-18,ANA @ MIN,prop,points_1plus,Jackson LaCombe plus de 0.5,0.5,Jackson LaCombe,-136,10.0,En attente,0.0,-136.0,-136.0,
+2026-12-18,MTL @ BUF,prop,shots_on_goal,Josh Anderson plus de 1.5,1.5,Josh Anderson,120,10.0,En attente,0.0,120.0,120.0,
+2026-12-18,MTL @ BUF,prop,points_1plus,Rasmus Dahlin plus de 0.5,0.5,Rasmus Dahlin,-162,10.0,En attente,0.0,-162.0,-162.0,
+2026-12-18,ANA @ MIN,prop,points_1plus,Michael McCarron plus de 0.5,0.5,Michael McCarron,200,10.0,En attente,0.0,200.0,200.0,
