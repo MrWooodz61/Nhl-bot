@@ -27,7 +27,7 @@ date,match,type,marche,selection,point,joueur,cote,mise,statut,gain,cote_matin,c
 2026-12-19,SJS @ VAN,équipe,Total,Plus de 3.5,3.5,,-123,10.0,Retiré,0.0,-123.0,-123.0,retiré par le bot avant le match (2026-12-19 12:39),2026-12-19 12:15,
 2026-12-19,LAK @ CBJ,équipe,Total,Plus de 2.5,2.5,,-154,10.0,Retiré,0.0,-154.0,-154.0,retiré par le bot avant le match (2026-12-19 12:39),2026-12-19 12:15,
 2026-12-19,UTA @ EDM,équipe,Total,Plus de 2.5,2.5,,-178,10.0,Retiré,0.0,-178.0,-178.0,retiré par le bot avant le match (2026-12-19 12:39),2026-12-19 12:15,
-2026-12-19,MTL @ MIN,équipe,Total,Moins de 5,5.0,,218,5.0,En attente,0.0,218.0,218.0,,2026-12-19 12:39,v2
+2026-12-19,MTL @ MIN,équipe,Total,Moins de 5,5.0,,218,5.0,En attente,0.0,218.0,216.0,,2026-12-19 12:39,v2
 2026-12-19,CGY @ FLA,équipe,Total,Plus de 4.5,4.5,,180,5.0,En attente,0.0,180.0,176.0,,2026-12-19 12:39,v2
 2026-12-19,STL @ WSH,équipe,Gagnant,STL,,,146,5.0,Retiré,0.0,146.0,146.0,retiré par le bot avant le match (2026-12-19 13:16),2026-12-19 12:39,v2
 2026-12-19,LAK @ CBJ,équipe,Total,Plus de 4.5,4.5,,336,10.0,Suivi,0.0,336.0,336.0,"suivi seulement, pas misé",2026-12-19 12:39,
