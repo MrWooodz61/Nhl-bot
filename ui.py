@@ -304,6 +304,86 @@ def depuis_v2(bk: pd.DataFrame) -> pd.DataFrame:
     return bk[bk["modele"].astype(str) == MODELE]
 
 
+def sans_suivis(bk: pd.DataFrame) -> pd.DataFrame:
+    if bk is None or bk.empty or "statut" not in bk:
+        return bk
+    return bk[~bk["statut"].astype(str).str.startswith("Suivi")]
+
+
+def type_pari(m) -> str:
+    m = str(m)
+    if m in ("Gagnant", "h2h"):
+        return "Gagnant"
+    if m.startswith("Total") or m == "totals":
+        return "Total"
+    if m in ("Écart", "Puck line", "spreads"):
+        return "Écart / puck line"
+    if m == "Rounds":
+        return "Rounds (UFC)"
+    if m in ("", "nan", "None"):
+        return "Autre"
+    return "Props"
+
+
+def bilan_suivis(sv: pd.DataFrame) -> None:
+    """Bilan des paris suivis : cette semaine, depuis le début, et par type de pari."""
+    from datetime import datetime, timedelta
+    from zoneinfo import ZoneInfo
+    regles = sv[sv["statut"].isin(["Suivi · Gagné", "Suivi · Perdu"])].copy()
+    if regles.empty:
+        st.caption("Pas encore de pari suivi réglé : le bilan apparaît après les premiers matchs.")
+        return
+    auj = datetime.now(ZoneInfo("America/Toronto")).date()
+    lundi = (auj - timedelta(days=auj.weekday())).isoformat()
+
+    def ligne(d):
+        g = d["gain"].astype(float).sum() if len(d) else 0.0
+        m = d["mise"].astype(float).sum() if len(d) else 0.0
+        n_g = int((d["statut"] == "Suivi · Gagné").sum())
+        return n_g, len(d) - n_g, g, m
+
+    for titre, d in (("Cette semaine", regles[regles["date"].astype(str) >= lundi]), ("Depuis le début", regles)):
+        n_g, n_p, g, m = ligne(d)
+        stats([(f"{titre} · passés", f"{n_g} sur {n_g + n_p}" + (f" ({n_g / (n_g + n_p):.0%})" if n_g + n_p else ""), None),
+               ("Si misé 1 u chacun", f"{g / VALEUR_UNITE:+.1f} u", VERT if g > 0 else ROUGE if g < 0 else None),
+               ("ROI", f"{g / m:+.1%}" if m else "—", None)])
+    regles["Type"] = regles["marche"].map(type_pari) if "marche" in regles else "Autre"
+    lignes = []
+    for tp, d in regles.groupby("Type"):
+        n_g, n_p, g, m = ligne(d)
+        lignes.append({"Type de pari": tp, "Passés": f"{n_g} sur {n_g + n_p}", "Taux": f"{n_g / (n_g + n_p):.0%}",
+                       "Si misé 1 u": f"{g / VALEUR_UNITE:+.1f} u", "ROI": f"{g / m:+.1%}" if m else "—"})
+    st.markdown("**Quel genre de pari passe le plus**")
+    st.dataframe(pd.DataFrame(lignes).sort_values("Type de pari"), hide_index=True, width="stretch")
+    st.caption("Le taux seul ne suffit pas : un favori passe souvent mais paie peu. Regarde surtout le ROI, "
+               "et attends au moins 30 paris d'un type avant de conclure.")
+
+
+def page_suivis(bk: pd.DataFrame, icone: str) -> None:
+    """Onglet 👀 Suivis : les meilleurs paris que le bot n'a PAS choisis, pour voir s'ils auraient passé."""
+    bandeau("Les meilleurs paris que le bot n'a pas choisis (avantage un peu trop petit). "
+            "Pas misés, jamais comptés dans ta bankroll : c'est juste pour voir s'ils auraient passé.")
+    if bk is None or bk.empty or "statut" not in bk:
+        vide("Aucun pari suivi pour l'instant", "Ils apparaissent ici dès la prochaine analyse.")
+        return
+    sv = bk[bk["statut"].astype(str).str.startswith("Suivi")].copy()
+    if sv.empty:
+        vide("Aucun pari suivi pour l'instant", "Ils apparaissent ici dès la prochaine analyse.")
+        return
+    bilan_suivis(sv)
+    attente = sv[sv["statut"] == "Suivi"]
+    st.markdown(f"**À venir ({len(attente)})**")
+    if attente.empty:
+        st.caption("Aucun pour l'instant.")
+    for _, r in attente.sort_values("date").iterrows():
+        carte_resultat(r, icone)
+    finis = sv[sv["statut"] != "Suivi"]
+    if len(finis):
+        st.markdown(f"**Réglés ({len(finis)})**")
+        for _, r in finis.sort_values("date", ascending=False).head(30).iterrows():
+            carte_resultat(r, icone)
+
+
 def statut_regle(avant: str, res: str) -> str:
     """Un pari suivi garde son étiquette : « Suivi · Gagné », jamais compté dans la bankroll."""
     return f"Suivi · {res}" if str(avant) == "Suivi" else res

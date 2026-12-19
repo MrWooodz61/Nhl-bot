@@ -444,8 +444,8 @@ def page(cle: str, get_json, gh_lire, gh_ecrire, secret):
                   & (cand["Edge"] <= EDGE_SUSPECT)]   # « trop beau » = probablement une erreur
         top = ok.sort_values("Edge", ascending=False).drop_duplicates("Match").head(NB_PICKS)
 
-    t_top, t_res, t_combats, t_fighters, t_bank = st.tabs(
-        ["Top picks", "Résultats", "Combats", "Combattants", "Bankroll"])
+    t_top, t_res, t_suivis, t_combats, t_fighters, t_bank = st.tabs(
+        ["Top picks", "Résultats", "👀 Suivis", "Combats", "Combattants", "Bankroll"])
 
     with t_top:
         ui.bandeau("Le bot mélange la forme des combattants (Elo UFC) avec les cotes des sites. "
@@ -569,4 +569,6 @@ def page(cle: str, get_json, gh_lire, gh_ecrire, secret):
                          hide_index=True, width="stretch")
 
     with t_res:
-        ui.page_resultats(bk, "🥊", secret("GITHUB_TOKEN") is not None, BANKROLL_DEPART)
+        ui.page_resultats(ui.sans_suivis(bk), "🥊", secret("GITHUB_TOKEN") is not None, BANKROLL_DEPART)
+    with t_suivis:
+        ui.page_suivis(bk, "🥊")

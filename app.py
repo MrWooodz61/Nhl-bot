@@ -861,20 +861,12 @@ if sport == "📊 Bilan":
             st.caption("Chaque type se juge seul : il faut environ 100 paris réglés d'un type avant de conclure "
                        "qu'il est rentable. Les paris retirés ne comptent nulle part.")
     if not tout.empty:
-        sv = tout[tout["statut"].astype(str).isin(["Suivi · Gagné", "Suivi · Perdu"])]
-        en_cours = int((tout["statut"].astype(str) == "Suivi").sum())
-        if len(sv) or en_cours:
-            st.markdown("**👀 Paris suivis (proches, pas misés)**")
-            g_sv = sv["gain"].astype(float).sum()
-            m_sv = sv["mise"].astype(float).sum()
-            ui.stats([("Fiche", f"{(sv['statut'] == 'Suivi · Gagné').sum()}-{(sv['statut'] == 'Suivi · Perdu').sum()}", None),
-                      ("Si tu avais misé 1 u", f"{g_sv / ui.VALEUR_UNITE:+.1f} u", ui.VERT if g_sv > 0 else ui.ROUGE if g_sv < 0 else None),
-                      ("ROI", f"{g_sv / m_sv:+.1%}" if m_sv else "—", None)])
-            st.caption(f"Les {ui.SUIVIS_PAR_JOUR} meilleurs paris que le bot n'a pas choisis, chaque jour et dans chaque sport. "
-                       f"Ils ne comptent pas dans ta bankroll. En attente : {en_cours}. "
-                       "Si ce ROI devient meilleur que celui de tes vrais picks, le seuil d'avantage est peut-être trop haut.")
+        sv = tout[tout["statut"].astype(str).str.startswith("Suivi")]
+        if len(sv):
+            st.markdown("**👀 Paris suivis (proches, pas misés), tous les sports**")
+            ui.bilan_suivis(sv)
     st.markdown("**Tous les sports**")
-    ui.page_resultats(tout, "📊", secret("GITHUB_TOKEN") is not None, BANKROLL_DEPART)
+    ui.page_resultats(ui.sans_suivis(tout), "📊", secret("GITHUB_TOKEN") is not None, BANKROLL_DEPART)
     st.stop()
 if sport != "🏒 LNH":
     if not cle:
@@ -1124,8 +1116,8 @@ if not cand.empty:
     top = pd.concat([ok[ok["type"] == "équipe"].sort_values("Edge", ascending=False).drop_duplicates("Match").head(NB_PICKS),
                      ok[ok["type"] == "prop"].sort_values("Edge", ascending=False).drop_duplicates("joueur").head(NB_PICKS)])
 
-tab_top, tab_resultats, tab_paris, tab_bankroll, tab_gardiens, tab_blesses, tab_props, tab_journal = st.tabs(
-    ["Top picks", "Résultats", "Paris", "Bankroll", "Gardiens", "Blessés", "Props", "Journal"])
+tab_top, tab_resultats, tab_suivis, tab_paris, tab_bankroll, tab_gardiens, tab_blesses, tab_props, tab_journal = st.tabs(
+    ["Top picks", "Résultats", "👀 Suivis", "Paris", "Bankroll", "Gardiens", "Blessés", "Props", "Journal"])
 
 COLS_TOP = ["Heure", "Match", "Marché", "Sélection", "Cote", "Book", "Cote mon site", "Jouable",
             "p_marche", "p_bot", "Edge", "Cote min.", "Note"]
@@ -1223,7 +1215,10 @@ with tab_paris:
             hide_index=True, width="stretch")
 
 with tab_resultats:
-    ui.page_resultats(bk, "🏒", secret("GITHUB_TOKEN") is not None, BANKROLL_DEPART)
+    ui.page_resultats(ui.sans_suivis(bk), "🏒", secret("GITHUB_TOKEN") is not None, BANKROLL_DEPART)
+
+with tab_suivis:
+    ui.page_suivis(bk, "🏒")
 
 with tab_gardiens:
     _lu = getattr(globals().get("dfo"), "LU_A", {}).get(aujourdhui.isoformat())

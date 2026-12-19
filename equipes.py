@@ -546,9 +546,9 @@ def page(cle: str, get_json, gh_lire, gh_ecrire, secret, sp: str = "NFL"):
     cand, top = calculer(candidats)
     apercu.empty()
 
-    noms_onglets = ["Top picks", "Résultats", "Matchs", "Bankroll", "Blessés", "Forces"] + (["Props"] if avec_props else [])
+    noms_onglets = ["Top picks", "Résultats", "👀 Suivis", "Matchs", "Bankroll", "Blessés", "Forces"] + (["Props"] if avec_props else [])
     onglets = st.tabs(noms_onglets)
-    t_top, t_res, t_matchs, t_bank, t_bless, t_forces = onglets[:6]
+    t_top, t_res, t_suivis, t_matchs, t_bank, t_bless, t_forces = onglets[:7]
     cols = ["Quand", "Match", "Marché", "Sélection", "Cote", "Book", "Cote mon site", "Jouable",
             "p_marche", "p_bot", "Edge", "Cote min.", "Note"]
     fmt = {"Marché %": "{:.1%}", "Bot %": "{:.1%}", "Edge": "{:+.1%}"}
@@ -664,7 +664,9 @@ def page(cle: str, get_json, gh_lire, gh_ecrire, secret, sp: str = "NFL"):
                          hide_index=True, width="stretch")
 
     with t_res:
-        ui.page_resultats(bk, ico, secret("GITHUB_TOKEN") is not None, BANKROLL_DEPART)
+        ui.page_resultats(ui.sans_suivis(bk), ico, secret("GITHUB_TOKEN") is not None, BANKROLL_DEPART)
+    with t_suivis:
+        ui.page_suivis(bk, ico)
 
     with t_bless:
         eqs = set(a_venir["dom"]) | set(a_venir["vis"]) if not a_venir.empty else set()
@@ -683,7 +685,7 @@ def page(cle: str, get_json, gh_lire, gh_ecrire, secret, sp: str = "NFL"):
                    f"{len(saison)} matchs cette saison.")
 
     if avec_props:
-        with onglets[6]:
+        with onglets[7]:
             props = cand[cand["type"] == "prop"] if not cand.empty else pd.DataFrame()
             if props.empty:
                 st.info("Pas encore de cotes de props pour les prochains matchs.")
