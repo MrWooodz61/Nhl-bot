@@ -640,6 +640,7 @@ def page(cle: str, get_json, gh_lire, gh_ecrire, secret, sp: str = "NFL"):
         elif change:
             gh_ecrire(FICHIER_BANKROLL, bk, sha)
         ui.afficher_cartes_differees(bk)
+        bk = ui.depuis_v2(bk)      # nouveau départ à 1000 $ : seulement le modèle corrigé (le fichier garde tout)
 
         reg = bk[bk["statut"].isin(["Gagné", "Perdu", "Remboursé"])]
         gain = lambda df: df["gain"].astype(float).sum() if len(df) else 0.0

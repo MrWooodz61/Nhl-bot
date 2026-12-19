@@ -554,6 +554,7 @@ def page(cle: str, get_json, gh_lire, gh_ecrire, secret):
         elif change:
             gh_ecrire(FICHIER_BANKROLL, bk, sha)
         ui.afficher_cartes_differees(bk)
+        bk = ui.depuis_v2(bk)      # nouveau départ à 1000 $ : seulement le modèle corrigé (le fichier garde tout)
         reg = bk[bk["statut"].isin(["Gagné", "Perdu", "Remboursé"])]
         gain = reg["gain"].astype(float).sum() if len(reg) else 0.0
         mise_tot = reg["mise"].astype(float).sum() if len(reg) else 0.0

@@ -254,6 +254,7 @@ def limiter_mises(bk: pd.DataFrame, ajouts: list[dict], autres_ouverts) -> list[
     return garde
 
 
+MODELE = "v2"   # 19 déc. : cote typique, bornes à ±20 pts du marché, totaux d'équipe ignorés
 SUIVIS_PAR_JOUR = 3   # paris « proches » suivis par sport et par jour (pas misés, juste pour voir)
 
 
@@ -285,11 +286,22 @@ def ajouter_suivis(bk: pd.DataFrame, suivis: list[dict], encore_modifiable) -> t
         if (str(d["match"]), str(d["selection"])) in deja or not encore_modifiable(pd.Series(d)):
             continue
         d = dict(d, statut="Suivi", mise=float(VALEUR_UNITE), gain=0.0, ajoute_le=_maintenant(),
-                 cote_matin=d.get("cote"), cote_finale=d.get("cote"), note="suivi seulement, pas misé")
+                 cote_matin=d.get("cote"), cote_finale=d.get("cote"), note="suivi seulement, pas misé",
+                 modele=MODELE)
         ajouts.append(d)
     if not ajouts:
         return bk, False
     return pd.concat([bk, pd.DataFrame(ajouts)], ignore_index=True), True
+
+
+def depuis_v2(bk: pd.DataFrame) -> pd.DataFrame:
+    """Nouveau départ à 1000 $ (19 déc.) : seuls les paris du modèle corrigé sont affichés et comptés.
+    Les anciens restent dans le fichier GitHub (archives), jamais effacés."""
+    if bk is None or bk.empty:
+        return bk
+    if "modele" not in bk:
+        return bk.iloc[0:0]
+    return bk[bk["modele"].astype(str) == MODELE]
 
 
 def statut_regle(avant: str, res: str) -> str:
@@ -331,6 +343,11 @@ def remplacer_picks(bk: pd.DataFrame, nouveaux: list[dict], encore_modifiable,
         for i in bk.index[modifiables]:
             k = (str(bk.at[i, "match"]), str(bk.at[i, "selection"]))
             if k in nouv:
+                if "modele" not in bk:
+                    bk["modele"] = None
+                if str(bk.at[i, "modele"]) != MODELE:
+                    bk.at[i, "modele"] = MODELE    # le nouveau modèle choisit aussi ce pick : il compte pour lui
+                    change = True
                 c_new = float(nouv[k]["cote"])
                 if pd.isna(bk.at[i, "cote_finale"]) or float(bk.at[i, "cote_finale"]) != c_new or bk.at[i, "note"]:
                     bk.at[i, "cote_finale"], bk.at[i, "note"] = c_new, ""
@@ -352,6 +369,7 @@ def remplacer_picks(bk: pd.DataFrame, nouveaux: list[dict], encore_modifiable,
             d["cote_matin"] = d["cote_finale"] = d["cote"]
             d["note"] = ""
             d["ajoute_le"] = _maintenant()             # traçabilité : quand le bot a sorti ce pick
+            d["modele"] = MODELE                       # pour juger le nouveau modèle à part
             ajouts.append(d)
     if ajouts:
         autres = {}

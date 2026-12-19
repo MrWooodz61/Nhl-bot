@@ -783,16 +783,25 @@ if sport == "📊 Bilan":
     # Bilan des 4 sports ensemble : misé, profit, ROI, réussite
     fichiers = {"🏒 LNH": "bankroll_lnh.csv", "🏈 NFL": "bankroll_nfl.csv",
                 "🏀 NBA": "bankroll_nba.csv", "🥊 UFC": "bankroll_ufc.csv"}
+    _vue = st.radio("Quels paris?", ["Depuis le nouveau départ (19 déc.)", "Archives : tout l'historique"], horizontal=True,
+                    label_visibility="collapsed")
+    _seul_v2 = _vue.startswith("Depuis")
+    if _seul_v2:
+        st.caption("Nouveau départ à 1000 $ le 19 décembre, avec le modèle corrigé. Les anciens paris "
+                   "(avantages gonflés) ne comptent plus ; ils sont gardés dans les archives.")
     morceaux, lignes = [], []
     for nom, f in fichiers.items():
         b, _ = gh_lire(f)
         if b.empty or "statut" not in b:
             continue
-        for c_ in ("date", "match", "marche", "selection", "point", "cote", "cote_matin", "cote_finale", "mise", "gain"):
+        for c_ in ("date", "match", "marche", "selection", "point", "cote", "cote_matin", "cote_finale", "mise", "gain",
+                   "modele"):
             if c_ not in b:
                 b[c_] = np.nan
         b = b.assign(sport=nom)[["date", "match", "marche", "selection", "point", "cote", "cote_matin", "cote_finale", "mise",
-                                 "statut", "gain", "sport"]]
+                                 "statut", "gain", "sport", "modele"]]
+        if _seul_v2:
+            b = b[b["modele"].astype(str) == ui.MODELE]
         morceaux.append(b)
         fini_ = b[b["statut"].isin(["Gagné", "Perdu"])]
         mise_ = fini_["mise"].astype(float).sum()
@@ -1176,6 +1185,7 @@ with tab_bankroll:
     elif change:
         gh_ecrire("bankroll_lnh.csv", bk, sha_bk)
     ui.afficher_cartes_differees(bk)
+    bk = ui.depuis_v2(bk)          # nouveau départ à 1000 $ : seulement le modèle corrigé (le fichier garde tout)
 
     regles_ = bk[bk["statut"].isin(["Gagné", "Perdu", "Remboursé", "Annulé"])]
     hier = (aujourdhui - timedelta(days=1)).isoformat()
