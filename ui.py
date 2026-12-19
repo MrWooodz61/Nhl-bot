@@ -116,17 +116,28 @@ def nettoyer_cotes(df: pd.DataFrame, cles: list[str], cols=("cote",)) -> pd.Data
     return df.dropna(subset=list(cols), how="all")
 
 
+MARGE_TYPIQUE = 0.045    # marge habituelle d'un site comme bet365 sur un pari à deux issues
+
+
+def _dec_vers_us(d: float) -> int:
+    return int(round((d - 1) * 100)) if d >= 2 else int(round(-100 / (d - 1)))
+
+
 def sur_mon_site(cand: pd.DataFrame, mon_site) -> pd.DataFrame:
-    """L'avantage se calcule avec la cote de TON site (19 déc.) : la meilleure cote de tous les sites
-    donnait de faux avantages de 10 % (un site en retard) que tu ne peux même pas jouer.
-    Pari absent de ton site = pas de pick."""
-    if cand is None or cand.empty or not mon_site or "Cote mon site" not in cand:
+    """L'avantage ne se calcule plus avec la meilleure cote de tous les sites (19 déc.) : un seul site
+    en retard donnait de faux avantages de 10 % que tu ne peux pas jouer.
+    - Cote de ton site dans les données : on l'utilise.
+    - Sinon (PropLine n'a pas bet365) : on prend une cote TYPIQUE = probabilité du marché + marge
+      habituelle de 4,5 %. C'est à peu près ce que bet365 offre ; la carte te dit la cote minimale à exiger."""
+    if cand is None or cand.empty or "p_marche" not in cand:
         return cand
-    c = cand[pd.to_numeric(cand["Cote mon site"], errors="coerce").notna()].copy()
-    if c.empty:
-        return c
-    c["Cote"] = c["Cote mon site"].astype(float).astype(int)
-    c["Book"] = mon_site
+    c = cand.copy()
+    if "Cote mon site" not in c:
+        c["Cote mon site"] = np.nan
+    a_site = pd.to_numeric(c["Cote mon site"], errors="coerce")
+    typique = [_dec_vers_us(1 / min(0.99, max(0.01, float(p) * (1 + MARGE_TYPIQUE)))) for p in c["p_marche"]]
+    c["Cote"] = [int(a) if pd.notna(a) else t for a, t in zip(a_site, typique)]
+    c["Book"] = [mon_site if pd.notna(a) else f"{mon_site or 'site'} (cote typique)" for a in a_site]
     return c
 
 
