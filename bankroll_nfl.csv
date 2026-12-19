@@ -20,5 +20,8 @@ date,date_espn,match,marche,selection,point,cote,mise,statut,gain,joueur,stat,co
 2026-12-19,20261220,CHI @ BUF,Prop,Zavion Thomas · plus de 21.5 verges sur réception,21.5,245,5.0,Retiré,0.0,Zavion Thomas,player_reception_yds,245.0,245.0,retiré par le bot avant le match (2026-12-19 13:34),2026-12-19 13:18,v2
 2026-12-19,20261219,SEA @ PHI,Prop,Saquon Barkley · marque un touché,0.5,199,5.0,En attente,0.0,Saquon Barkley,player_anytime_td,199.0,193.0,,2026-12-19 13:34,v2
 2026-12-19,20261220,CHI @ BUF,Prop,zavion thomas · plus de 1.5 attrapés,1.5,179,5.0,Retiré,0.0,zavion thomas,player_receptions,179.0,179.0,retiré par le bot avant le match (2026-12-19 16:21),2026-12-19 13:34,v2
-2026-12-19,20261220,CHI @ BUF,Prop,Zavion Thomas · plus de 1.5 attrapés,1.5,180,5.0,En attente,0.0,Zavion Thomas,player_receptions,180.0,180.0,,2026-12-19 13:34,v2
+2026-12-19,20261220,CHI @ BUF,Prop,Zavion Thomas · plus de 1.5 attrapés,1.5,180,5.0,En attente,0.0,Zavion Thomas,player_receptions,180.0,178.0,,2026-12-19 13:34,v2
 2026-12-19,20261219,SEA @ PHI,Prop,DeVonta Smith · marque un touché,0.5,234,5.0,En attente,0.0,DeVonta Smith,player_anytime_td,234.0,233.0,,2026-12-19 16:06,v2
+2026-12-19,20261220,CHI @ BUF,Prop,Josh Allen · ne marque pas de touché,0.5,144,5.0,En attente,0.0,Josh Allen,player_anytime_td,144.0,144.0,,2026-12-19 17:25,v2
+2026-12-19,20261220,CHI @ BUF,Prop,Ray Davis · plus de 0.5 verges sur réception,0.5,351,10.0,Suivi,0.0,Ray Davis,player_reception_yds,351.0,351.0,"suivi seulement, pas misé",2026-12-19 17:25,v2
+2026-12-19,20261220,CHI @ BUF,Prop,Zavion Thomas · marque un touché,0.5,721,10.0,Suivi,0.0,Zavion Thomas,player_anytime_td,721.0,721.0,"suivi seulement, pas misé",2026-12-19 17:25,v2
