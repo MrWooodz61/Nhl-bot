@@ -324,7 +324,7 @@ def page(cle: str, get_json, gh_lire, gh_ecrire, secret, sp: str = "NFL"):
     aujourdhui = datetime.now(TZ).date()
     reglages = st.expander("⚙️ Réglages")
     with reglages:
-        poids = st.slider(f"Poids de ton modèle ({sp})", 0.0, 1.0, 0.3, 0.1, key=f"poids_{sp}",
+        poids = st.slider(f"Poids de ton modèle ({sp})", 0.0, 1.0, 0.15, 0.05, key=f"poids_{sp}",
                           help="0 = 100 % marché, 1 = 100 % ton modèle.")
         avec_props = sp in ("NBA", "NFL") and st.toggle(f"Player props ({module_props(sp).LIBELLE})", value=True,
                                                         key=f"props_{sp}", help="Utilise plus de requêtes PropLine.")

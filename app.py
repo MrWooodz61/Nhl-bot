@@ -69,7 +69,7 @@ NB_PICKS = 5
 MISE = 10.0
 BANKROLL_DEPART = 1000.0
 PRIOR_MATCHS = 20
-PRIOR_PROP = 15
+PRIOR_PROP = 40   # recalibré 19 déc. : le marché pèse plus (edges de 10 % partout = modèle trop confiant)
 SITES_PREFERES = ("bet365", "mise", "loto", "betway", "stake")   # proposés d'office comme « Mon site »
 SITES_MANUELS = ["bet365", "bet99", "betway", "thescore", "miseojeu"]   # toujours dans le menu, même sans cotes
 
@@ -832,7 +832,7 @@ if sport != "🏒 LNH":
 
 reglages = st.expander("⚙️ Réglages")
 with reglages:
-    poids = st.slider("Poids de ton modèle", 0.0, 1.0, 0.3, 0.1,
+    poids = st.slider("Poids de ton modèle", 0.0, 1.0, 0.15, 0.05,
                       help="0 = 100 % marché, 1 = 100 % ton modèle. Le journal te dira la bonne valeur.")
     avec_props = st.toggle("Player props", value=False, help="Utilise plus de requêtes PropLine.",
                            disabled=not _proprio) and _proprio

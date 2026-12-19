@@ -311,7 +311,7 @@ def page(cle: str, get_json, gh_lire, gh_ecrire, secret):
     aujourdhui = datetime.now(TZ).date()
     reglages = st.expander("⚙️ Réglages")
     with reglages:
-        poids = st.slider("Poids de ton modèle (UFC)", 0.0, 0.6, 0.25, 0.05, key="poids_UFC",
+        poids = st.slider("Poids de ton modèle (UFC)", 0.0, 0.6, 0.15, 0.05, key="poids_UFC",
                           help="0 = 100 % marché. En UFC, le marché est dur à battre : reste bas.")
         st.caption("Les cotes se mettent à jour toutes seules aux 30 minutes.")
         if st.button("Mettre les cotes à jour maintenant", key="maj_ufc"):
