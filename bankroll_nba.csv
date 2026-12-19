@@ -26,7 +26,7 @@ date,date_espn,match,marche,selection,point,cote,mise,statut,gain,joueur,stat,co
 2026-12-19,20261220,LAL @ DEN,Gagnant,LAL,,168,5.0,En attente,0.0,,,168.0,175.0,,2026-12-19 12:40,v2
 2026-12-19,20261220,LAL @ DEN,Prop,Jamal Murray · moins de 4.5 passes,4.5,218,5.0,En attente,0.0,Jamal Murray,player_assists,218.0,218.0,,2026-12-19 12:40,v2
 2026-12-19,20261219,POR @ CHA,Prop,Grant Williams · moins de 2.5 rebonds,2.5,244,5.0,En attente,0.0,Grant Williams,player_rebounds,244.0,244.0,,2026-12-19 12:40,v2
-2026-12-19,20261220,ORL @ ATL,Prop,Goga Bitadze · moins de 7.5 points,7.5,178,5.0,En attente,0.0,Goga Bitadze,player_points,178.0,178.0,,2026-12-19 12:40,v2
+2026-12-19,20261220,ORL @ ATL,Prop,Goga Bitadze · moins de 7.5 points,7.5,178,5.0,En attente,0.0,Goga Bitadze,player_points,178.0,175.0,,2026-12-19 12:40,v2
 2026-12-19,20261220,ORL @ ATL,Prop,Kingston Flemings · moins de 10.5 points,10.5,173,5.0,En attente,0.0,Kingston Flemings,player_points,173.0,173.0,,2026-12-19 12:40,v2
 2026-12-19,20261219,POR @ CHA,Prop,Deni Avdija · plus de 8.5 rebonds,8.5,179,5.0,En attente,0.0,Deni Avdija,player_rebounds,179.0,179.0,,2026-12-19 12:40,v2
 2026-12-19,20261220,CHI @ DAL,Prop,Jalen Smith · plus de 3.5 passes,3.5,610,10.0,Suivi,0.0,Jalen Smith,player_assists,610.0,610.0,"suivi seulement, pas misé",2026-12-19 12:40,
