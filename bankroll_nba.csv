@@ -45,10 +45,10 @@ date,date_espn,match,marche,selection,point,cote,mise,statut,gain,joueur,stat,co
 2026-12-20,20261221,SA @ NO,Prop,Zion Williamson · plus de 0.5 tirs de 3,0.5,185,5.0,Retiré,0.0,Zion Williamson,player_threes,185.0,190.0,retiré par le bot avant le match (2026-12-20 14:29),2026-12-20 00:03,v2
 2026-12-20,20261220,SAC @ MIA,Prop,Maxime Raynaud · plus de 0.5 tirs de 3,0.5,350,10.0,Suivi,0.0,Maxime Raynaud,player_threes,350.0,350.0,"suivi seulement, pas misé",2026-12-20 00:03,v2
 2026-12-20,20261221,DET @ BOS,Prop,Neemias Queta · plus de 0.5 tirs de 3,0.5,263,10.0,Suivi,0.0,Neemias Queta,player_threes,263.0,263.0,"suivi seulement, pas misé",2026-12-20 00:03,v2
-2026-12-20,20261220,HOU @ TOR,Prop,Tari Eason · plus de 1.5 passes,1.5,152,10.0,Suivi,0.0,Tari Eason,player_assists,152.0,152.0,"suivi seulement, pas misé",2026-12-20 00:03,v2
+2026-12-20,20261220,HOU @ TOR,Prop,Tari Eason · plus de 1.5 passes,1.5,152,10.0,Suivi · Gagné,15.2,Tari Eason,player_assists,152.0,152.0,"suivi seulement, pas misé",2026-12-20 00:03,v2
 2026-12-20,20261220,UTAH @ CLE,Prop,Jusuf Nurkic · plus de 5.5 passes,5.5,111,10.0,Suivi,0.0,Jusuf Nurkic,player_assists,111.0,111.0,"suivi seulement, pas misé",2026-12-20 00:03,v2
-2026-12-20,20261220,HOU @ TOR,Prop,Amen Thompson · plus de 0.5 tirs de 3,0.5,120,10.0,Suivi,0.0,Amen Thompson,player_threes,120.0,120.0,"suivi seulement, pas misé",2026-12-20 00:03,v2
-2026-12-20,20261220,HOU @ TOR,Prop,Tari Eason · plus de 1.5 passes,1.5,153,5.0,En attente,0.0,Tari Eason,player_assists,153.0,152.0,,2026-12-20 00:49,v2
+2026-12-20,20261220,HOU @ TOR,Prop,Amen Thompson · plus de 0.5 tirs de 3,0.5,120,10.0,Suivi · Gagné,12.0,Amen Thompson,player_threes,120.0,120.0,"suivi seulement, pas misé",2026-12-20 00:03,v2
+2026-12-20,20261220,HOU @ TOR,Prop,Tari Eason · plus de 1.5 passes,1.5,153,5.0,Gagné,7.65,Tari Eason,player_assists,153.0,152.0,,2026-12-20 00:49,v2
 2026-12-20,20261221,OKC @ ATL,Total,Plus de 228.5,228.5,130,10.0,Retiré,0.0,,,130.0,130.0,retiré par le bot avant le match (2026-12-20 15:40),2026-12-20 14:29,v2
 2026-12-20,20261221,GS @ MIL,Gagnant,MIL,,175,5.0,En attente,0.0,,,175.0,175.0,,2026-12-20 14:29,v2
 2026-12-20,20261221,DET @ BOS,Prop,Daniss Jenkins · plus de 2.5 tirs de 3,2.5,130,10.0,En attente,0.0,Daniss Jenkins,player_threes,130.0,130.0,,2026-12-20 15:40,v2
