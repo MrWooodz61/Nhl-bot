@@ -59,3 +59,13 @@ date,match,type,marche,selection,point,joueur,cote,mise,statut,gain,cote_matin,c
 2026-12-20,LAK @ BUF,prop,shots_on_goal,Adrian Kempe plus de 2.5,2.5,Adrian Kempe,104,10.0,Suivi,0.0,104.0,104.0,"suivi seulement, pas misé",2026-12-20 00:03,v2
 2026-12-20,ANA @ EDM,équipe,Gagnant,EDM,,,-143,10.0,Suivi,0.0,-143.0,-143.0,"suivi seulement, pas misé",2026-12-20 00:03,v2
 2026-12-20,ANA @ EDM,prop,points_1plus,Stian Solberg plus de 0.5,0.5,Stian Solberg,155,5.0,En attente,0.0,155.0,155.0,,2026-12-20 14:25,v2
+2026-12-20,ANA @ EDM,prop,points_1plus,Stian Solberg plus de 0.5,0.5,Stian Solberg,160,10.0,En attente,0.0,160.0,160.0,,2026-12-20 16:45,v3
+2026-12-20,NYR @ NYI,prop,points_1plus,Victor Eklund plus de 0.5,0.5,Victor Eklund,155,10.0,En attente,0.0,155.0,155.0,,2026-12-20 16:45,v3
+2026-12-20,SEA @ COL,prop,shots_on_goal,T.J. Hughes plus de 2.5,2.5,T.J. Hughes,165,10.0,En attente,0.0,165.0,165.0,,2026-12-20 16:45,v3
+2026-12-20,SEA @ COL,prop,shots_on_goal,Devon Toews plus de 2.5,2.5,Devon Toews,150,10.0,En attente,0.0,150.0,150.0,,2026-12-20 16:45,v3
+2026-12-20,TBL @ DET,prop,points_1plus,Michael Brandsegg-Nygård plus de 0.5,0.5,Michael Brandsegg-Nygård,177,5.0,En attente,0.0,177.0,177.0,,2026-12-20 16:45,v3
+2026-12-20,NYR @ NYI,prop,points_1plus,Vladimir Tarasenko plus de 0.5,0.5,Vladimir Tarasenko,155,5.0,En attente,0.0,155.0,155.0,,2026-12-20 16:45,v3
+2026-12-20,SEA @ COL,prop,points_1plus,Brandon Montour plus de 0.5,0.5,Brandon Montour,130,10.0,Suivi,0.0,130.0,130.0,"suivi seulement, pas misé",2026-12-20 16:45,v3
+2026-12-20,TBL @ DET,prop,points_1plus,Charle-Edouard D'Astous plus de 0.5,0.5,Charle-Edouard D'Astous,177,10.0,Suivi,0.0,177.0,177.0,"suivi seulement, pas misé",2026-12-20 16:45,v3
+2026-12-20,DAL @ WPG,prop,shots_on_goal,Neal Pionk plus de 1.5,1.5,Neal Pionk,115,10.0,Suivi,0.0,115.0,115.0,"suivi seulement, pas misé",2026-12-20 16:45,v3
+2026-12-20,SEA @ COL,prop,points_1plus,Jagger Firkus plus de 0.5,0.5,Jagger Firkus,195,10.0,Suivi,0.0,195.0,195.0,"suivi seulement, pas misé",2026-12-20 16:45,v3
