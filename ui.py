@@ -145,6 +145,16 @@ def sur_mon_site(cand: pd.DataFrame, mon_site) -> pd.DataFrame:
     return c
 
 
+EXTRA_ESTIMEE = 0.02   # 20 déc. : cote bet365 seulement estimée (« cote typique ») -> on exige 2 % de plus
+
+
+def seuils_edge(cand: pd.DataFrame, base) -> pd.Series:
+    """Avantage minimum de chaque pari : 3 % avec la vraie cote bet365, 5 % si la cote est seulement estimée."""
+    b = pd.Series(base, index=cand.index, dtype=float) if not isinstance(base, pd.Series) else base.astype(float)
+    estimee = cand["Book"].astype(str).str.contains("cote typique", regex=False) if "Book" in cand else False
+    return b + np.where(estimee, EXTRA_ESTIMEE, 0.0)
+
+
 _CHRONO = {"t": None, "nom": None}
 
 
@@ -247,21 +257,44 @@ def afficher_cartes_differees(bk: pd.DataFrame, cand: pd.DataFrame | None = None
         cartes_par_type(top, mon_site, col_quand, icone)
 
 
+MAX_PICKS_JOUR = 999  # 20 déc. : pas de limite de nombre ; seulement 2 par match, 1 par joueur et 10 u par jour
+MAX_PICKS_MATCH = 2   # picks misés par match
+
+
+def joueur_de(sel) -> str:
+    """Nom du joueur d'un pari de prop (« J.K. Dobbins · plus de 0.5 attrapés » -> « jkdobbins »), sinon ''."""
+    import re
+    s = str(sel or "")
+    m = re.split(r" · | (?:plus|moins) de | (?:ne )?marque ", s, maxsplit=1)
+    if len(m) < 2:
+        return ""
+    return "".join(c for c in m[0].lower() if c.isalpha())
+
+
 def limiter_mises(bk: pd.DataFrame, ajouts: list[dict], autres_ouverts) -> list[dict]:
     """Limite d'exposition (19 déc.) : plusieurs paris sur le même match perdent souvent ensemble.
     Les nouveaux picks arrivent du meilleur au moins bon ; on réduit la mise (ou on saute le pick)
     quand la limite par match ou la limite totale est atteinte."""
     ouverts = bk[bk["statut"] == "En attente"] if len(bk) else bk
+    if len(ouverts) and "modele" in ouverts:
+        ouverts = ouverts[ouverts["modele"].astype(str) == MODELE]   # nouveau départ : l'ancien ne bloque rien
     par_match = ouverts.groupby(ouverts["match"].astype(str))["mise"].sum().to_dict() if len(ouverts) else {}
     # total par JOUR DE MATCH (les picks de dimanche ne bloquent pas ceux de ce soir)
     par_jour = dict(autres_ouverts) if isinstance(autres_ouverts, dict) else {}
     if len(ouverts) and "date" in ouverts:
         for j, x in ouverts.groupby(ouverts["date"].astype(str))["mise"].sum().items():
             par_jour[j] = par_jour.get(j, 0.0) + float(x)
+    # 20 déc. : trop de picks (11 en NFL). Max 5 picks par sport par jour, 2 par match, 1 par joueur.
+    n_jour = ouverts.groupby(ouverts["date"].astype(str)).size().to_dict() if len(ouverts) and "date" in ouverts else {}
+    n_match = ouverts.groupby(ouverts["match"].astype(str)).size().to_dict() if len(ouverts) else {}
+    joueurs = {(str(m), joueur_de(s)) for m, s in zip(ouverts["match"], ouverts["selection"])} if len(ouverts) else set()
     garde = []
     for d in ajouts:
         m = str(d["match"])
         j = str(d.get("date", ""))
+        jr = joueur_de(d.get("selection", ""))
+        if n_jour.get(j, 0) >= MAX_PICKS_JOUR or n_match.get(m, 0) >= MAX_PICKS_MATCH or (jr and (m, jr) in joueurs):
+            continue
         reste = min(MAX_PAR_MATCH_U * VALEUR_UNITE - par_match.get(m, 0.0), MAX_OUVERT_U * VALEUR_UNITE - par_jour.get(j, 0.0))
         mise = min(float(d.get("mise") or 0), reste)
         mise = int(mise / (UNITE_MIN * VALEUR_UNITE)) * UNITE_MIN * VALEUR_UNITE   # arrondi au 0.5 u inférieur
@@ -270,11 +303,15 @@ def limiter_mises(bk: pd.DataFrame, ajouts: list[dict], autres_ouverts) -> list[
         d["mise"] = float(mise)
         par_match[m] = par_match.get(m, 0.0) + mise
         par_jour[j] = par_jour.get(j, 0.0) + mise
+        n_jour[j] = n_jour.get(j, 0) + 1
+        n_match[m] = n_match.get(m, 0) + 1
+        if jr:
+            joueurs.add((m, jr))
         garde.append(d)
     return garde
 
 
-MODELE = "v2"   # 19 déc. : cote typique, bornes à ±20 pts du marché, totaux d'équipe ignorés
+MODELE = "v3"   # 20 déc. : nouveau départ (5 picks/jour, 2/match, 5 % si cote estimée). Avant, v2 = 19 déc. : cote typique, bornes à ±20 pts du marché, totaux d'équipe ignorés
 SUIVIS_PAR_JOUR = 5   # paris « proches » suivis par sport et par jour (pas misés, juste pour voir)
 
 
@@ -547,14 +584,15 @@ def remplacer_picks(bk: pd.DataFrame, nouveaux: list[dict], encore_modifiable,
     a_enlever = []
     if len(bk):
         modifiables = (bk["statut"] == "En attente") & bk.apply(encore_modifiable, axis=1)
+        if "modele" in bk:
+            modifiables &= bk["modele"].astype(str) == MODELE   # les paris de l'ancien départ ne sont plus touchés
         for i in bk.index[modifiables]:
             k = (str(bk.at[i, "match"]), str(bk.at[i, "selection"]))
             if k in nouv:
                 if "modele" not in bk:
                     bk["modele"] = None
                 if str(bk.at[i, "modele"]) != MODELE:
-                    bk.at[i, "modele"] = MODELE    # le nouveau modèle choisit aussi ce pick : il compte pour lui
-                    change = True
+                    continue                       # ancien modèle : reste dans les archives, le nouveau ajoute le sien
                 c_new = float(nouv[k]["cote"])
                 if pd.isna(bk.at[i, "cote_finale"]) or float(bk.at[i, "cote_finale"]) != c_new or bk.at[i, "note"]:
                     bk.at[i, "cote_finale"], bk.at[i, "note"] = c_new, ""
@@ -574,6 +612,8 @@ def remplacer_picks(bk: pd.DataFrame, nouveaux: list[dict], encore_modifiable,
         bk.loc[a_enlever, "note"] = f"retiré par le bot avant le match ({_maintenant()})"
         change = True
     actifs = bk[~bk["statut"].astype(str).str.startswith(("Retiré", "Suivi"))] if len(bk) else bk
+    if len(actifs) and "modele" in actifs:
+        actifs = actifs[actifs["modele"].astype(str) == MODELE]
     deja = set(zip(actifs["match"].astype(str), actifs["selection"].astype(str))) if len(actifs) else set()
     ajouts = []
     for k, r in nouv.items():
@@ -589,7 +629,7 @@ def remplacer_picks(bk: pd.DataFrame, nouveaux: list[dict], encore_modifiable,
         if fichier:
             try:
                 import memoire
-                autres = memoire.mises_ouvertes_autres(FICHIERS_BANKROLL, fichier)
+                autres = memoire.mises_ouvertes_autres(FICHIERS_BANKROLL, fichier, MODELE)
             except Exception:
                 autres = {}
         ajouts = limiter_mises(bk, ajouts, autres)

@@ -68,7 +68,7 @@ MIN_MATCHS_TEST = 150
 # Règles prudentes de Gab pour les Top picks
 COTE_MIN_US, COTE_MAX_US = -200, 250
 EDGE_MIN_EQUIPE, EDGE_MIN_PROP, EDGE_SUSPECT = 0.03, 0.03, 0.12
-NB_PICKS = 5
+NB_PICKS = 50   # 20 déc. : tous les picks qui passent les filtres (plus de top 5)
 MISE = 10.0
 BANKROLL_DEPART = 1000.0
 PRIOR_MATCHS = 20
@@ -588,7 +588,7 @@ def nom_court(nom: str) -> str:   # "Nick Suzuki" -> "n. suzuki" (format des box
     return f"{parts[0][0]}. {' '.join(parts[1:])}".lower() if len(parts) > 1 else nom.lower()
 
 
-def distribution(saison, dom, vis, g_dom, g_vis, p_dom_prol, fat_dom=False, fat_vis=False):
+def distribution(saison, dom, vis, g_dom, g_vis, p_dom_prol, fat_dom=False, fat_vis=False, xg=None):
     """Proba de chaque score final (Poisson) ; égalité -> +1 but au gagnant en prolongation."""
     moy_d, moy_v = saison["bd"].mean(), saison["bv"].mean()
     moy = (moy_d + moy_v) / 2
@@ -602,6 +602,15 @@ def distribution(saison, dom, vis, g_dom, g_vis, p_dom_prol, fat_dom=False, fat_
 
     att_d, def_d = ratios(dom)
     att_v, def_v = ratios(vis)
+    # Buts attendus (MoneyPuck) : moitié-moitié avec les vrais buts (plus stable, moins de chance)
+    if xg and dom in xg and vis in xg and len(xg) >= 20:
+        mf = sum(v["xgf"] for v in xg.values()) / len(xg)
+        ma = sum(v["xga"] for v in xg.values()) / len(xg)
+        w = 0.5
+        att_d = (1 - w) * att_d + w * xg[dom]["xgf"] / mf
+        def_d = (1 - w) * def_d + w * xg[dom]["xga"] / ma
+        att_v = (1 - w) * att_v + w * xg[vis]["xgf"] / mf
+        def_v = (1 - w) * def_v + w * xg[vis]["xga"] / ma
     lam_d = max(0.5, moy_d * att_d * def_v - g_vis)
     lam_v = max(0.5, moy_v * att_v * def_d - g_dom)
     # équipe fatiguée (2e match en 2 soirs) : marque ~3 % de moins et en accorde ~3 % de plus
@@ -801,12 +810,12 @@ if sport == "📊 Bilan":
     # Bilan des 4 sports ensemble : misé, profit, ROI, réussite
     fichiers = {"🏒 LNH": "bankroll_lnh.csv", "🏈 NFL": "bankroll_nfl.csv",
                 "🏀 NBA": "bankroll_nba.csv", "🥊 UFC": "bankroll_ufc.csv"}
-    _vue = st.radio("Quels paris?", ["Depuis le nouveau départ (19 déc.)", "Archives : tout l'historique"], horizontal=True,
+    _vue = st.radio("Quels paris?", ["Depuis le nouveau départ (20 déc.)", "Archives : tout l'historique"], horizontal=True,
                     label_visibility="collapsed")
     _seul_v2 = _vue.startswith("Depuis")
     if _seul_v2:
-        st.caption("Nouveau départ à 1000 $ le 19 décembre, avec le modèle corrigé. Les anciens paris "
-                   "(avantages gonflés) ne comptent plus ; ils sont gardés dans les archives.")
+        st.caption("Nouveau départ à 1000 $ le 20 décembre : tous les paris qui passent les filtres (max 2 par match, "
+                   "1 par joueur), 5 % d'avantage si la cote bet365 est estimée. Les anciens paris sont dans les archives.")
     morceaux, lignes = [], []
     for nom, f in fichiers.items():
         b, _ = gh_lire(f)
@@ -958,6 +967,10 @@ if saison.empty:
     st.stop()
 ui.etape("LNH modèle")
 forces, adv, sigma, effets, noms = construire_modele(saison, departs)
+# Buts attendus (MoneyPuck) : moitié du modèle. Si le site ne répond pas, on garde le modèle d'avant.
+import moneypuck  # noqa: E402
+_xg = moneypuck.equipes(aujourdhui)
+forces = moneypuck.forces_melangees(forces, _xg)
 # Équipes qui ont joué hier (2e match en 2 soirs ce soir) : un peu moins fortes
 _hier = (aujourdhui - timedelta(days=1)).isoformat()
 _s_hier = saison[saison["date"].astype(str) == _hier]
@@ -1006,6 +1019,14 @@ with reglages:
     mon_site = choisir_mon_site(list(cotes["book"] if not cotes.empty else []) + list(tot["book"] if not tot.empty else []),
                                 "site_lnh")
 mes_sites = set()
+# Cotes Pinnacle (le site le plus précis, via OddsPapi) : pour mieux estimer la vraie probabilité du marché
+try:
+    import oddspapi as _opp
+    _pin = _opp.gagnants(secret("ODDSPAPI_KEY"), "LNH", "pinnacle") \
+        if mon_site and "bet365" in str(mon_site).lower() else []
+except Exception:
+    _pin = []
+_nom_eq = {t.abbrev: t.name for m_ in reps for t in (m_.home, m_.away)}
 
 # --- calcul des paris
 lignes_journal, paris = [], []
@@ -1017,6 +1038,8 @@ for m in reps:
         continue
     pm = {e: c[c["equipe"] == e]["cote"].apply(cote_en_proba).mean() for e in (dom, vis)}
     pm_dom = pm[dom] / (pm[dom] + pm[vis])
+    if _pin:
+        pm_dom = _opp.avec_pinnacle(pm_dom, _opp.proba_pinnacle(_pin, "h2h", _nom_eq.get(dom, dom), _nom_eq.get(vis, vis), True))
     meilleure = {e: meilleure_ligne(c[c["equipe"] == e], mes_sites) for e in (dom, vis)}
     if any(v is None for v in meilleure.values()):
         continue
@@ -1064,7 +1087,7 @@ if not tot.empty:
             continue
         p_prol = proba(forces[dom] - forces[vis] + adv - fat(dom) + fat(vis), sigma)
         dist = distribution(saison, dom, vis, partant.get(dom, (None, 0.0))[1], partant.get(vis, (None, 0.0))[1], p_prol,
-                            dom in fatigue, vis in fatigue)
+                            dom in fatigue, vis in fatigue, _xg)
         total_prevu = sum((a + b) * v for (a, b), v in dist.items())
         principale = ui.ligne_principale(gm)
         for (marche, pa), gp in gm.assign(pa=gm["point"].abs()).groupby(["marche", "pa"]):
@@ -1100,6 +1123,9 @@ if not tot.empty:
                     p_mod = sum(v for (a, b), v in dist.items() if ((a - b) if x == dom else (b - a)) + pt > 0)
                     etq, txt = "Puck line", f"{x} {pt:+g}"
                 p_m = float(np.mean(pm[x]))
+                if _pin and marche == "totals":
+                    p_m = _opp.avec_pinnacle(p_m, _opp.proba_pinnacle(_pin, "totals", _nom_eq.get(dom, dom),
+                                                                      _nom_eq.get(vis, vis), x == "Plus", pa))
                 candidats.append({"Match": match, "Heure": heures.get(match, ""), "type": "équipe", "Marché": etq,
                                   "Sélection": txt, "point": float(best["point"]), "joueur": None,
                                   "marche_brut": marche, "sel_brut": x,
@@ -1129,7 +1155,7 @@ if not cand.empty:
     cand = cand[cand["Match"].isin(pas_commence)] if pas_commence else cand.iloc[0:0]
 if not cand.empty:
     cand["Edge"] = cand["p_bot"] * cand["Cote"].apply(cote_en_decimal) - 1
-    cand["edge_min"] = np.where(cand["type"] == "prop", EDGE_MIN_PROP, EDGE_MIN_EQUIPE)
+    cand["edge_min"] = ui.seuils_edge(cand, np.where(cand["type"] == "prop", EDGE_MIN_PROP, EDGE_MIN_EQUIPE))
     cand["Cote min."] = [cote_min_us(p, e) for p, e in zip(cand["p_bot"], cand["edge_min"])]
     notes = []
     for _, r in cand.iterrows():
@@ -1184,6 +1210,9 @@ if not cand.empty:
     cand = ui.sur_mon_site(cand, mon_site)
     if not cand.empty:
         cand["Edge"] = cand["p_bot"] * cand["Cote"].apply(cote_en_decimal) - 1
+        # cote bet365 seulement estimée : on exige 2 % de plus (20 déc.)
+        cand["edge_min"] = ui.seuils_edge(cand, np.where(cand["type"] == "prop", EDGE_MIN_PROP, EDGE_MIN_EQUIPE))
+        cand["Cote min."] = [cote_min_us(p, e) for p, e in zip(cand["p_bot"], cand["edge_min"])]
         cand["Note"] = [(("⚠️ edge trop beau, revérifier la cote" if e > EDGE_SUSPECT else "") + " · " +
                          str(n).replace("⚠️ edge trop beau, revérifier la cote", "")).strip(" ·")
                         for e, n in zip(cand["Edge"], cand["Note"])]
@@ -1247,7 +1276,7 @@ with tab_bankroll:
                  "selection": r["Sélection"], "point": r["point"], "joueur": r["joueur"], "cote": r["Cote"],
                  "mise": ui.unites(float(r["p_bot"]), float(r["Cote"])) * ui.VALEUR_UNITE, "statut": "En attente", "gain": 0.0}
                 for _, r in df_.iterrows()] if df_ is not None and not df_.empty else []
-    nouveaux = _lignes(top)
+    nouveaux = _lignes(top.sort_values("Edge", ascending=False) if len(top) else top)   # meilleurs d'abord
     _modif = lambda r: str(r["date"]) == aujourdhui.isoformat() and r["match"] in pas_commence
     # Sans cotes (PropLine en panne), on ne retire RIEN : ce n'est pas le bot qui a changé d'avis
     if (pas_commence or nouveaux) and not (cotes.empty and tot.empty):

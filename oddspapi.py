@@ -211,32 +211,69 @@ def _gagnants(cle: str, sport: str, _periode: str, site: str = "bet365") -> list
                             elif issue in ("2", "Away"):
                                 prix[n2] = float(pl["price"])
         out.append({"noms": (n1, n2), "prix": prix, "lignes": lignes, "jour": jour})
-    print(f"[oddspapi] {sport} : {len(out)} matchs, {sum(len(e['lignes']) for e in out)} cotes bet365", flush=True)
+    print(f"[oddspapi] {sport} : {len(out)} matchs, {sum(len(e['lignes']) for e in out)} cotes {site}", flush=True)
     return out
 
 
 _ECHECS: dict = {}   # (sport, jour) -> True : une erreur aujourd'hui = on ne réessaie pas avant demain
 
 
-def gagnants(cle: str | None, sport: str) -> list[dict]:
+LIMITE_PINNACLE = 180   # Pinnacle seulement si le mois a encore de la place (bet365 passe en premier)
+POIDS_PINNACLE = 0.7    # probabilité du marché = 70 % Pinnacle (le site le plus précis) + 30 % moyenne des sites
+
+
+def gagnants(cle: str | None, sport: str, site: str = "bet365") -> list[dict]:
     """Cotes bet365 du jour (1 lecture par jour et par sport). Liste vide si pas de clé, erreur ou forfait épuisé.
     19 déc. : une erreur n'était pas gardée en mémoire, donc chaque clic dans l'app redemandait → forfait vidé."""
     if not cle or sport not in SPORTS:
         return []
-    if utilisees_ce_mois() >= LIMITE_MOIS - 5:
+    if utilisees_ce_mois() >= (LIMITE_PINNACLE if site == "pinnacle" else LIMITE_MOIS - 5):
         return []
     maintenant = _dt.now(_ZI("America/Toronto"))
     if maintenant.hour < 12:
         return []          # une seule lecture par jour et par sport, à partir de midi (cotes plus stables)
     periode = str(maintenant.date())
-    if _ECHECS.get((sport, periode)):
+    if _ECHECS.get((sport, periode, site)):
         return []
     try:
-        return _gagnants(cle, sport, periode)
+        return _gagnants(cle, sport, periode, site)
     except Exception as err:
-        _ECHECS[(sport, periode)] = True
-        print(f"[oddspapi] {sport} : {err} (on réessaie demain)", flush=True)
+        _ECHECS[(sport, periode, site)] = True
+        print(f"[oddspapi] {sport} {site} : {err} (on réessaie demain)", flush=True)
         return []
+
+
+def _sans_marge(a: int | None, b: int | None) -> float | None:
+    """Probabilité du côté « a », marge du site enlevée. None s'il manque un côté."""
+    if a is None or b is None:
+        return None
+    pa, pb = (100 / (a + 100) if a > 0 else -a / (-a + 100)), (100 / (b + 100) if b > 0 else -b / (-b + 100))
+    return pa / (pa + pb) if pa + pb > 0 else None
+
+
+def proba_pinnacle(lst: list[dict], marche: str, nom_dom: str, nom_vis: str, cote_choisie: bool,
+                   ligne: float | None = None) -> float | None:
+    """Probabilité « vraie » selon Pinnacle (marge enlevée) pour le gagnant (h2h) ou un total. None si absent.
+    h2h : cote_choisie = True pour l'équipe à domicile. totals : True pour « plus de »."""
+    if not lst:
+        return None
+    if marche == "h2h":
+        a, b = cote_bet365(lst, nom_dom, nom_vis), cote_bet365(lst, nom_vis, nom_dom)
+    elif marche == "totals" and ligne is not None:
+        a, b = cote_total(lst, nom_dom, nom_vis, True, ligne), cote_total(lst, nom_dom, nom_vis, False, ligne)
+    else:
+        return None
+    p = _sans_marge(a, b)
+    if p is None:
+        return None
+    return p if cote_choisie else 1 - p
+
+
+def avec_pinnacle(p_marche: float, p_pin: float | None) -> float:
+    """Mélange la probabilité du marché (moyenne des sites) avec celle de Pinnacle, si on l'a."""
+    if p_pin is None or not 0.01 < p_pin < 0.99:
+        return p_marche
+    return POIDS_PINNACLE * p_pin + (1 - POIDS_PINNACLE) * p_marche
 
 
 def cote_bet365(lst: list[dict], nom_choisi: str, nom_autre: str, jour: str | None = None) -> int | None:

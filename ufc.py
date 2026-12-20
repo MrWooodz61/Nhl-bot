@@ -28,7 +28,7 @@ FICHIER_BANKROLL = "bankroll_ufc.csv"
 FICHIERS_BANKROLL = ["bankroll_lnh.csv", "bankroll_nfl.csv", "bankroll_nba.csv", "bankroll_ufc.csv"]
 COTE_MIN_US, COTE_MAX_US = -250, 300
 EDGE_MIN, EDGE_SUSPECT = 0.03, 0.12
-NB_PICKS = 5
+NB_PICKS = 50   # 20 déc. : tous les picks qui passent les filtres (plus de top 5)
 MISE = 10.0
 BANKROLL_DEPART = 1000.0
 PREMIERE_ANNEE = 2024
@@ -437,11 +437,12 @@ def page(cle: str, get_json, gh_lire, gh_ecrire, secret):
     top = pd.DataFrame()
     if not cand.empty:
         cand["Edge"] = cand["p_bot"] * cand["Cote"].apply(cote_en_decimal) - 1
-        cand["Cote min."] = [proba_vers_us(min(0.999, p / (1 + EDGE_MIN))) for p in cand["p_bot"]]
+        cand["edge_min"] = ui.seuils_edge(cand, EDGE_MIN)
+        cand["Cote min."] = [proba_vers_us(min(0.999, p / (1 + e))) for p, e in zip(cand["p_bot"], cand["edge_min"])]
         cand["Jouable"] = [jouable(x, m) for x, m in zip(cand["Cote mon site"], cand["Cote min."])]
         cand["Note"] = ["edge trop beau, revérifier la cote" if e > EDGE_SUSPECT else "" for e in cand["Edge"]]
         cand["Sous-titre"] = cand["info"]
-        ok = cand[(cand["Cote"] >= COTE_MIN_US) & (cand["Cote"] <= COTE_MAX_US) & (cand["Edge"] >= EDGE_MIN)
+        ok = cand[(cand["Cote"] >= COTE_MIN_US) & (cand["Cote"] <= COTE_MAX_US) & (cand["Edge"] >= cand["edge_min"])
                   & (cand["Edge"] <= EDGE_SUSPECT)]   # « trop beau » = probablement une erreur
         top = ok.sort_values("Edge", ascending=False).drop_duplicates("Match").head(NB_PICKS)
 

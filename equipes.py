@@ -44,7 +44,7 @@ def propline(sp: str) -> str:
 PRIOR_MATCHS = 4          # pour les totaux : une équipe avec peu de matchs reste proche de la moyenne
 COTE_MIN_US, COTE_MAX_US = -200, 250
 EDGE_MIN, EDGE_MIN_PROP, EDGE_SUSPECT = 0.03, 0.03, 0.12
-NB_PICKS = 5
+NB_PICKS = 50   # 20 déc. : tous les picks qui passent les filtres (plus de top 5)
 MISE = 10.0
 BANKROLL_DEPART = 1000.0
 STATUTS_ABSENT = ("out", "doubtful", "injured reserve")
@@ -396,6 +396,11 @@ def page(cle: str, get_json, gh_lire, gh_ecrire, secret, sp: str = "NFL"):
             if mon_site and "bet365" in str(mon_site).lower() and not a_venir.empty else []
     except Exception:
         _b365 = []
+    # Cotes Pinnacle (le site le plus précis) : servent à mieux estimer la vraie probabilité du marché
+    try:
+        _pin = oddspapi.gagnants(secret("ODDSPAPI_KEY"), sp, "pinnacle") if _b365 else []
+    except Exception:
+        _pin = []
     candidats, lignes_matchs = [], []
     for _, m in a_venir.iterrows():
         dom, vis = m["dom"], m["vis"]
@@ -456,6 +461,9 @@ def page(cle: str, get_json, gh_lire, gh_ecrire, secret, sp: str = "NFL"):
                     p_plus = 1 - phi((pa - total_att) / sd_total)
                     p_mod, etq, txt = (p_plus if x == "Plus" else 1 - p_plus), "Total", f"{x} de {pa:g}"
                 p_m = float(np.mean(pm[x]))
+                if _pin and marche in ("h2h", "totals"):
+                    p_m = oddspapi.avec_pinnacle(p_m, oddspapi.proba_pinnacle(
+                        _pin, marche, m["nom_dom"], m["nom_vis"], (x == dom) if marche == "h2h" else (x == "Plus"), pa))
                 c_site = int(chez_moi["cote"].iloc[0]) if not chez_moi.empty else None
                 if _b365:     # 1) vraie cote bet365 (OddsPapi) ; 2) sinon PropLine ; 3) sinon cote estimée
                     c_op = None
@@ -476,7 +484,7 @@ def page(cle: str, get_json, gh_lire, gh_ecrire, secret, sp: str = "NFL"):
         top = pd.DataFrame()
         if not cand.empty:
             cand["Edge"] = cand["p_bot"] * cand["Cote"].apply(cote_en_decimal) - 1
-            cand["edge_min"] = np.where(cand["type"] == "prop", EDGE_MIN_PROP, EDGE_MIN)
+            cand["edge_min"] = ui.seuils_edge(cand, np.where(cand["type"] == "prop", EDGE_MIN_PROP, EDGE_MIN))
             cand["Cote min."] = [proba_vers_us(min(0.999, p / (1 + e))) for p, e in zip(cand["p_bot"], cand["edge_min"])]
             cand["Note"] = [(("edge trop beau, revérifier la cote" if e > EDGE_SUSPECT else "") +
                              (" · " + n if n else "")).strip(" ·") for e, n in zip(cand["Edge"], cand["note_qb"])]
@@ -524,6 +532,13 @@ def page(cle: str, get_json, gh_lire, gh_ecrire, secret, sp: str = "NFL"):
         quand_de = {f"{m['vis']} @ {m['dom']}": (m["debut"].strftime("%a %d %H:%M"), m["date_espn"])
                     for _, m in a_venir.iterrows()}
         tri_de = {f"{m['vis']} @ {m['dom']}": m["debut"].isoformat() for _, m in a_venir.iterrows()}
+        # Saison complète des joueurs (NBA : Basketball-Reference ; NFL : nflverse), en plus des derniers matchs
+        try:
+            import saison_joueurs
+            _sjs = saison_joueurs.nfl(aujourdhui) if sp == "NFL" else saison_joueurs.nba(aujourdhui)
+        except Exception as err:
+            print(f"[saison joueurs] {err}", flush=True)
+            _sjs = {}
         if not sj.empty and not cp.empty:
             sj["cle"] = sj["joueur"].map(nbp.norm)
             principales = ui.lignes_principales_props(cp)
@@ -536,7 +551,8 @@ def page(cle: str, get_json, gh_lire, gh_ecrire, secret, sp: str = "NFL"):
                 hist = sj[sj["cle"] == nbp.norm(joueur)].sort_values("ordre").tail(nbp.NB_MATCHS)[col].dropna()
                 if len(hist) < nbp.MIN_MATCHS:
                     continue
-                p_plus_mod, moy = nbp.proba_plus(list(hist), pt, marche)
+                _vals = saison_joueurs.valeurs(sp, _sjs, joueur, col, list(hist)) if _sjs else list(hist)
+                p_plus_mod, moy = nbp.proba_plus(_vals, pt, marche)
                 deux = g.dropna(subset=["plus", "moins"])
                 cotes_cote = [("plus", True), ("moins", False)]
                 if not deux.empty:
@@ -654,7 +670,7 @@ def page(cle: str, get_json, gh_lire, gh_ecrire, secret, sp: str = "NFL"):
                          "cote": r["Cote"], "mise": ui.unites(float(r["p_bot"]), float(r["Cote"])) * ui.VALEUR_UNITE, "statut": "En attente", "gain": 0.0,
                          "joueur": r.get("joueur"), "stat": r.get("stat")}
                         for _, r in df_.iterrows()] if df_ is not None and not df_.empty else []
-            nouveaux = _lignes(top)
+            nouveaux = _lignes(top.sort_values("Edge", ascending=False) if len(top) else top)   # meilleurs d'abord
             _modif = lambda r: (r["match"], str(r["date_espn"])) in pas_commences
             # nouvelle analyse : les picks des matchs pas encore commencés sont refaits (quart confirmé, cotes, etc.)
             if not cts.empty:   # sans cotes (PropLine en panne), on ne retire rien

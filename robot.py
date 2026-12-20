@@ -1,19 +1,71 @@
 """Robot : ouvre l'app comme toi, sport par sport, pour que tout se fasse sans toi.
 
-Lancé chaque heure par GitHub Actions (.github/workflows/robot.yml). À chaque passage, l'app :
+Lancé toutes les 10 minutes par GitHub Actions (.github/workflows/robot.yml), mais il n'ouvre l'app QUE :
+- quelques minutes avant un match (5 à 50 min avant) : pour confirmer les picks avec les dernières cotes ;
+- et à quelques heures fixes (11 h, 14 h, 17 h, 20 h, 23 h, 2 h) : premiers picks et résultats des matchs finis.
+Le reste du temps, il ne fait rien (rien à installer, ça prend quelques secondes). À chaque passage, l'app :
 choisit ou refait les picks, règle les paris terminés, note la cote finale (CLV) et sauvegarde.
 Il ne mise jamais de vrai argent : il fait juste ce que l'app fait quand tu l'ouvres.
 """
+import json
 import os
 import sys
 import time
+from datetime import datetime, timedelta, timezone
 from urllib.parse import quote
-
-from playwright.sync_api import sync_playwright
+from urllib.request import Request, urlopen
+from zoneinfo import ZoneInfo
 
 APP = os.environ.get("APP_URL", "https://nhl-bot.streamlit.app").rstrip("/")
 MDP = os.environ.get("MOT_DE_PASSE", "")
 SPORTS = os.environ.get("SPORTS", "LNH,NBA,NFL,UFC").split(",")
+
+
+ESPN = {"LNH": "hockey/nhl", "NBA": "basketball/nba", "NFL": "football/nfl", "UFC": "mma/ufc"}
+HEURES_FIXES = (11, 14, 17, 20, 23, 2)        # heure de l'Est
+AVANT_MIN, AVANT_MAX = 5, 50                  # minutes avant le début d'un match
+TZ = ZoneInfo("America/Toronto")
+
+
+def debuts(sport: str, maintenant: datetime) -> list[datetime] | None:
+    """Heures de début (UTC) des matchs d'aujourd'hui et de demain selon ESPN. None si ESPN ne répond pas."""
+    out = []
+    try:
+        for j in (maintenant.astimezone(TZ).date(), maintenant.astimezone(TZ).date() + timedelta(days=1)):
+            url = f"https://site.api.espn.com/apis/site/v2/sports/{ESPN[sport]}/scoreboard?dates={j:%Y%m%d}"
+            with urlopen(Request(url, headers={"User-Agent": "Mozilla/5.0"}), timeout=20) as r:
+                data = json.load(r)
+            for ev in data.get("events", []):
+                for comp in ev.get("competitions", []) or [ev]:
+                    d = comp.get("date") or ev.get("date")
+                    if d:
+                        out.append(datetime.fromisoformat(str(d).replace("Z", "+00:00")))
+    except Exception as err:
+        print(f"{sport} : horaire ESPN illisible ({err}) -> on passe quand même", flush=True)
+        return None
+    return out
+
+
+def a_ouvrir(maintenant: datetime | None = None) -> list[str]:
+    """Les sports à ouvrir maintenant (voir l'explication en haut)."""
+    maintenant = maintenant or datetime.now(timezone.utc)
+    local = maintenant.astimezone(TZ)
+    if os.environ.get("FORCER") == "1" or (local.hour in HEURES_FIXES and local.minute < 15):
+        print(f"{local:%H:%M} : passage complet", flush=True)
+        return SPORTS
+    choisis = []
+    for sp in SPORTS:
+        d = debuts(sp, maintenant)
+        if d is None:
+            choisis.append(sp)          # horaire inconnu : on ouvre quand même, par prudence
+            continue
+        bientot = [x for x in d if timedelta(minutes=AVANT_MIN) < x - maintenant <= timedelta(minutes=AVANT_MAX)]
+        if bientot:
+            print(f"{sp} : match à {min(bientot).astimezone(TZ):%H:%M} -> on confirme les picks", flush=True)
+            choisis.append(sp)
+    if not choisis:
+        print(f"{local:%H:%M} : aucun match dans les 50 prochaines minutes, rien à faire", flush=True)
+    return choisis
 
 
 def attendre_fin(page, max_s: int = 360) -> bool:
@@ -46,9 +98,18 @@ def attendre_fin(page, max_s: int = 360) -> bool:
 
 
 def main() -> int:
+    if len(sys.argv) > 1 and sys.argv[1] == "--plan":
+        # 1re étape : décide quoi ouvrir (sans rien installer). Écrit la liste pour l'étape suivante.
+        choisis = a_ouvrir()
+        sortie = os.environ.get("GITHUB_OUTPUT")
+        if sortie:
+            with open(sortie, "a") as f:
+                f.write(f"sports={','.join(choisis)}\n")
+        return 0
     if not MDP:
         print("MOT_DE_PASSE manquant dans les secrets GitHub : le robot ne pourrait rien sauvegarder.")
         return 1
+    from playwright.sync_api import sync_playwright
     ok = True
     with sync_playwright() as p:
         nav = p.chromium.launch()
