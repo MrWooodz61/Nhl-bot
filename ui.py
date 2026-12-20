@@ -249,6 +249,20 @@ def afficher_cartes_differees(bk: pd.DataFrame, cand: pd.DataFrame | None = None
             garder = garder.assign(Note=[(str(n) + " · toujours dans ta bankroll (avantage un peu plus bas)").strip(" ·")
                                          for n in garder.get("Note", pd.Series("", index=garder.index)).fillna("")])
             top = pd.concat([top, garder], ignore_index=True)
+    # Paris déjà pris par le robot qui ne sont pas dans l'analyse affichée (ex. cotes pas encore rechargées) :
+    # on les montre quand même, pour que tu voies TOUS tes paris en cours
+    restants = pd.DataFrame()
+    if bk is not None and len(bk) and {"match", "selection", "statut"} <= set(bk.columns):
+        ouv = bk[(bk["statut"] == "En attente")]
+        if "modele" in ouv:
+            ouv = ouv[ouv["modele"].astype(str) == MODELE]
+        montres = set(zip(top["Match"].astype(str), top["Sélection"].astype(str))) if not top.empty else set()
+        restants = ouv[[(str(m), str(s)) not in montres for m, s in zip(ouv["match"], ouv["selection"])]]
+    if len(restants):
+        with zone:
+            st.markdown(f"**📌 Tes paris en cours ({len(restants)})** · pris par le robot, gardés à leur cote")
+            for _, r in restants.iterrows():
+                carte_resultat(r, icone)
     if top.empty:
         return
     if bk is not None and len(bk) and {"match", "selection", "mise", "statut"} <= set(bk.columns):

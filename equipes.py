@@ -641,6 +641,7 @@ def page(cle: str, get_json, gh_lire, gh_ecrire, secret, sp: str = "NFL"):
         ui.bandeau((f"Matchs des {cfg['jours']} prochains jours." if cfg['jours'] else "Matchs d'aujourd'hui.") + f" Vert ✅ = joue-le · Rouge ❌ = passe ton tour. "
                    f"Vérifie que les {cfg['cle_txt']}s jouent avant de miser.")
         if cand.empty:
+            ui.cartes_differees(pd.DataFrame(), mon_site, "Quand", ico)   # paris déjà pris par le robot
             ui.vide("Pas encore de cotes", "PropLine n'a pas de cotes pour les prochains matchs.")
             with st.expander("Diagnostic des cotes"):
                 evts = evenements_propline(cle, sp, get_json)

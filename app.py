@@ -1262,6 +1262,7 @@ with tab_top:
     ui.bandeau("Le bot montre seulement les paris où il voit un avantage. "
                "Vert ✅ = joue-le · Rouge ❌ = passe ton tour. Vérifie les gardiens avant de miser.")
     if cand.empty:
+        ui.cartes_differees(pd.DataFrame(), mon_site, "Heure", "🏒")   # paris déjà pris par le robot
         ui.vide("Aucun pari disponible", "Pas de cotes, ou les matchs ont commencé.")
     elif top.empty:
         ui.cartes_differees(top, mon_site, "Heure", "🏒")   # tes picks encore en jeu, s'il y en a
