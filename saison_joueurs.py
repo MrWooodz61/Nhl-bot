@@ -113,3 +113,62 @@ def valeurs(sp: str, saison_: dict, joueur: str, col: str, hist) -> list:
         return hist
     decalage = POIDS_SAISON_NBA * (float(moy_s) - float(np.mean(hist)))
     return [max(0.0, v + decalage) for v in hist]
+
+
+# ---------------------------------------------------------------- matchs (pas juste les props)
+
+NFLVERSE_EQUIPES = "https://github.com/nflverse/nflverse-data/releases/download/stats_team/stats_team_week_{saison}.csv"
+_ABBR_ESPN = {"LA": "LAR", "WAS": "WSH"}   # nflverse -> ESPN
+JEUX_PAR_MATCH = 55      # EPA par jeu -> points par match (environ 55 jeux utiles par équipe)
+POIDS_EPA = 0.5          # force NFL = moitié résultats, moitié efficacité par jeu (EPA)
+
+
+@st.cache_data(ttl=12 * 3600, show_spinner=False)
+def _nfl_epa(saison: int) -> dict:
+    r = requests.get(NFLVERSE_EQUIPES.format(saison=saison), timeout=40, headers=_ENTETE)
+    if r.status_code != 200:
+        raise RuntimeError(f"réponse {r.status_code}")
+    d = pd.read_csv(io.StringIO(r.text), low_memory=False)
+    d = d[d["season_type"] == "REG"]
+    d = d.assign(jeux=d["attempts"].fillna(0) + d["carries"].fillna(0) + d["sacks_suffered"].fillna(0),
+                 epa=d["passing_epa"].fillna(0) + d["rushing_epa"].fillna(0))
+    att = d.groupby("team")[["epa", "jeux"]].sum()
+    dfn = d.groupby("opponent_team")[["epa", "jeux"]].sum()
+    net = (att["epa"] / att["jeux"]) - (dfn["epa"] / dfn["jeux"])
+    net = net - net.mean()
+    out = {_ABBR_ESPN.get(e, e): float(v) for e, v in net.items() if pd.notna(v)}
+    print(f"[nflverse] EPA de {len(out)} équipes (saison {saison})", flush=True)
+    return out
+
+
+def forces_nfl_epa(forces: dict, jour: date) -> dict:
+    """Force NFL (points) : moitié écart de points réel, moitié efficacité par jeu (EPA, moins de chance)."""
+    try:
+        epa = _nfl_epa(jour.year if jour.month >= 8 else jour.year - 1)
+    except Exception as err:
+        print(f"[nflverse] EPA inaccessible : {err}", flush=True)
+        return forces
+    if len(epa) < 28:
+        return forces
+    return {e: (1 - POIDS_EPA) * f + POIDS_EPA * epa[e] * JEUX_PAR_MATCH if e in epa else f
+            for e, f in forces.items()}
+
+
+PART_POINTS_ABSENT = 0.15   # NBA : un joueur absent coûte environ 15 % de ses points par match à l'équipe
+MAX_PENALITE_NBA = 12.0
+
+
+def penalite_nba(absents: list[str], saison_: dict, matchs_equipe: int) -> tuple[float, list[str]]:
+    """Pénalité (points) d'une équipe NBA selon TOUS ses joueurs absents, pondérée par leur importance.
+    Un joueur absent depuis longtemps compte peu : sa force d'équipe tient déjà compte de son absence."""
+    pen, notes = 0.0, []
+    for nom in absents:
+        s = saison_.get(norm(nom)) if saison_ else None
+        if not s or pd.isna(s.get("PTS")) or s.get("G", 0) < 3:
+            continue
+        part_jouee = min(1.0, float(s["G"]) / max(1, matchs_equipe))
+        p = PART_POINTS_ABSENT * float(s["PTS"]) * part_jouee
+        if p >= 0.3:
+            pen += p
+            notes.append(f"{nom} absent (-{p:.1f})")
+    return min(pen, MAX_PENALITE_NBA), notes

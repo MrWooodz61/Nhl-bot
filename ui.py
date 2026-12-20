@@ -145,6 +145,7 @@ def sur_mon_site(cand: pd.DataFrame, mon_site) -> pd.DataFrame:
     return c
 
 
+BONUS_POIDS_EQUIPE = 0.10   # 20 déc. : modèle d'équipe amélioré (xG, EPA, absents) -> 10 % de poids de plus
 EXTRA_ESTIMEE = 0.02   # 20 déc. : cote bet365 seulement estimée (« cote typique ») -> on exige 2 % de plus
 
 
@@ -152,6 +153,10 @@ def seuils_edge(cand: pd.DataFrame, base) -> pd.Series:
     """Avantage minimum de chaque pari : 3 % avec la vraie cote bet365, 5 % si la cote est seulement estimée."""
     b = pd.Series(base, index=cand.index, dtype=float) if not isinstance(base, pd.Series) else base.astype(float)
     estimee = cand["Book"].astype(str).str.contains("cote typique", regex=False) if "Book" in cand else False
+    # 20 déc. : pour les paris de MATCH, la cote estimée est fiable (des dizaines de sites la donnent) :
+    # le 2 % de plus ne s'applique qu'aux props (sinon presque aucun pari d'équipe ne passait)
+    if "type" in cand:
+        estimee = estimee & (cand["type"].astype(str) == "prop")
     return b + np.where(estimee, EXTRA_ESTIMEE, 0.0)
 
 

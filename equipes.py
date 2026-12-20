@@ -346,6 +346,10 @@ def page(cle: str, get_json, gh_lire, gh_ecrire, secret, sp: str = "NFL"):
         st.error(f"Impossible de charger la saison {sp} depuis ESPN. Réessaie plus tard.")
         return
     forces, adv, sigma, stats, moy_eq, sd_total = construire_modele(saison, sp)
+    import saison_joueurs
+    if sp == "NFL":   # efficacité par jeu (EPA, nflverse) : moitié de la force des équipes
+        forces = saison_joueurs.forces_nfl_epa(forces, aujourdhui)
+    _bbr = saison_joueurs.nba(aujourdhui) if sp == "NBA" else {}
     ui.etape("à venir")
     a_venir = matchs_a_venir(aujourdhui.isoformat(), sp, get_json)
 
@@ -379,6 +383,13 @@ def page(cle: str, get_json, gh_lire, gh_ecrire, secret, sp: str = "NFL"):
                     statuts.append(f"{nom} : {stt}")
                     if stt.lower() in STATUTS_ABSENT:
                         pen += PEN
+        # NBA (20 déc.) : TOUS les absents comptent, selon leur importance (Basketball-Reference)
+        if sp == "NBA" and _bbr and not bl.empty:
+            absents = [j for j, stt in zip(bl.loc[bl["equipe"] == eq, "joueur"], bl.loc[bl["equipe"] == eq, "statut"])
+                       if str(stt).lower() in STATUTS_ABSENT]
+            n_eq = int(((saison["dom"] == eq) | (saison["vis"] == eq)).sum())
+            pen, notes = saison_joueurs.penalite_nba(absents, _bbr, n_eq)
+            statuts = notes or statuts
         return ", ".join(noms), " · ".join(statuts), pen
 
     # ---- candidats
@@ -475,7 +486,8 @@ def page(cle: str, get_json, gh_lire, gh_ecrire, secret, sp: str = "NFL"):
                     c_site = c_op if c_op is not None else c_site
                 candidats.append({"Quand": quand, "debut_tri": m["debut"].isoformat(), "Match": match, "Marché": etq, "Sélection": txt, "point": pt,
                                   "Cote": int(best["cote"]), "Book": best["book"], "p_marche": p_m,
-                                  "p_bot": melanger(p_m, p_mod, poids), "date_espn": m["date_espn"],
+                                  "p_bot": melanger(p_m, p_mod, min(1.0, poids + ui.BONUS_POIDS_EQUIPE)),
+                                  "date_espn": m["date_espn"],
                                   "Cote mon site": c_site,
                                   "note_qb": note_qb, "type": "équipe", "joueur": None, "stat": None})
 

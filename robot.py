@@ -2,7 +2,7 @@
 
 Lancé toutes les 10 minutes par GitHub Actions (.github/workflows/robot.yml), mais il n'ouvre l'app QUE :
 - quelques minutes avant un match (5 à 50 min avant) : pour confirmer les picks avec les dernières cotes ;
-- et à quelques heures fixes (11 h, 14 h, 17 h, 20 h, 23 h, 2 h) : premiers picks et résultats des matchs finis.
+- et à quelques heures fixes (8 h, 11 h, 14 h, 17 h, 20 h, 23 h, 2 h) : premiers picks et résultats des matchs finis.
 Le reste du temps, il ne fait rien (rien à installer, ça prend quelques secondes). À chaque passage, l'app :
 choisit ou refait les picks, règle les paris terminés, note la cote finale (CLV) et sauvegarde.
 Il ne mise jamais de vrai argent : il fait juste ce que l'app fait quand tu l'ouvres.
@@ -22,7 +22,7 @@ SPORTS = os.environ.get("SPORTS", "LNH,NBA,NFL,UFC").split(",")
 
 
 ESPN = {"LNH": "hockey/nhl", "NBA": "basketball/nba", "NFL": "football/nfl", "UFC": "mma/ufc"}
-HEURES_FIXES = (11, 14, 17, 20, 23, 2)        # heure de l'Est
+HEURES_FIXES = (8, 11, 14, 17, 20, 23, 2)     # heure de l'Est ; 8 h = cotes du matin (plus d'erreurs à saisir)
 AVANT_MIN, AVANT_MAX = 5, 50                  # minutes avant le début d'un match
 TZ = ZoneInfo("America/Toronto")
 

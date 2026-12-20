@@ -1047,7 +1047,7 @@ for m in reps:
         continue
     p_mod_dom = proba(forces[dom] - forces[vis] + adv + K_GARDIEN * (partant[dom][1] - partant[vis][1])
                       - fat(dom) + fat(vis), sigma)
-    p_dom = melanger(pm_dom, p_mod_dom, poids)
+    p_dom = melanger(pm_dom, p_mod_dom, min(1.0, poids + ui.BONUS_POIDS_EQUIPE))
     for eq, p, p_m in ((dom, p_dom, pm_dom), (vis, 1 - p_dom, 1 - pm_dom)):
         cote = float(meilleure[eq]["cote"])
         paris.append({"Heure": m.start_local, "Match": match, "Pari": eq, "Gardien": partant[eq][0],
@@ -1130,7 +1130,8 @@ if not tot.empty:
                                   "Sélection": txt, "point": float(best["point"]), "joueur": None,
                                   "marche_brut": marche, "sel_brut": x,
                                   "Cote": int(best["cote"]), "Book": best["book"], "p_marche": p_m,
-                                  "p_bot": melanger(p_m, min(0.98, max(0.02, p_mod)), poids)})
+                                  "p_bot": melanger(p_m, min(0.98, max(0.02, p_mod)),
+                                                    min(1.0, poids + ui.BONUS_POIDS_EQUIPE))})
 
 for m in reps:
     for pr in m.props:
