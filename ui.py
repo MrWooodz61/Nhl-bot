@@ -559,9 +559,9 @@ def a_maintenir(cand: pd.DataFrame, edge_min) -> dict:
     Évite qu'un pick disparaisse et revienne à chaque mise à jour des cotes (avantage qui oscille autour de 3 %)."""
     if cand is None or cand.empty or "Edge" not in cand:
         return {}
-    mins = cand["edge_min"] if "edge_min" in cand else pd.Series(edge_min, index=cand.index)
-    ok = cand[(cand["Edge"] >= mins - MARGE_MAINTIEN) & (cand["Edge"] <= 0.12)]
-    return {(str(m), str(s)): c for m, s, c in zip(ok["Match"], ok["Sélection"], ok["Cote"])}
+    # 20 déc. : les paris ne sont plus retirés ; on garde la cote actuelle de TOUS les paris analysés,
+    # pour noter la cote de fermeture (CLV) de chaque pick déjà pris
+    return {(str(m), str(s)): c for m, s, c in zip(cand["Match"], cand["Sélection"], cand["Cote"])}
 
 
 def remplacer_picks(bk: pd.DataFrame, nouveaux: list[dict], encore_modifiable,
@@ -609,7 +609,9 @@ def remplacer_picks(bk: pd.DataFrame, nouveaux: list[dict], encore_modifiable,
                     bk.at[i, "cote_finale"] = c_new
                     change = True
             else:
-                a_enlever.append(i)       # le bot ne le choisirait plus : on l'enlève, pour garder des résultats propres
+                # 20 déc. (demande de Jérémy) : un pari pris est GARDÉ à sa cote d'ouverture, même si la cote
+                # bouge avant le match. On ne fait que noter la cote de fermeture (pour le CLV) plus haut.
+                pass
     if a_enlever:
         # gardé dans l'historique, mais compté nulle part (ni gagné, ni perdu, ni misé)
         bk.loc[a_enlever, "statut"] = "Retiré"
