@@ -68,3 +68,5 @@ date,date_espn,match,marche,selection,point,cote,mise,statut,gain,joueur,stat,co
 2026-12-20,20261220,UTAH @ CLE,Prop,James Harden · plus de 19.5 points,19.5,115,10.0,En attente,0.0,James Harden,player_points,115.0,115.0,,2026-12-20 17:00,v3
 2026-12-20,20261221,GS @ MIL,Prop,De'Anthony Melton · moins de 1.5 tirs de 3,1.5,135,5.0,En attente,0.0,De'Anthony Melton,player_threes,135.0,135.0,,2026-12-20 17:00,v3
 2026-12-20,20261220,SAC @ MIA,Prop,Andrew Wiggins · plus de 1.5 passes,1.5,150,10.0,Suivi,0.0,Andrew Wiggins,player_assists,150.0,150.0,"suivi seulement, pas misé",2026-12-20 17:00,v3
+2026-12-20,20261220,UTAH @ CLE,Prop,Meleek Thomas · plus de 2.5 rebonds,2.5,150,10.0,En attente,0.0,Meleek Thomas,player_rebounds,150.0,150.0,,2026-12-20 17:57,v3
+2026-12-20,20261221,SA @ NO,Prop,Herbert Jones · plus de 2.5 rebonds,2.5,120,15.0,En attente,0.0,Herbert Jones,player_rebounds,120.0,120.0,,2026-12-20 17:57,v3
