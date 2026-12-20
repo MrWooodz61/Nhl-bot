@@ -9,38 +9,38 @@ id,debut,date_espn,semaine,type,etat,neutre,dom,vis,nom_dom,nom_vis,pd,pv,jour_l
 401872661,2026-09-13 13:00:00-04:00,20260913,1,2,post,False,CAR,CHI,Carolina Panthers,Chicago Bears,37,59,2026-12-20
 401872922,2026-09-13 13:00:00-04:00,20260913,1,2,post,False,JAX,CLE,Jacksonville Jaguars,Cleveland Browns,34,10,2026-12-20
 401872660,2026-09-13 13:00:00-04:00,20260913,1,2,post,False,HOU,BUF,Houston Texans,Buffalo Bills,31,36,2026-12-20
+401872927,2026-09-13 16:25:00-04:00,20260913,1,2,post,False,MIN,GB,Minnesota Vikings,Green Bay Packers,39,22,2026-12-20
+401872928,2026-09-13 16:25:00-04:00,20260913,1,2,post,False,LV,MIA,Las Vegas Raiders,Miami Dolphins,27,13,2026-12-20
 401872926,2026-09-13 16:25:00-04:00,20260913,1,2,post,False,LAC,ARI,Los Angeles Chargers,Arizona Cardinals,14,26,2026-12-20
 401872929,2026-09-13 16:25:00-04:00,20260913,1,2,post,False,PHI,WSH,Philadelphia Eagles,Washington Commanders,24,22,2026-12-20
-401872928,2026-09-13 16:25:00-04:00,20260913,1,2,post,False,LV,MIA,Las Vegas Raiders,Miami Dolphins,27,13,2026-12-20
-401872927,2026-09-13 16:25:00-04:00,20260913,1,2,post,False,MIN,GB,Minnesota Vikings,Green Bay Packers,39,22,2026-12-20
 401872930,2026-09-13 20:20:00-04:00,20260914,1,2,post,False,NYG,DAL,New York Giants,Dallas Cowboys,28,20,2026-12-20
 401872931,2026-09-14 20:15:00-04:00,20260915,1,2,post,False,KC,DEN,Kansas City Chiefs,Denver Broncos,31,10,2026-12-20
 401872932,2026-09-17 20:15:00-04:00,20260918,2,2,post,False,BUF,DET,Buffalo Bills,Detroit Lions,41,31,2026-12-20
+401872937,2026-09-20 13:00:00-04:00,20260920,2,2,post,False,CHI,MIN,Chicago Bears,Minnesota Vikings,3,9,2026-12-20
 401872939,2026-09-20 13:00:00-04:00,20260920,2,2,post,False,TEN,PHI,Tennessee Titans,Philadelphia Eagles,20,24,2026-12-20
 401872946,2026-09-20 13:00:00-04:00,20260920,2,2,post,False,NE,PIT,New England Patriots,Pittsburgh Steelers,20,3,2026-12-20
 401872936,2026-09-20 13:00:00-04:00,20260920,2,2,post,False,NYJ,GB,New York Jets,Green Bay Packers,17,20,2026-12-20
 401872935,2026-09-20 13:00:00-04:00,20260920,2,2,post,False,TB,CLE,Tampa Bay Buccaneers,Cleveland Browns,19,23,2026-12-20
 401872938,2026-09-20 13:00:00-04:00,20260920,2,2,post,False,BAL,NO,Baltimore Ravens,New Orleans Saints,17,24,2026-12-20
 401872933,2026-09-20 13:00:00-04:00,20260920,2,2,post,False,ATL,CAR,Atlanta Falcons,Carolina Panthers,3,34,2026-12-20
-401872937,2026-09-20 13:00:00-04:00,20260920,2,2,post,False,CHI,MIN,Chicago Bears,Minnesota Vikings,3,9,2026-12-20
 401872934,2026-09-20 13:00:00-04:00,20260920,2,2,post,False,HOU,CIN,Houston Texans,Cincinnati Bengals,6,20,2026-12-20
-401872941,2026-09-20 16:05:00-04:00,20260920,2,2,post,False,LAC,LV,Los Angeles Chargers,Las Vegas Raiders,14,26,2026-12-20
 401872940,2026-09-20 16:05:00-04:00,20260920,2,2,post,False,DEN,JAX,Denver Broncos,Jacksonville Jaguars,20,13,2026-12-20
+401872941,2026-09-20 16:05:00-04:00,20260920,2,2,post,False,LAC,LV,Los Angeles Chargers,Las Vegas Raiders,14,26,2026-12-20
 401872944,2026-09-20 16:25:00-04:00,20260920,2,2,post,False,DAL,WSH,Dallas Cowboys,Washington Commanders,37,20,2026-12-20
 401872943,2026-09-20 16:25:00-04:00,20260920,2,2,post,False,ARI,SEA,Arizona Cardinals,Seattle Seahawks,7,31,2026-12-20
 401872942,2026-09-20 16:25:00-04:00,20260920,2,2,post,False,SF,MIA,San Francisco 49ers,Miami Dolphins,35,13,2026-12-20
 401872945,2026-09-20 20:20:00-04:00,20260921,2,2,post,False,KC,IND,Kansas City Chiefs,Indianapolis Colts,33,30,2026-12-20
 401872947,2026-09-21 20:15:00-04:00,20260922,2,2,post,False,LAR,NYG,Los Angeles Rams,New York Giants,28,6,2026-12-20
 401872948,2026-09-24 20:15:00-04:00,20260925,3,2,post,False,GB,ATL,Green Bay Packers,Atlanta Falcons,14,35,2026-12-20
-401872952,2026-09-27 13:00:00-04:00,20260927,3,2,post,False,MIA,KC,Miami Dolphins,Kansas City Chiefs,10,24,2026-12-20
-401872954,2026-09-27 13:00:00-04:00,20260927,3,2,post,False,DET,NYJ,Detroit Lions,New York Jets,31,24,2026-12-20
-401872957,2026-09-27 13:00:00-04:00,20260927,3,2,post,False,JAX,NE,Jacksonville Jaguars,New England Patriots,35,6,2026-12-20
-401872953,2026-09-27 13:00:00-04:00,20260927,3,2,post,False,BUF,LAC,Buffalo Bills,Los Angeles Chargers,24,16,2026-12-20
+401872956,2026-09-27 13:00:00-04:00,20260927,3,2,post,False,NYG,TEN,New York Giants,Tennessee Titans,12,7,2026-12-20
+401872955,2026-09-27 13:00:00-04:00,20260927,3,2,post,False,WSH,SEA,Washington Commanders,Seattle Seahawks,33,31,2026-12-20
+401872951,2026-09-27 13:00:00-04:00,20260927,3,2,post,False,IND,HOU,Indianapolis Colts,Houston Texans,19,17,2026-12-20
 401872950,2026-09-27 13:00:00-04:00,20260927,3,2,post,False,PIT,CIN,Pittsburgh Steelers,Cincinnati Bengals,30,27,2026-12-20
 401872949,2026-09-27 13:00:00-04:00,20260927,3,2,post,False,CLE,CAR,Cleveland Browns,Carolina Panthers,21,18,2026-12-20
-401872956,2026-09-27 13:00:00-04:00,20260927,3,2,post,False,NYG,TEN,New York Giants,Tennessee Titans,12,7,2026-12-20
-401872951,2026-09-27 13:00:00-04:00,20260927,3,2,post,False,IND,HOU,Indianapolis Colts,Houston Texans,19,17,2026-12-20
-401872955,2026-09-27 13:00:00-04:00,20260927,3,2,post,False,WSH,SEA,Washington Commanders,Seattle Seahawks,33,31,2026-12-20
+401872957,2026-09-27 13:00:00-04:00,20260927,3,2,post,False,JAX,NE,Jacksonville Jaguars,New England Patriots,35,6,2026-12-20
+401872954,2026-09-27 13:00:00-04:00,20260927,3,2,post,False,DET,NYJ,Detroit Lions,New York Jets,31,24,2026-12-20
+401872952,2026-09-27 13:00:00-04:00,20260927,3,2,post,False,MIA,KC,Miami Dolphins,Kansas City Chiefs,10,24,2026-12-20
+401872953,2026-09-27 13:00:00-04:00,20260927,3,2,post,False,BUF,LAC,Buffalo Bills,Los Angeles Chargers,24,16,2026-12-20
 401872958,2026-09-27 16:05:00-04:00,20260927,3,2,post,False,SF,ARI,San Francisco 49ers,Arizona Cardinals,36,30,2026-12-20
 401872959,2026-09-27 16:05:00-04:00,20260927,3,2,post,False,TB,MIN,Tampa Bay Buccaneers,Minnesota Vikings,16,23,2026-12-20
 401872960,2026-09-27 16:25:00-04:00,20260927,3,2,post,True,DAL,BAL,Dallas Cowboys,Baltimore Ravens,31,34,2026-12-20
@@ -49,14 +49,14 @@ id,debut,date_espn,semaine,type,etat,neutre,dom,vis,nom_dom,nom_vis,pd,pv,jour_l
 401872963,2026-09-28 20:15:00-04:00,20260929,3,2,post,False,CHI,PHI,Chicago Bears,Philadelphia Eagles,27,7,2026-12-20
 401872964,2026-10-01 20:15:00-04:00,20261002,4,2,post,False,CLE,PIT,Cleveland Browns,Pittsburgh Steelers,27,24,2026-12-20
 401872965,2026-10-04 09:30:00-04:00,20261004,4,2,post,True,WSH,IND,Washington Commanders,Indianapolis Colts,13,30,2026-12-20
-401872967,2026-10-04 13:00:00-04:00,20261004,4,2,post,False,HOU,DAL,Houston Texans,Dallas Cowboys,30,34,2026-12-20
-401872968,2026-10-04 13:00:00-04:00,20261004,4,2,post,False,TB,GB,Tampa Bay Buccaneers,Green Bay Packers,14,17,2026-12-20
-401872970,2026-10-04 13:00:00-04:00,20261004,4,2,post,False,PHI,LAR,Philadelphia Eagles,Los Angeles Rams,20,24,2026-12-20
-401872973,2026-10-04 13:00:00-04:00,20261004,4,2,post,False,BAL,TEN,Baltimore Ravens,Tennessee Titans,24,18,2026-12-20
-401872966,2026-10-04 13:00:00-04:00,20261004,4,2,post,False,NYG,ARI,New York Giants,Arizona Cardinals,36,24,2026-12-20
-401872969,2026-10-04 13:00:00-04:00,20261004,4,2,post,False,CIN,JAX,Cincinnati Bengals,Jacksonville Jaguars,17,22,2026-12-20
 401872971,2026-10-04 13:00:00-04:00,20261004,4,2,post,False,BUF,NE,Buffalo Bills,New England Patriots,26,29,2026-12-20
+401872969,2026-10-04 13:00:00-04:00,20261004,4,2,post,False,CIN,JAX,Cincinnati Bengals,Jacksonville Jaguars,17,22,2026-12-20
 401872972,2026-10-04 13:00:00-04:00,20261004,4,2,post,False,CHI,NYJ,Chicago Bears,New York Jets,23,12,2026-12-20
+401872966,2026-10-04 13:00:00-04:00,20261004,4,2,post,False,NYG,ARI,New York Giants,Arizona Cardinals,36,24,2026-12-20
+401872973,2026-10-04 13:00:00-04:00,20261004,4,2,post,False,BAL,TEN,Baltimore Ravens,Tennessee Titans,24,18,2026-12-20
+401872970,2026-10-04 13:00:00-04:00,20261004,4,2,post,False,PHI,LAR,Philadelphia Eagles,Los Angeles Rams,20,24,2026-12-20
+401872968,2026-10-04 13:00:00-04:00,20261004,4,2,post,False,TB,GB,Tampa Bay Buccaneers,Green Bay Packers,14,17,2026-12-20
+401872967,2026-10-04 13:00:00-04:00,20261004,4,2,post,False,HOU,DAL,Houston Texans,Dallas Cowboys,30,34,2026-12-20
 401872974,2026-10-04 16:05:00-04:00,20261004,4,2,post,False,MIN,MIA,Minnesota Vikings,Miami Dolphins,15,10,2026-12-20
 401872976,2026-10-04 16:25:00-04:00,20261004,4,2,post,False,LV,KC,Las Vegas Raiders,Kansas City Chiefs,27,30,2026-12-20
 401872975,2026-10-04 16:25:00-04:00,20261004,4,2,post,False,SF,DEN,San Francisco 49ers,Denver Broncos,24,14,2026-12-20
@@ -65,14 +65,14 @@ id,debut,date_espn,semaine,type,etat,neutre,dom,vis,nom_dom,nom_vis,pd,pv,jour_l
 401872979,2026-10-05 20:15:00-04:00,20261006,4,2,post,False,NO,ATL,New Orleans Saints,Atlanta Falcons,24,45,2026-12-20
 401872980,2026-10-08 20:15:00-04:00,20261009,5,2,post,False,DAL,TB,Dallas Cowboys,Tampa Bay Buccaneers,16,24,2026-12-20
 401872981,2026-10-11 09:30:00-04:00,20261011,5,2,post,True,JAX,PHI,Jacksonville Jaguars,Philadelphia Eagles,19,17,2026-12-20
-401872988,2026-10-11 13:00:00-04:00,20261011,5,2,post,False,WSH,NYG,Washington Commanders,New York Giants,27,27,2026-12-20
+401872986,2026-10-11 13:00:00-04:00,20261011,5,2,post,False,NE,LV,New England Patriots,Las Vegas Raiders,45,17,2026-12-20
+401872984,2026-10-11 13:00:00-04:00,20261011,5,2,post,False,TEN,HOU,Tennessee Titans,Houston Texans,3,26,2026-12-20
+401872982,2026-10-11 13:00:00-04:00,20261011,5,2,post,False,MIA,CIN,Miami Dolphins,Cincinnati Bengals,24,31,2026-12-20
+401872990,2026-10-11 13:00:00-04:00,20261011,5,2,post,False,GB,CHI,Green Bay Packers,Chicago Bears,31,7,2026-12-20
 401872985,2026-10-11 13:00:00-04:00,20261011,5,2,post,False,PIT,IND,Pittsburgh Steelers,Indianapolis Colts,34,22,2026-12-20
 401872983,2026-10-11 13:00:00-04:00,20261011,5,2,post,False,NYJ,CLE,New York Jets,Cleveland Browns,17,12,2026-12-20
+401872988,2026-10-11 13:00:00-04:00,20261011,5,2,post,False,WSH,NYG,Washington Commanders,New York Giants,27,27,2026-12-20
 401872987,2026-10-11 13:00:00-04:00,20261011,5,2,post,False,NO,MIN,New Orleans Saints,Minnesota Vikings,13,23,2026-12-20
-401872990,2026-10-11 13:00:00-04:00,20261011,5,2,post,False,GB,CHI,Green Bay Packers,Chicago Bears,31,7,2026-12-20
-401872982,2026-10-11 13:00:00-04:00,20261011,5,2,post,False,MIA,CIN,Miami Dolphins,Cincinnati Bengals,24,31,2026-12-20
-401872984,2026-10-11 13:00:00-04:00,20261011,5,2,post,False,TEN,HOU,Tennessee Titans,Houston Texans,3,26,2026-12-20
-401872986,2026-10-11 13:00:00-04:00,20261011,5,2,post,False,NE,LV,New England Patriots,Las Vegas Raiders,45,17,2026-12-20
 401872989,2026-10-11 16:05:00-04:00,20261011,5,2,post,False,LAC,DEN,Los Angeles Chargers,Denver Broncos,17,23,2026-12-20
 401872992,2026-10-11 16:25:00-04:00,20261011,5,2,post,False,SEA,SF,Seattle Seahawks,San Francisco 49ers,29,32,2026-12-20
 401872991,2026-10-11 16:25:00-04:00,20261011,5,2,post,False,ARI,DET,Arizona Cardinals,Detroit Lions,21,45,2026-12-20
@@ -186,22 +186,22 @@ id,debut,date_espn,semaine,type,etat,neutre,dom,vis,nom_dom,nom_vis,pd,pv,jour_l
 401873097,2026-12-06 13:00:00-05:00,20261206,13,2,post,False,CLE,CIN,Cleveland Browns,Cincinnati Bengals,27,10,2026-12-20
 401873095,2026-12-06 13:00:00-05:00,20261206,13,2,post,False,NYG,SF,New York Giants,San Francisco 49ers,23,33,2026-12-20
 401873099,2026-12-06 13:00:00-05:00,20261206,13,2,post,False,NO,GB,New Orleans Saints,Green Bay Packers,20,33,2026-12-20
-401873103,2026-12-06 16:05:00-05:00,20261206,13,2,post,False,DEN,MIA,Denver Broncos,Miami Dolphins,41,10,2026-12-20
 401873104,2026-12-06 16:05:00-05:00,20261206,13,2,post,False,ARI,PHI,Arizona Cardinals,Philadelphia Eagles,39,38,2026-12-20
+401873103,2026-12-06 16:05:00-05:00,20261206,13,2,post,False,DEN,MIA,Denver Broncos,Miami Dolphins,41,10,2026-12-20
 401873106,2026-12-06 16:25:00-05:00,20261206,13,2,post,False,MIN,CAR,Minnesota Vikings,Carolina Panthers,30,17,2026-12-20
 401873105,2026-12-06 16:25:00-05:00,20261206,13,2,post,False,NE,BUF,New England Patriots,Buffalo Bills,26,24,2026-12-20
 401873107,2026-12-06 20:20:00-05:00,20261207,13,2,post,False,PIT,HOU,Pittsburgh Steelers,Houston Texans,13,10,2026-12-20
 401873108,2026-12-07 20:15:00-05:00,20261208,13,2,post,False,SEA,DAL,Seattle Seahawks,Dallas Cowboys,36,10,2026-12-20
 401873109,2026-12-10 20:15:00-05:00,20261211,14,2,post,False,NE,MIN,New England Patriots,Minnesota Vikings,9,10,2026-12-20
-401873117,2026-12-13 13:00:00-05:00,20261213,14,2,post,False,DET,TEN,Detroit Lions,Tennessee Titans,31,24,2026-12-20
-401873110,2026-12-13 13:00:00-05:00,20261213,14,2,post,False,CLE,ATL,Cleveland Browns,Atlanta Falcons,27,13,2026-12-20
-401873116,2026-12-13 13:00:00-05:00,20261213,14,2,post,False,BAL,TB,Baltimore Ravens,Tampa Bay Buccaneers,32,33,2026-12-20
-401873115,2026-12-13 13:00:00-05:00,20261213,14,2,post,False,CAR,NO,Carolina Panthers,New Orleans Saints,52,35,2026-12-20
-401873113,2026-12-13 13:00:00-05:00,20261213,14,2,post,False,WSH,HOU,Washington Commanders,Houston Texans,22,19,2026-12-20
-401873119,2026-12-13 13:00:00-05:00,20261213,14,2,post,False,CIN,KC,Cincinnati Bengals,Kansas City Chiefs,30,20,2026-12-20
-401873112,2026-12-13 13:00:00-05:00,20261213,14,2,post,False,NYJ,DEN,New York Jets,Denver Broncos,22,24,2026-12-20
 401873114,2026-12-13 13:00:00-05:00,20261213,14,2,post,False,PHI,IND,Philadelphia Eagles,Indianapolis Colts,0,27,2026-12-20
 401873111,2026-12-13 13:00:00-05:00,20261213,14,2,post,False,MIA,CHI,Miami Dolphins,Chicago Bears,23,29,2026-12-20
+401873112,2026-12-13 13:00:00-05:00,20261213,14,2,post,False,NYJ,DEN,New York Jets,Denver Broncos,22,24,2026-12-20
+401873113,2026-12-13 13:00:00-05:00,20261213,14,2,post,False,WSH,HOU,Washington Commanders,Houston Texans,22,19,2026-12-20
+401873119,2026-12-13 13:00:00-05:00,20261213,14,2,post,False,CIN,KC,Cincinnati Bengals,Kansas City Chiefs,30,20,2026-12-20
+401873116,2026-12-13 13:00:00-05:00,20261213,14,2,post,False,BAL,TB,Baltimore Ravens,Tampa Bay Buccaneers,32,33,2026-12-20
+401873110,2026-12-13 13:00:00-05:00,20261213,14,2,post,False,CLE,ATL,Cleveland Browns,Atlanta Falcons,27,13,2026-12-20
+401873117,2026-12-13 13:00:00-05:00,20261213,14,2,post,False,DET,TEN,Detroit Lions,Tennessee Titans,31,24,2026-12-20
+401873115,2026-12-13 13:00:00-05:00,20261213,14,2,post,False,CAR,NO,Carolina Panthers,New Orleans Saints,52,35,2026-12-20
 401873118,2026-12-13 16:05:00-05:00,20261213,14,2,post,False,LV,LAC,Las Vegas Raiders,Los Angeles Chargers,18,41,2026-12-20
 401873120,2026-12-13 16:25:00-05:00,20261213,14,2,post,False,SF,LAR,San Francisco 49ers,Los Angeles Rams,27,12,2026-12-20
 401873121,2026-12-13 16:25:00-05:00,20261213,14,2,post,False,SEA,NYG,Seattle Seahawks,New York Giants,38,10,2026-12-20
@@ -210,3 +210,7 @@ id,debut,date_espn,semaine,type,etat,neutre,dom,vis,nom_dom,nom_vis,pd,pv,jour_l
 401873124,2026-12-17 20:15:00-05:00,20261218,15,2,post,False,LAC,SF,Los Angeles Chargers,San Francisco 49ers,21,31,2026-12-20
 401873125,2026-12-19 17:00:00-05:00,20261219,15,2,post,False,PHI,SEA,Philadelphia Eagles,Seattle Seahawks,17,25,2026-12-20
 401873126,2026-12-19 20:20:00-05:00,20261220,15,2,post,False,BUF,CHI,Buffalo Bills,Chicago Bears,34,28,2026-12-20
+401873133,2026-12-20 13:00:00-05:00,20261220,15,2,post,False,GB,MIA,Green Bay Packers,Miami Dolphins,28,7,2026-12-20
+401873130,2026-12-20 13:00:00-05:00,20261220,15,2,post,False,NYG,CLE,New York Giants,Cleveland Browns,21,13,2026-12-20
+401873129,2026-12-20 13:00:00-05:00,20261220,15,2,post,False,CAR,CIN,Carolina Panthers,Cincinnati Bengals,45,20,2026-12-20
+401873127,2026-12-20 13:00:00-05:00,20261220,15,2,post,False,WSH,ATL,Washington Commanders,Atlanta Falcons,21,22,2026-12-20
