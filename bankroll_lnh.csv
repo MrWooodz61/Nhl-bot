@@ -49,3 +49,4 @@ date,match,type,marche,selection,point,joueur,cote,mise,statut,gain,cote_matin,c
 2026-12-19,SJS @ VAN,prop,points_1plus,Drew O'Connor plus de 0.5,0.5,Drew O'Connor,145,10.0,En attente,0.0,145.0,145.0,,2026-12-19 18:13,v2
 2026-12-19,LAK @ CBJ,prop,points_1plus,Luca Del Bel Belluz plus de 0.5,0.5,Luca Del Bel Belluz,145,10.0,En attente,0.0,145.0,145.0,,2026-12-19 18:13,v2
 2026-12-19,SJS @ VAN,prop,points_1plus,Ivar Stenberg plus de 0.5,0.5,Ivar Stenberg,-189,10.0,Suivi,0.0,-189.0,-189.0,"suivi seulement, pas misé",2026-12-19 19:33,v2
+2026-12-19,SJS @ VAN,prop,goalie_saves,Yaroslav Askarov plus de 21.5,21.5,Yaroslav Askarov,-114,10.0,Suivi,0.0,-114.0,-114.0,"suivi seulement, pas misé",2026-12-19 21:45,v2
