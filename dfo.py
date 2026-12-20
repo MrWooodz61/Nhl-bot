@@ -119,7 +119,7 @@ def gardiens_du_jour(jour: str) -> dict[str, tuple]:
             from zoneinfo import ZoneInfo
             LU_A[jour] = datetime.now(ZoneInfo("America/Toronto")).strftime("%H:%M")
         print(f"[dailyfaceoff] {len(trouve)} gardiens lus "
-              f"({sum(1 for _, s in trouve.values() if s == 'confirmé')} confirmés)", flush=True)
+              f"({sum(1 for v in trouve.values() if v[1] == 'confirmé')} confirmés)", flush=True)
         return trouve
     except requests.RequestException as err:
         print(f"[dailyfaceoff] inaccessible : {err}", flush=True)
