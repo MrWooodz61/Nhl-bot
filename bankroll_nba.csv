@@ -10,7 +10,7 @@ date,date_espn,match,marche,selection,point,cote,mise,statut,gain,joueur,stat,co
 2026-12-18,20261219,SAC @ NO,Prop,Herbert Jones · plus de 2.5 rebonds,2.5,105,10.0,Perdu,-10.0,Herbert Jones,player_rebounds,105.0,105.0,,,
 2026-12-18,20261219,UTAH @ BOS,Prop,Ace Bailey · plus de 13.5 points,13.5,125,10.0,Gagné,12.5,Ace Bailey,player_points,125.0,125.0,,,
 2026-12-18,20261219,ORL @ BKN,Prop,Nikola Vucevic · moins de 9.5 points,9.5,-120,10.0,Gagné,8.33,Nikola Vucevic,player_points,-120.0,-120.0,,,
-2026-12-20,20261220,UTAH @ CLE,Gagnant,UTAH,,232,10.0,En attente,0.0,,,232.0,241.0,,,
+2026-12-20,20261220,UTAH @ CLE,Gagnant,UTAH,,232,10.0,En attente,0.0,,,232.0,233.0,,,
 2026-12-20,20261221,OKC @ ATL,Gagnant,ATL,,136,10.0,Retiré,0.0,,,136.0,131.0,retiré par le bot avant le match (2026-12-20 00:03),,
 2026-12-19,20261219,POR @ CHA,Écart,POR -9.5,-9.5,190,10.0,Retiré,0.0,,,190.0,190.0,retiré par le bot avant le match (2026-12-19 12:07),,
 2026-12-19,20261220,CHI @ DAL,Total,Plus de 229.5,229.5,129,10.0,Retiré,0.0,,,129.0,129.0,retiré par le bot avant le match (2026-12-19 12:07),,
@@ -42,9 +42,10 @@ date,date_espn,match,marche,selection,point,cote,mise,statut,gain,joueur,stat,co
 2026-12-19,20261220,LAL @ DEN,Prop,Collin Sexton · moins de 1.5 tirs de 3,1.5,132,10.0,Suivi · Gagné,13.2,Collin Sexton,player_threes,132.0,132.0,"suivi seulement, pas misé",2026-12-19 17:27,v2
 2026-12-19,20261220,LAL @ DEN,Prop,DeMar DeRozan · plus de 0.5 tirs de 3,0.5,230,5.0,Perdu,-5.0,DeMar DeRozan,player_threes,230.0,230.0,,2026-12-19 20:29,v2
 2026-12-19,20261220,LAL @ DEN,Prop,Ziaire Williams · plus de 1.5 tirs de 3,1.5,-112,5.0,Gagné,4.46,Ziaire Williams,player_threes,-112.0,-112.0,,2026-12-19 20:29,v2
-2026-12-20,20261221,SA @ NO,Prop,Zion Williamson · plus de 0.5 tirs de 3,0.5,185,5.0,En attente,0.0,Zion Williamson,player_threes,185.0,185.0,,2026-12-20 00:03,v2
+2026-12-20,20261221,SA @ NO,Prop,Zion Williamson · plus de 0.5 tirs de 3,0.5,185,5.0,En attente,0.0,Zion Williamson,player_threes,185.0,190.0,,2026-12-20 00:03,v2
 2026-12-20,20261220,SAC @ MIA,Prop,Maxime Raynaud · plus de 0.5 tirs de 3,0.5,350,10.0,Suivi,0.0,Maxime Raynaud,player_threes,350.0,350.0,"suivi seulement, pas misé",2026-12-20 00:03,v2
 2026-12-20,20261221,DET @ BOS,Prop,Neemias Queta · plus de 0.5 tirs de 3,0.5,263,10.0,Suivi,0.0,Neemias Queta,player_threes,263.0,263.0,"suivi seulement, pas misé",2026-12-20 00:03,v2
 2026-12-20,20261220,HOU @ TOR,Prop,Tari Eason · plus de 1.5 passes,1.5,152,10.0,Suivi,0.0,Tari Eason,player_assists,152.0,152.0,"suivi seulement, pas misé",2026-12-20 00:03,v2
 2026-12-20,20261220,UTAH @ CLE,Prop,Jusuf Nurkic · plus de 5.5 passes,5.5,111,10.0,Suivi,0.0,Jusuf Nurkic,player_assists,111.0,111.0,"suivi seulement, pas misé",2026-12-20 00:03,v2
 2026-12-20,20261220,HOU @ TOR,Prop,Amen Thompson · plus de 0.5 tirs de 3,0.5,120,10.0,Suivi,0.0,Amen Thompson,player_threes,120.0,120.0,"suivi seulement, pas misé",2026-12-20 00:03,v2
+2026-12-20,20261220,HOU @ TOR,Prop,Tari Eason · plus de 1.5 passes,1.5,153,5.0,En attente,0.0,Tari Eason,player_assists,153.0,153.0,,2026-12-20 00:49,v2
