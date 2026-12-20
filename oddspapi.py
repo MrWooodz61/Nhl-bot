@@ -23,8 +23,20 @@ def _mois() -> str:
     return datetime.now(ZoneInfo("America/Toronto")).strftime("%Y-%m")
 
 
+_CACHE_COMPTE: dict = {}
+
+
 def utilisees_ce_mois() -> int:
-    """Requêtes OddsPapi utilisées ce mois-ci (gardé sur GitHub, survit aux reboots)."""
+    """Requêtes OddsPapi utilisées ce mois-ci (gardé sur GitHub, survit aux reboots). Relu au plus aux 5 min."""
+    c = _CACHE_COMPTE.get(_mois())
+    if c and time.time() - c[1] < 300:
+        return c[0]
+    n = _lire_compte()
+    _CACHE_COMPTE[_mois()] = (n, time.time())
+    return n
+
+
+def _lire_compte() -> int:
     try:
         import memoire
         df, _ = memoire.lire(FICHIER_COMPTEUR)
@@ -36,7 +48,7 @@ def utilisees_ce_mois() -> int:
         return 0
 
 
-def _compter(n: int = 1) -> None:
+def _compter(n: int = 1, fixer: int | None = None) -> None:
     try:
         import memoire
         import pandas as pd
@@ -46,8 +58,10 @@ def _compter(n: int = 1) -> None:
         if not df.empty and "mois" in df and (df["mois"].astype(str) == mois).any():
             avant = int(df.loc[df["mois"].astype(str) == mois, "requetes"].iloc[0])
         autres = df[df["mois"].astype(str) != mois] if not df.empty and "mois" in df else pd.DataFrame()
-        neuf = pd.concat([autres, pd.DataFrame([{"mois": mois, "requetes": avant + n}])], ignore_index=True)
+        total = fixer if fixer is not None else avant + n
+        neuf = pd.concat([autres, pd.DataFrame([{"mois": mois, "requetes": total}])], ignore_index=True)
         memoire.ecrire(FICHIER_COMPTEUR, neuf, sha)
+        _CACHE_COMPTE[mois] = (int(total), time.time())
     except Exception as err:
         print(f"[oddspapi] compteur pas sauvegardé : {err}", flush=True)
 
@@ -59,7 +73,16 @@ def _get(chemin: str, cle: str, **params):
     for essai in range(2):
         r = requests.get(f"{BASE}/{chemin}", params=params, timeout=30)
         _COMPTE["utilisees"] += 1
-        _compter(1)
+        # le site dit parfois combien il en reste : on se recale dessus
+        reste = next((v for k, v in r.headers.items() if "remaining" in k.lower()), None)
+        try:
+            _compter(fixer=LIMITE_MOIS - int(reste)) if reste is not None else _compter(1)
+        except ValueError:
+            _compter(1)
+        texte = r.text[:300].lower()
+        if r.status_code in (401, 402, 403, 429) and any(m in texte for m in ("limit", "quota", "exceed", "plan")):
+            _compter(fixer=LIMITE_MOIS)      # forfait du mois épuisé : on n'essaie plus avant le mois prochain
+            raise RuntimeError("forfait OddsPapi du mois épuisé")
         if r.status_code == 429 and essai == 0:
             time.sleep(1.5)
             continue
@@ -192,18 +215,27 @@ def _gagnants(cle: str, sport: str, _periode: str, site: str = "bet365") -> list
     return out
 
 
+_ECHECS: dict = {}   # (sport, jour) -> True : une erreur aujourd'hui = on ne réessaie pas avant demain
+
+
 def gagnants(cle: str | None, sport: str) -> list[dict]:
-    """Cotes bet365 du jour (2 lectures par jour au plus). Liste vide si pas de clé ou erreur."""
+    """Cotes bet365 du jour (1 lecture par jour et par sport). Liste vide si pas de clé, erreur ou forfait épuisé.
+    19 déc. : une erreur n'était pas gardée en mémoire, donc chaque clic dans l'app redemandait → forfait vidé."""
     if not cle or sport not in SPORTS:
+        return []
+    if utilisees_ce_mois() >= LIMITE_MOIS - 5:
         return []
     maintenant = _dt.now(_ZI("America/Toronto"))
     if maintenant.hour < 12:
         return []          # une seule lecture par jour et par sport, à partir de midi (cotes plus stables)
     periode = str(maintenant.date())
+    if _ECHECS.get((sport, periode)):
+        return []
     try:
         return _gagnants(cle, sport, periode)
     except Exception as err:
-        print(f"[oddspapi] {sport} : {err}", flush=True)
+        _ECHECS[(sport, periode)] = True
+        print(f"[oddspapi] {sport} : {err} (on réessaie demain)", flush=True)
         return []
 
 

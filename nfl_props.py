@@ -111,7 +111,11 @@ def cotes_props(cle: str, matchs: tuple[tuple[str, str, str, str], ...], _get_js
                     cote_ = str(o.get("name", "")).lower()
                     pt = o.get("point")
                     if mk["key"] == "player_anytime_td":
-                        pt = 0.5                      # « marque un touché » = plus de 0.5
+                        # « marque un touché » = plus de 0.5. Certains sites mettent aussi « 2 touchés ou plus »
+                        # (plus de 1.5) sous le même marché : avant le 19 déc., sa cote (+2213…) écrasait la vraie.
+                        if pt is not None and abs(float(pt) - 0.5) > 1e-6:
+                            continue
+                        pt = 0.5
                     if not joueur or prix is None or pt is None:
                         continue
                     k = (f"{vis} @ {dom}", book, mk["key"], joueur, float(pt))

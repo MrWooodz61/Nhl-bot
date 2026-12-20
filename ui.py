@@ -136,6 +136,10 @@ def sur_mon_site(cand: pd.DataFrame, mon_site) -> pd.DataFrame:
         c["Cote mon site"] = np.nan
     a_site = pd.to_numeric(c["Cote mon site"], errors="coerce")
     typique = [_dec_vers_us(1 / min(0.99, max(0.01, float(p) * (1 + MARGE_TYPIQUE)))) for p in c["p_marche"]]
+    # Jamais une cote « typique » meilleure que la meilleure cote réellement offerte (marchés à un seul côté)
+    meilleure = pd.to_numeric(c["Cote"], errors="coerce")
+    dec = lambda x: 1 + 100 / -x if x < 0 else 1 + x / 100
+    typique = [t if pd.isna(b) or dec(t) <= dec(b) else int(b) for t, b in zip(typique, meilleure)]
     c["Cote"] = [int(a) if pd.notna(a) else t for a, t in zip(a_site, typique)]
     c["Book"] = [mon_site if pd.notna(a) else f"{mon_site or 'site'} (cote typique)" for a in a_site]
     return c

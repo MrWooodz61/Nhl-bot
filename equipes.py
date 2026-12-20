@@ -543,7 +543,7 @@ def page(cle: str, get_json, gh_lire, gh_ecrire, secret, sp: str = "NFL"):
                     p_plus_m = float(np.mean([cote_en_proba(a) / (cote_en_proba(a) + cote_en_proba(b))
                                               for a, b in zip(deux["plus"], deux["moins"])]))
                 elif g["plus"].notna().any():   # un seul côté offert (ex. touché) : marge estimée à 7 %
-                    p_plus_m = float(np.mean([cote_en_proba(a) for a in g["plus"].dropna()])) / 1.07
+                    p_plus_m = float(np.mean([cote_en_proba(a) for a in g["plus"].dropna()])) / 1.08
                     cotes_cote = [("plus", True)]
                 else:
                     continue
@@ -556,6 +556,10 @@ def page(cle: str, get_json, gh_lire, gh_ecrire, secret, sp: str = "NFL"):
                     if gs.empty:
                         continue
                     best = gs.loc[gs[cote_col].apply(cote_en_decimal).idxmax()]
+                    # garde-fou : une prop à plus de +500 ou moins de -300, c'est presque toujours une ligne
+                    # alternative ou une erreur de site (ex. « plus de 0.5 verge » à +351)
+                    if not -300 <= int(best[cote_col]) <= 500:
+                        continue
                     chez_moi = gs[gs["book"] == mon_site] if mon_site else gs.iloc[0:0]
                     _c_op = None
                     if _b365:     # vraie cote bet365 de la prop (OddsPapi), si bet365 a la même ligne

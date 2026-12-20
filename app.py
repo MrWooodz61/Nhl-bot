@@ -1105,10 +1105,12 @@ if not tot.empty:
 
 for m in reps:
     for pr in m.props:
-        if pr.flag or pr.over is None or not pr.games:
+        if pr.flag or pr.over is None or not pr.games or not -300 <= int(pr.over) <= 500:   # +500 et plus : ligne douteuse
             continue
         io_ = cote_en_proba(pr.over)
-        p_m = io_ / (io_ + cote_en_proba(pr.under)) if pr.under is not None else io_ / 1.045
+        # un seul côté offert (ex. « 1 point ou plus ») : la marge du site y est plus grosse, ~8 % (19 déc. :
+        # avec 4,5 %, ces props avaient un faux avantage d'environ 3 points et remplissaient les Top picks)
+        p_m = io_ / (io_ + cote_en_proba(pr.under)) if pr.under is not None else io_ / 1.08
         taux = [(w, h) for w, h in ((0.5, pr.hit_season), (0.3, pr.hit_l10), (0.2, pr.hit_l5)) if h is not None]
         p_hist = sum(w * h for w, h in taux) / sum(w for w, _ in taux)
         candidats.append({"Match": f"{m.away.abbrev} @ {m.home.abbrev}", "Heure": m.start_local, "type": "prop",
