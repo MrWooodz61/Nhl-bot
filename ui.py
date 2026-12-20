@@ -225,11 +225,8 @@ def _session() -> str:
 def cartes_differees(top: pd.DataFrame, mon_site, col_quand: str, icone: str) -> None:
     """Réserve la place des cartes. Elles sont dessinées après la bankroll, pour afficher
     la mise vraiment enregistrée (après les limites par match et totale)."""
-    import parallele
-    if parallele.lecture_seule():
-        if top is not None and not top.empty:
-            cartes_par_type(top, mon_site, col_quand, icone)
-        return
+    # 20 déc. : même en mode lecture (Jérémy, Gab), on montre aussi les picks DÉJÀ pris par le robot
+    # (ta bankroll), pas seulement ceux de la dernière analyse
     _DIFFEREES[_session()] = (st.container(), top, mon_site, col_quand, icone)
 
 
