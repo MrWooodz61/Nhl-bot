@@ -298,7 +298,7 @@ def ajouter_suivis(bk: pd.DataFrame, suivis: list[dict], encore_modifiable) -> t
         return bk, False
     jour = _maintenant()[:10]
     deja = {(str(m), " ".join(str(s).lower().split())) for m, s in zip(bk["match"], bk["selection"])} if len(bk) else set()
-    n_jour = int(((bk["statut"] == "Suivi") & (bk.get("modele", pd.Series("", index=bk.index)).astype(str) == MODELE)
+    n_jour = int((bk["statut"].astype(str).str.startswith("Suivi") & (bk.get("modele", pd.Series("", index=bk.index)).astype(str) == MODELE)
                   & (bk.get("ajoute_le", pd.Series("", index=bk.index)).astype(str).str.startswith(jour))).sum()) \
         if len(bk) else 0
     ajouts = []

@@ -787,8 +787,11 @@ if not _gh_ok:
              f"et que tout se recharge au complet à chaque fois.\n\n**Problème :** {_gh_msg}")
 
 SPORTS_MENU = ["🏒 LNH", "🏈 NFL", "🏀 NBA", "🥊 UFC", "📊 Bilan"]
+# ?sport=NFL dans l'adresse : ouvre directement ce sport (sert au robot qui passe chaque heure)
+_sp_url = str(st.query_params.get("sport", "")).upper()
+_defaut = next((x for x in SPORTS_MENU if _sp_url and _sp_url in x.upper()), "🏒 LNH")
 try:
-    sport = st.segmented_control("Sport", SPORTS_MENU, default="🏒 LNH", label_visibility="collapsed") or "🏒 LNH"
+    sport = st.segmented_control("Sport", SPORTS_MENU, default=_defaut, label_visibility="collapsed") or _defaut
 except AttributeError:   # vieille version de Streamlit
     sport = st.radio("Sport", SPORTS_MENU, horizontal=True, label_visibility="collapsed")
 st.session_state["choisir_mon_site"] = choisir_mon_site
@@ -1229,6 +1232,15 @@ with tab_bankroll:
     bk = bk.astype({"gain": float, "mise": float, "statut": str, "selection": str, "match": str})
     bk["date"] = bk["date"].astype(str)
     change = False
+    # 19 déc. : les props « 1 point ou plus » de ce soir venaient d'un bug (marge sous-estimée).
+    # On les sort du nouveau départ (gardées dans les archives, rien d'effacé). Fait une seule fois.
+    if "modele" in bk and len(bk):
+        _bug = (bk["date"] == "2026-12-19") & bk["marche"].astype(str).isin(["points_1plus", "player_points_1plus"]) \
+            & (bk["modele"].astype(str) == ui.MODELE) & ~bk["statut"].astype(str).str.startswith("Suivi")
+        if _bug.any():
+            bk.loc[_bug, "modele"] = "bug-19-dec"
+            bk.loc[_bug, "note"] = "sorti des stats : choisi à cause du bug de marge du 19 déc."
+            change = True
     # Nouvelle analyse : les picks d'aujourd'hui dont le match n'a pas commencé sont refaits
     def _lignes(df_):
         return [{"date": aujourdhui.isoformat(), "match": r["Match"], "type": r["type"], "marche": r["Marché"],
