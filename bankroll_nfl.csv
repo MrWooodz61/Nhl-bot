@@ -26,12 +26,12 @@ date,date_espn,match,marche,selection,point,cote,mise,statut,gain,joueur,stat,co
 2026-12-19,20261220,CHI @ BUF,Prop,Ray Davis · plus de 0.5 verges sur réception,0.5,351,10.0,Suivi · Perdu,-10.0,Ray Davis,player_reception_yds,351.0,351.0,"suivi seulement, pas misé",2026-12-19 17:25,v2
 2026-12-19,20261220,CHI @ BUF,Prop,Zavion Thomas · marque un touché,0.5,721,10.0,Suivi · Perdu,-10.0,Zavion Thomas,player_anytime_td,721.0,721.0,"suivi seulement, pas misé",2026-12-19 17:25,v2
 2026-12-19,20261220,CHI @ BUF,Prop,DJ Moore · moins de 60.5 verges sur réception,60.5,110,10.0,Perdu,-10.0,DJ Moore,player_reception_yds,110.0,110.0,,2026-12-19 18:14,v2
-2026-12-20,20261220,CLE @ NYG,Prop,Devin Singletary · plus de 0.5 verges sur réception,0.5,227,5.0,En attente,0.0,Devin Singletary,player_reception_yds,227.0,227.0,,2026-12-20 00:05,v2
+2026-12-20,20261220,CLE @ NYG,Prop,Devin Singletary · plus de 0.5 verges sur réception,0.5,227,5.0,Remboursé,0.0,Devin Singletary,player_reception_yds,227.0,227.0,,2026-12-20 00:05,v2
 2026-12-20,20261220,JAX @ HOU,Prop,J.K. Dobbins · plus de 0.5 attrapés,0.5,240,5.0,En attente,0.0,J.K. Dobbins,player_receptions,240.0,240.0,,2026-12-20 00:05,v2
-2026-12-20,20261220,DAL @ LAR,Prop,Blake Corum · ne marque pas de touché,0.5,205,5.0,En attente,0.0,Blake Corum,player_anytime_td,205.0,185.0,,2026-12-20 00:05,v2
-2026-12-20,20261220,CLE @ NYG,Prop,Cam Skattebo · plus de 1.5 attrapés,1.5,164,5.0,En attente,0.0,Cam Skattebo,player_receptions,164.0,164.0,,2026-12-20 00:05,v2
+2026-12-20,20261220,DAL @ LAR,Prop,Blake Corum · ne marque pas de touché,0.5,205,5.0,En attente,0.0,Blake Corum,player_anytime_td,205.0,190.0,,2026-12-20 00:05,v2
+2026-12-20,20261220,CLE @ NYG,Prop,Cam Skattebo · plus de 1.5 attrapés,1.5,164,5.0,Perdu,-5.0,Cam Skattebo,player_receptions,164.0,164.0,,2026-12-20 00:05,v2
 2026-12-20,20261220,JAX @ HOU,Prop,J.K. Dobbins · plus de 0.5 verges sur réception,0.5,311,10.0,Suivi,0.0,J.K. Dobbins,player_reception_yds,311.0,311.0,"suivi seulement, pas misé",2026-12-20 00:05,v2
-2026-12-20,20261220,CIN @ CAR,Prop,Joe Burrow · marque un touché,0.5,365,10.0,Suivi,0.0,Joe Burrow,player_anytime_td,365.0,365.0,"suivi seulement, pas misé",2026-12-20 00:05,v2
+2026-12-20,20261220,CIN @ CAR,Prop,Joe Burrow · marque un touché,0.5,365,10.0,Suivi · Perdu,-10.0,Joe Burrow,player_anytime_td,365.0,365.0,"suivi seulement, pas misé",2026-12-20 00:05,v2
 2026-12-20,20261221,DET @ MIN,Prop,Jameson Williams · marque un touché,0.5,253,10.0,Suivi,0.0,Jameson Williams,player_anytime_td,253.0,253.0,"suivi seulement, pas misé",2026-12-20 00:05,v2
 2026-12-20,20261220,JAX @ HOU,Prop,J.K. Dobbins · marque un touché,0.5,425,10.0,Suivi,0.0,J.K. Dobbins,player_anytime_td,425.0,425.0,"suivi seulement, pas misé",2026-12-20 00:05,v2
 2026-12-20,20261220,JAX @ HOU,Prop,Xavier Hutchinson · marque un touché,0.5,332,10.0,Suivi,0.0,Xavier Hutchinson,player_anytime_td,332.0,332.0,"suivi seulement, pas misé",2026-12-20 00:05,v2
