@@ -202,7 +202,7 @@ def heure_analyse(tz) -> None:
 
 
 MAX_PAR_MATCH_U = 3.0     # jamais plus de 3 unités sur un même match (picks + props du match ensemble)
-MAX_OUVERT_U = 10.0       # jamais plus de 10 unités par jour de match, tous sports ensemble
+MAX_OUVERT_U = 1000.0     # 20 déc. : plus de limite par jour (Jérémy veut tous les meilleurs paris)
 FICHIERS_BANKROLL = ("bankroll_lnh.csv", "bankroll_nfl.csv", "bankroll_nba.csv", "bankroll_ufc.csv")
 
 
@@ -257,7 +257,7 @@ def afficher_cartes_differees(bk: pd.DataFrame, cand: pd.DataFrame | None = None
         cartes_par_type(top, mon_site, col_quand, icone)
 
 
-MAX_PICKS_JOUR = 999  # 20 déc. : pas de limite de nombre ; seulement 2 par match, 1 par joueur et 10 u par jour
+MAX_PICKS_JOUR = 999  # 20 déc. : pas de limite de nombre ; seulement 2 par match et 1 par joueur
 MAX_PICKS_MATCH = 2   # picks misés par match
 
 
@@ -741,7 +741,7 @@ def carte_pick(r: pd.Series, mon_site: str | None, quand: str, icone: str, atten
         ligne_mise = ""
     elif u <= 0:
         ligne_mise = ('<div class="pied"><span>Mise conseillée</span>'
-                      '<span><b>0</b> · limite atteinte (max 3 u par match, 10 u par jour)</span></div>')
+                      '<span><b>0</b> · limite atteinte (max 3 u par match)</span></div>')
     else:
         ligne_mise = (f'<div class="pied"><span>Mise conseillée</span>'
                       f'<span><b>{fmt_u(u)}</b> ({u * VALEUR_UNITE:.0f} $)</span></div>')
