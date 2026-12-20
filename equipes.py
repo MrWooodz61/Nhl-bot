@@ -501,8 +501,20 @@ def page(cle: str, get_json, gh_lire, gh_ecrire, secret, sp: str = "NFL"):
             cand["Note"] = [(("edge trop beau, revérifier la cote" if e > EDGE_SUSPECT else "") +
                              (" · " + n if n else "")).strip(" ·") for e, n in zip(cand["Edge"], cand["note_qb"])]
             cand["Jouable"] = [jouable(c, mn) for c, mn in zip(cand["Cote mon site"], cand["Cote min."])]
+            # 20 déc. : un pari pris n'est plus retiré. En NBA, un pari de MATCH attend le rapport de blessures
+            # du jour du match (déposé entre 11 h et 13 h, heure locale de l'équipe) : pas avant 16 h (heure de l'Est),
+            # sauf à 2 h ou moins du match. Les props peuvent partir tôt : joueur absent = pari remboursé.
+            _now = datetime.now(TZ)
+            def _attend(r):
+                if sp != "NBA" or r.get("type") != "équipe" or _now.hour >= 16:
+                    return False
+                try:
+                    return (datetime.fromisoformat(str(r.get("debut_tri"))) - _now).total_seconds() > 2 * 3600
+                except (ValueError, TypeError):
+                    return False
+            attente = cand.apply(_attend, axis=1).astype(bool)
             ok = cand[(cand["Cote"] >= COTE_MIN_US) & (cand["Cote"] <= COTE_MAX_US) & (cand["Edge"] >= cand["edge_min"])
-                      & (cand["Edge"] <= EDGE_SUSPECT)]   # « trop beau » = probablement une erreur
+                      & (cand["Edge"] <= EDGE_SUSPECT) & ~attente]   # « trop beau » = probablement une erreur
             # jusqu'à 5 picks de matchs ET jusqu'à 5 props : les props ne prennent plus la place des matchs
             top = pd.concat([
                 ok[ok["type"] == "équipe"].sort_values("Edge", ascending=False).drop_duplicates("Match").head(NB_PICKS),

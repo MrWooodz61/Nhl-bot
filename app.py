@@ -1225,8 +1225,22 @@ if not cand.empty:
     if sans_gardien:
         st.warning(f"⚠️ Gardien introuvable pour {', '.join(sorted(sans_gardien))} (site de la LNH surchargé). "
                    "Pas de pick sur ces matchs. Réessaie dans quelques minutes avec « Mettre à jour » dans Réglages.")
+    # 20 déc. : un pari pris n'est plus jamais retiré. Donc un pari de MATCH attend que les deux gardiens
+    # soient confirmés (Daily Faceoff, souvent après l'entraînement du matin), sauf à 90 min ou moins du match.
+    def _attend_gardiens(mt):
+        eqs = str(mt).split(" @ ")
+        if all(str(partant.get(e, (None, 0, ""))[2]) == "confirmé" for e in eqs):
+            return False
+        try:
+            hh, mm = map(int, str(heures.get(mt, "")).split(":")[:2])
+            _now = datetime.now(TZ)
+            return (_now.replace(hour=hh, minute=mm, second=0) - _now).total_seconds() > 90 * 60
+        except (ValueError, TypeError):
+            return False
+    attente = (cand["type"] == "équipe") & cand["Match"].map(_attend_gardiens).astype(bool) if not cand.empty \
+        else pd.Series(dtype=bool)
     ok = cand[(cand["Cote"] >= COTE_MIN_US) & (cand["Cote"] <= COTE_MAX_US) & (cand["Edge"] >= cand["edge_min"])
-              & (cand["Edge"] <= EDGE_SUSPECT) & ~incomplet]   # « trop beau » = probablement une erreur
+              & (cand["Edge"] <= EDGE_SUSPECT) & ~incomplet & ~attente]   # « trop beau » = probablement une erreur
     # jusqu'à 5 picks de matchs ET jusqu'à 5 props : les props ne prennent plus la place des matchs
     top = pd.concat([ok[ok["type"] == "équipe"].sort_values("Edge", ascending=False).drop_duplicates("Match").head(NB_PICKS),
                      ok[ok["type"] == "prop"].sort_values("Edge", ascending=False).drop_duplicates("joueur").head(NB_PICKS)])
