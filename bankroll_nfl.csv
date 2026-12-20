@@ -47,3 +47,4 @@ date,date_espn,match,marche,selection,point,cote,mise,statut,gain,joueur,stat,co
 2026-12-20,20261221,DET @ MIN,Prop,Aaron Jones Sr. · plus de 32.5 verges par la course,32.5,-109,10.0,Suivi,0.0,Aaron Jones Sr.,player_rush_yds,-109.0,-109.0,"suivi seulement, pas misé",2026-12-20 16:47,v3
 2026-12-20,20261221,DET @ MIN,Prop,Jahmyr Gibbs · plus de 3.5 attrapés,3.5,-120,10.0,Suivi,0.0,Jahmyr Gibbs,player_receptions,-120.0,-120.0,"suivi seulement, pas misé",2026-12-20 16:47,v3
 2026-12-20,20261221,DET @ MIN,Prop,Jared Goff · plus de 1.5 verges par la course,1.5,-120,10.0,Suivi,0.0,Jared Goff,player_rush_yds,-120.0,-120.0,"suivi seulement, pas misé",2026-12-20 16:47,v3
+2026-12-20,20261221,DET @ MIN,Prop,Jordan Mason · moins de 0.5 attrapés,0.5,150,5.0,En attente,0.0,Jordan Mason,player_receptions,150.0,150.0,,2026-12-20 17:00,v3
