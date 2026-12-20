@@ -227,6 +227,12 @@ def gagnants(cle: str | None, sport: str, site: str = "bet365") -> list[dict]:
     19 déc. : une erreur n'était pas gardée en mémoire, donc chaque clic dans l'app redemandait → forfait vidé."""
     if not cle or sport not in SPORTS:
         return []
+    try:   # 20 déc. : seul le robot dépense les requêtes (pas Jérémy ni Gab quand ils ouvrent l'app)
+        import parallele
+        if parallele.lecture_seule():
+            return []
+    except Exception:
+        pass
     if utilisees_ce_mois() >= (LIMITE_PINNACLE if site == "pinnacle" else LIMITE_MOIS - 5):
         return []
     maintenant = _dt.now(_ZI("America/Toronto"))

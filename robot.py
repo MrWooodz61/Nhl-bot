@@ -114,7 +114,7 @@ def main() -> int:
     with sync_playwright() as p:
         nav = p.chromium.launch()
         for sp in SPORTS:
-            url = f"{APP}/?proprio={quote(MDP)}&sport={sp}"
+            url = f"{APP}/?proprio={quote(MDP)}&sport={sp}&robot=1"   # robot=1 : lui seul dépense les requêtes
             page = nav.new_page()
             debut = time.time()
             try:

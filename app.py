@@ -731,7 +731,10 @@ cle = secret("PROPLINE_API_KEY")
 # (pour Gab) : il voit les picks et les résultats, sans relancer d'analyse ni toucher à ta bankroll.
 _mdp = secret("MOT_DE_PASSE")
 _proprio = (not _mdp) or st.query_params.get("proprio") == str(_mdp) or st.session_state.get("proprio_ok", False)
-st.session_state["lecture_seule"] = not _proprio
+# 20 déc. (demande de Jérémy) : SEUL le robot (?robot=1 en plus du mot de passe) analyse et utilise les
+# requêtes PropLine / OddsPapi. Quand Jérémy ouvre l'app, il voit les résultats du robot sans rien dépenser.
+_robot = _proprio and str(st.query_params.get("robot", "")) == "1"
+st.session_state["lecture_seule"] = not _robot
 
 
 def prechauffer(cle_):
@@ -790,6 +793,9 @@ if not _proprio:
                 st.rerun()
             else:
                 st.error("Mauvais mot de passe.")
+if _proprio and not _robot:
+    st.caption("🤖 Le robot fait les analyses (8 h, 11 h, 14 h, 17 h, 20 h, 23 h, 2 h et juste avant chaque match). "
+               "Ici, tu vois ses derniers picks : ça ne dépense aucune requête.")
 _gh_ok, _gh_msg = etat_github() if _proprio else (True, "")
 if not _gh_ok:
     st.error("🔴 **L'app ne peut pas sauvegarder dans ton GitHub.** C'est pour ça que tes résultats disparaissent "

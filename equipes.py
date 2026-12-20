@@ -159,7 +159,12 @@ def charger_saison(jusqua: str, sp: str, _get_json) -> pd.DataFrame:
 @st.cache_data(ttl=30 * 60, show_spinner="Matchs à venir…")
 def matchs_a_venir(jour: str, sp: str, _get_json) -> pd.DataFrame:
     d = date.fromisoformat(jour)
-    evs = evenements_par_jour(d, d + timedelta(days=SPORTS[sp]["jours"]), _get_json, sp)
+    jours = SPORTS[sp]["jours"]
+    if sp == "NFL":
+        # 20 déc. : dès le vendredi (rapport de blessures final), picks NFL pour la fin de semaine,
+        # pour prendre les cotes plus tôt. Vendredi -> jusqu'à lundi, samedi -> lundi, dimanche -> lundi soir.
+        jours = {4: 3, 5: 2, 6: 1}.get(d.weekday(), 0)
+    evs = evenements_par_jour(d, d + timedelta(days=jours), _get_json, sp)
     df = pd.DataFrame([m for m in (lire_match(e) for e in evs) if m])
     if df.empty:
         return df
