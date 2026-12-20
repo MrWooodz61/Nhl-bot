@@ -30,7 +30,7 @@ date,match,type,marche,selection,point,joueur,cote,mise,statut,gain,cote_matin,c
 2026-12-19,MTL @ MIN,équipe,Total,Moins de 5,5.0,,218,5.0,Retiré,0.0,218.0,216.0,retiré par le bot avant le match (2026-12-19 13:31),2026-12-19 12:39,v2
 2026-12-19,CGY @ FLA,équipe,Total,Plus de 4.5,4.5,,180,5.0,Gagné,9.0,180.0,176.0,,2026-12-19 12:39,v2
 2026-12-19,STL @ WSH,équipe,Gagnant,STL,,,146,5.0,Retiré,0.0,146.0,146.0,retiré par le bot avant le match (2026-12-19 13:16),2026-12-19 12:39,v2
-2026-12-19,LAK @ CBJ,équipe,Total,Plus de 4.5,4.5,,336,10.0,Suivi,0.0,336.0,336.0,"suivi seulement, pas misé",2026-12-19 12:39,
+2026-12-19,LAK @ CBJ,équipe,Total,Plus de 4.5,4.5,,336,10.0,Suivi · Gagné,33.6,336.0,336.0,"suivi seulement, pas misé",2026-12-19 12:39,
 2026-12-19,DAL @ WPG,équipe,Total,Plus de 4.5,4.5,,303,10.0,Suivi · Gagné,30.3,303.0,303.0,"suivi seulement, pas misé",2026-12-19 12:39,
 2026-12-19,UTA @ EDM,équipe,Total,Plus de 4.5,4.5,,278,10.0,Suivi · Gagné,27.8,278.0,278.0,"suivi seulement, pas misé",2026-12-19 12:39,
 2026-12-19,MTL @ MIN,prop,shots_on_goal,Josh Anderson plus de 1.5,1.5,Josh Anderson,148,5.0,Retiré,0.0,148.0,148.0,retiré par le bot avant le match (2026-12-19 12:56),2026-12-19 12:48,
@@ -47,7 +47,7 @@ date,match,type,marche,selection,point,joueur,cote,mise,statut,gain,cote_matin,c
 2026-12-19,SJS @ VAN,prop,points_1plus,Tyler Toffoli plus de 0.5,0.5,Tyler Toffoli,110,10.0,En attente,0.0,110.0,110.0,,2026-12-19 18:13,v2
 2026-12-19,MTL @ MIN,prop,shots_on_goal,Noah Dobson plus de 1.5,1.5,Noah Dobson,-116,20.0,Perdu,-20.0,-116.0,-116.0,,2026-12-19 18:13,v2
 2026-12-19,SJS @ VAN,prop,points_1plus,Drew O'Connor plus de 0.5,0.5,Drew O'Connor,145,10.0,En attente,0.0,145.0,145.0,,2026-12-19 18:13,v2
-2026-12-19,LAK @ CBJ,prop,points_1plus,Luca Del Bel Belluz plus de 0.5,0.5,Luca Del Bel Belluz,145,10.0,En attente,0.0,145.0,145.0,,2026-12-19 18:13,v2
+2026-12-19,LAK @ CBJ,prop,points_1plus,Luca Del Bel Belluz plus de 0.5,0.5,Luca Del Bel Belluz,145,10.0,Perdu,-10.0,145.0,145.0,,2026-12-19 18:13,v2
 2026-12-19,SJS @ VAN,prop,points_1plus,Ivar Stenberg plus de 0.5,0.5,Ivar Stenberg,-189,10.0,Suivi,0.0,-189.0,-189.0,"suivi seulement, pas misé",2026-12-19 19:33,v2
 2026-12-19,SJS @ VAN,prop,goalie_saves,Yaroslav Askarov plus de 21.5,21.5,Yaroslav Askarov,-114,10.0,Suivi,0.0,-114.0,-114.0,"suivi seulement, pas misé",2026-12-19 21:45,v2
 2026-12-19,SJS @ VAN,prop,shots_on_goal,Drew O'Connor plus de 1.5,1.5,Drew O'Connor,-125,10.0,Suivi,0.0,-125.0,-125.0,"suivi seulement, pas misé",2026-12-19 21:56,v2
