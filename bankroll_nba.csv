@@ -29,16 +29,16 @@ date,date_espn,match,marche,selection,point,cote,mise,statut,gain,joueur,stat,co
 2026-12-19,20261220,ORL @ ATL,Prop,Goga Bitadze · moins de 7.5 points,7.5,178,5.0,Retiré,0.0,Goga Bitadze,player_points,178.0,175.0,retiré par le bot avant le match (2026-12-19 13:25),2026-12-19 12:40,v2
 2026-12-19,20261220,ORL @ ATL,Prop,Kingston Flemings · moins de 10.5 points,10.5,173,5.0,Retiré,0.0,Kingston Flemings,player_points,173.0,173.0,retiré par le bot avant le match (2026-12-19 13:35),2026-12-19 12:40,v2
 2026-12-19,20261219,POR @ CHA,Prop,Deni Avdija · plus de 8.5 rebonds,8.5,179,5.0,Retiré,0.0,Deni Avdija,player_rebounds,179.0,179.0,retiré par le bot avant le match (2026-12-19 13:35),2026-12-19 12:40,v2
-2026-12-19,20261220,CHI @ DAL,Prop,Jalen Smith · plus de 3.5 passes,3.5,610,10.0,Suivi,0.0,Jalen Smith,player_assists,610.0,610.0,"suivi seulement, pas misé",2026-12-19 12:40,
-2026-12-19,20261220,ORL @ ATL,Prop,Corey Kispert · plus de 5.5 rebonds,5.5,481,10.0,Suivi,0.0,Corey Kispert,player_rebounds,481.0,481.0,"suivi seulement, pas misé",2026-12-19 12:40,
-2026-12-19,20261220,CHI @ DAL,Prop,Santi Aldama · moins de 2.5 rebonds,2.5,431,10.0,Suivi,0.0,Santi Aldama,player_rebounds,431.0,431.0,"suivi seulement, pas misé",2026-12-19 12:40,
+2026-12-19,20261220,CHI @ DAL,Prop,Jalen Smith · plus de 3.5 passes,3.5,610,10.0,Suivi · Remboursé,0.0,Jalen Smith,player_assists,610.0,610.0,"suivi seulement, pas misé",2026-12-19 12:40,
+2026-12-19,20261220,ORL @ ATL,Prop,Corey Kispert · plus de 5.5 rebonds,5.5,481,10.0,Suivi · Perdu,-10.0,Corey Kispert,player_rebounds,481.0,481.0,"suivi seulement, pas misé",2026-12-19 12:40,
+2026-12-19,20261220,CHI @ DAL,Prop,Santi Aldama · moins de 2.5 rebonds,2.5,431,10.0,Suivi · Perdu,-10.0,Santi Aldama,player_rebounds,431.0,431.0,"suivi seulement, pas misé",2026-12-19 12:40,
 2026-12-19,20261220,LAL @ DEN,Écart,LAL -1,-1.0,169,5.0,Retiré,0.0,,,169.0,169.0,retiré par le bot avant le match (2026-12-19 13:35),2026-12-19 13:25,v2
 2026-12-19,20261220,ORL @ ATL,Prop,Corey Kispert · plus de 4.5 rebonds,4.5,244,5.0,Retiré,0.0,Corey Kispert,player_rebounds,244.0,244.0,retiré par le bot avant le match (2026-12-19 13:35),2026-12-19 13:25,v2
 2026-12-19,20261220,LAL @ DEN,Gagnant,LAL,,174,5.0,En attente,0.0,,,174.0,205.0,,2026-12-19 13:35,v2
-2026-12-19,20261220,CHI @ DAL,Prop,Daniel Gafford · plus de 0.5 tirs de 3,0.5,266,10.0,Suivi,0.0,Daniel Gafford,player_threes,266.0,266.0,"suivi seulement, pas misé",2026-12-19 13:35,v2
-2026-12-19,20261220,CHI @ DAL,Prop,naji marshall · moins de 2.5 passes,2.5,132,10.0,Suivi,0.0,naji marshall,player_assists,132.0,132.0,"suivi seulement, pas misé",2026-12-19 13:35,v2
-2026-12-19,20261220,CHI @ DAL,Prop,Naji Marshall · moins de 2.5 passes,2.5,129,10.0,Suivi,0.0,Naji Marshall,player_assists,129.0,129.0,"suivi seulement, pas misé",2026-12-19 13:35,v2
-2026-12-19,20261219,POR @ CHA,Prop,Christian Anderson · plus de 1.5 tirs de 3,1.5,134,10.0,Suivi,0.0,Christian Anderson,player_threes,134.0,134.0,"suivi seulement, pas misé",2026-12-19 17:27,v2
+2026-12-19,20261220,CHI @ DAL,Prop,Daniel Gafford · plus de 0.5 tirs de 3,0.5,266,10.0,Suivi · Gagné,26.6,Daniel Gafford,player_threes,266.0,266.0,"suivi seulement, pas misé",2026-12-19 13:35,v2
+2026-12-19,20261220,CHI @ DAL,Prop,naji marshall · moins de 2.5 passes,2.5,132,10.0,Suivi · Gagné,13.2,naji marshall,player_assists,132.0,132.0,"suivi seulement, pas misé",2026-12-19 13:35,v2
+2026-12-19,20261220,CHI @ DAL,Prop,Naji Marshall · moins de 2.5 passes,2.5,129,10.0,Suivi · Gagné,12.9,Naji Marshall,player_assists,129.0,129.0,"suivi seulement, pas misé",2026-12-19 13:35,v2
+2026-12-19,20261219,POR @ CHA,Prop,Christian Anderson · plus de 1.5 tirs de 3,1.5,134,10.0,Suivi · Perdu,-10.0,Christian Anderson,player_threes,134.0,134.0,"suivi seulement, pas misé",2026-12-19 17:27,v2
 2026-12-19,20261220,LAL @ DEN,Prop,Collin Sexton · moins de 1.5 tirs de 3,1.5,132,10.0,Suivi,0.0,Collin Sexton,player_threes,132.0,132.0,"suivi seulement, pas misé",2026-12-19 17:27,v2
 2026-12-19,20261220,LAL @ DEN,Prop,DeMar DeRozan · plus de 0.5 tirs de 3,0.5,230,5.0,En attente,0.0,DeMar DeRozan,player_threes,230.0,230.0,,2026-12-19 20:29,v2
 2026-12-19,20261220,LAL @ DEN,Prop,Ziaire Williams · plus de 1.5 tirs de 3,1.5,-112,5.0,En attente,0.0,Ziaire Williams,player_threes,-112.0,-112.0,,2026-12-19 20:29,v2
