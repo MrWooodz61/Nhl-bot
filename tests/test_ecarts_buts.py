@@ -54,3 +54,18 @@ def test_buts_prevus_coherents():
     assert abs(sum(dist.values()) - 1) < 1e-3
     total = sum((a + b) * p for (a, b), p in dist.items())
     assert 6.0 < total < 6.6            # 3 + 3 buts, + la prolongation
+
+
+def test_deux_lectures_bet365_par_jour():
+    from datetime import datetime
+    from zoneinfo import ZoneInfo
+    tz = ZoneInfo("America/Toronto")
+    a = oddspapi.periode_lecture(datetime(2026, 12, 21, 13, 30, tzinfo=tz))
+    b = oddspapi.periode_lecture(datetime(2026, 12, 21, 17, 59, tzinfo=tz))
+    c = oddspapi.periode_lecture(datetime(2026, 12, 21, 18, 25, tzinfo=tz))
+    d = oddspapi.periode_lecture(datetime(2026, 12, 21, 23, 40, tzinfo=tz))
+    assert a == b != c == d                                   # midi-18 h : une lecture ; 18 h et + : une autre
+    assert oddspapi.periode_lecture(datetime(2026, 12, 22, 13, 0, tzinfo=tz)) != a   # nouveau jour
+    # Pinnacle : une seule lecture par jour
+    assert oddspapi.periode_lecture(datetime(2026, 12, 21, 13, 0, tzinfo=tz), "pinnacle") == \
+           oddspapi.periode_lecture(datetime(2026, 12, 21, 19, 0, tzinfo=tz), "pinnacle")
