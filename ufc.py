@@ -533,7 +533,7 @@ def page(cle: str, get_json, gh_lire, gh_ecrire, secret):
             def _lignes(df_):
                 return [{"date": aujourdhui.isoformat(), "jour": r["jour"], "match": r["Match"], "marche": r["Marché"],
                          "selection": r["Sélection"], "point": r["point"], "cote": r["Cote"], "mise": ui.unites(float(r["p_bot"]), float(r["Cote"])) * ui.VALEUR_UNITE,
-                         "statut": "En attente", "gain": 0.0, "combat_id": r["combat_id"]}
+                         "statut": "En attente", "gain": 0.0, "combat_id": r["combat_id"], **ui.champs_suivi(r)}
                         for _, r in df_.iterrows()] if df_ is not None and not df_.empty else []
             nouveaux = _lignes(top)
             _modif = lambda r: str(r.get("combat_id")) in pas_commences

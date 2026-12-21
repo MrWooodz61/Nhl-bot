@@ -358,6 +358,24 @@ def paris_proches(cand: pd.DataFrame, top: pd.DataFrame, edge_max: float) -> pd.
     return c.sort_values("Edge", ascending=False).drop_duplicates(["Match", "_cle"]).drop(columns="_cle").head(SUIVIS_PAR_JOUR)
 
 
+VERSION_CODE = "3.2"
+
+
+def champs_suivi(r) -> dict:
+    """21 déc. : enregistré avec chaque pari et suivi pour pouvoir juger les seuils plus tard (par tranche
+    d'avantage, par source de cote). Ne change AUCUNE décision. Les anciennes lignes restent vides."""
+    def _f(k):
+        try:
+            v = float(r.get(k))
+            return round(v, 4) if v == v else None
+        except (TypeError, ValueError):
+            return None
+    book = str(r.get("Book", "") or "")
+    return {"p_marche": _f("p_marche"), "p_bot": _f("p_bot"), "edge": _f("Edge"),
+            "source_cote": "estimée" if "cote typique" in book else ("bet365" if "bet365" in book.lower() else book or None),
+            "version_code": VERSION_CODE}
+
+
 NOTE_AURAIT = "aurait été misé (cote estimée)"
 
 

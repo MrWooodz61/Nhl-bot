@@ -714,7 +714,7 @@ def page(cle: str, get_json, gh_lire, gh_ecrire, secret, sp: str = "NFL"):
                 return [{"date": str(r.get("debut_tri") or aujourdhui.isoformat())[:10], "date_espn": r["date_espn"], "match": r["Match"],
                          "marche": r["Marché"], "selection": r["Sélection"], "point": r["point"],
                          "cote": r["Cote"], "mise": ui.unites(float(r["p_bot"]), float(r["Cote"])) * ui.VALEUR_UNITE, "statut": "En attente", "gain": 0.0,
-                         "joueur": r.get("joueur"), "stat": r.get("stat")}
+                         "joueur": r.get("joueur"), "stat": r.get("stat"), **ui.champs_suivi(r)}
                         for _, r in df_.iterrows()] if df_ is not None and not df_.empty else []
             nouveaux = _lignes(top.sort_values("Edge", ascending=False) if len(top) else top)   # meilleurs d'abord
             _modif = lambda r: (r["match"], str(r["date_espn"])) in pas_commences
