@@ -24,7 +24,7 @@ import ui
 
 TZ = ZoneInfo("America/Toronto")
 SPORTS = {
-    "NFL": dict(espn="football/nfl", propline="football_nfl", sigma_min=13.5, lam=4.0, penalite=4.0, icone="🏈",
+    "NFL": dict(espn="football/nfl", propline="football_nfl", sigma_min=13.8, lam=4.0, penalite=4.0, icone="🏈",
                 fichier="bankroll_nfl.csv", debut=(9, 1), sd_min=9.0, cle="QB", cle_txt="quart-arrière",
                 nb_cles=1, jours=0, unite="points"),
     "NBA": dict(espn="basketball/nba", propline="basketball_nba", lam=6.0, penalite=3.0, icone="🏀",
@@ -102,6 +102,20 @@ def proba_vers_us(p):
         return None
     d = 1 / p
     return round(-100 / (d - 1)) if d < 2 else round((d - 1) * 100)
+
+
+# Audit A3 (20 déc.) : paris de MATCH NFL (vainqueur, écart, total) à 100 % marché, temporairement.
+# 2012-2026, poids du modèle 10/15/25 % = pire que le marché seul sur les 3 marchés, IC bootstrap par semaine
+# et par saison (validation/audit_a3_nfl_marche.py). Le modèle reste calculé et enregistré (p_modele)
+# pour qu'il puisse regagner sa place en janvier (EPA, QB, cotes horodatées). Props NFL et autres sports : inchangés.
+POIDS_MODELE_MATCH = {"NFL": 0.0}
+
+
+def poids_match(sp: str, poids: float) -> float:
+    """Poids du modèle maison pour un pari de MATCH (pas les props)."""
+    if sp in POIDS_MODELE_MATCH:
+        return POIDS_MODELE_MATCH[sp]
+    return min(1.0, poids + ui.BONUS_POIDS_EQUIPE)
 
 
 def melanger(p_marche: float, p_modele: float, w: float) -> float:
@@ -287,7 +301,8 @@ def construire_modele(saison: pd.DataFrame, sp: str = "NFL"):
     sigma = float(np.std(y - X @ b)) or 13.5
     # Audit final : l'écart-type des résidus DANS l'échantillon est trop petit (32 équipes + domicile ajustés sur
     # peu de matchs : médiane 10,9 en NFL, 9,4 en semaines 2-4) -> probabilités trop extrêmes. Plancher NFL 13,5
-    # (log loss du modèle seul 0,6497 -> 0,6426 sur 2012-2026). NBA : pas de test historique, inchangé.
+    # Valeur 13,8 = écart-type des résidus HORS échantillon des saisons 2006-2025 seulement (audit A3, sans données
+    # futures ; 13,5 venait d'une estimation qui chevauchait le test). NBA : pas de test historique, inchangé.
     sigma = max(sigma, SPORTS[sp].get("sigma_min", 0.0))
     forces = dict(zip(equipes, b[:-1]))
 
@@ -530,7 +545,7 @@ def page(cle: str, get_json, gh_lire, gh_ecrire, secret, sp: str = "NFL"):
                     c_site = c_op if c_op is not None else c_site
                 candidats.append({"Quand": quand, "debut_tri": m["debut"].isoformat(), "Match": match, "Marché": etq, "Sélection": txt, "point": pt,
                                   "Cote": int(best["cote"]), "Book": best["book"], "p_marche": p_m,
-                                  "p_bot": melanger(p_m, p_mod, min(1.0, poids + ui.BONUS_POIDS_EQUIPE)), "p_modele": p_mod,
+                                  "p_bot": melanger(p_m, p_mod, poids_match(sp, poids)), "p_modele": p_mod,
                                   "date_espn": m["date_espn"],
                                   "Cote mon site": c_site,
                                   "note_qb": note_qb, "type": "équipe", "joueur": None, "stat": None})
