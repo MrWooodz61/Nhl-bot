@@ -126,12 +126,15 @@ def tester(cle: str, sport: str = "LNH", site: str = "bet365") -> tuple[list[dic
     Utilise la même lecture que le bot (pas de requête de plus si elle est déjà faite aujourd'hui)."""
     _COMPTE["utilisees"] = 0
     lst = _gagnants(cle, sport, str(_dt.now(_ZI("America/Toronto")).date()))
-    lignes, n_tot, n_props = [], 0, 0
+    lignes, n_tot, n_props, n_ec, types = [], 0, 0, {}, {}
     for ev in lst:
         nom = f"{ev['noms'][1]} @ {ev['noms'][0]}"
         for eq, d in ev["prix"].items():
             lignes.append({"Match": nom, "Type": "Gagnant", "Pari": eq, "Cote décimale": d, "Américaine": _us(d)})
         for l in ev["lignes"]:
+            if not l["prop"]:
+                k = f"{l['type']} / {l['periode'] or '-'}"
+                types[k] = types.get(k, 0) + 1
             if l["type"] == "totals" and not l["prop"] and l["periode"] in ("result", "fulltime", ""):
                 n_tot += 1
                 if l["principale"]:
@@ -140,7 +143,8 @@ def tester(cle: str, sport: str = "LNH", site: str = "bet365") -> tuple[list[dic
             elif _est_ecart(l) or (l["type"] not in ("moneyline", "totals") and not l["prop"]
                                      and l["periode"] in ("result", "fulltime", "") and l["ligne"] is not None):
                 # écarts : on montre tout (type exact, côté, handicap) pour vérifier la convention d'OddsPapi
-                if l["principale"]:
+                n_ec[nom] = n_ec.get(nom, 0) + 1
+                if l["principale"] or n_ec[nom] <= 4:
                     lignes.append({"Match": nom, "Type": f"Écart ? ({l['type']})", "Pari": f"{l['issue']} {l['ligne']}",
                                    "Cote décimale": l["prix"], "Américaine": _us(l["prix"])})
             elif l["prop"]:
@@ -150,7 +154,8 @@ def tester(cle: str, sport: str = "LNH", site: str = "bet365") -> tuple[list[dic
                                    "Pari": f"{l['joueur']} · {l['issue']} {l['ligne'] if l['ligne'] else ''}".strip(),
                                    "Cote décimale": l["prix"], "Américaine": _us(l["prix"])})
     resume = {"ligue": sport, "matchs": len(lst), "sites": [site], "marchés": n_tot, "props": n_props,
-              "requêtes": _COMPTE["utilisees"]}
+              "requêtes": _COMPTE["utilisees"],
+              "types": dict(sorted(types.items(), key=lambda kv: -kv[1]))}
     return lignes, resume
 
 
