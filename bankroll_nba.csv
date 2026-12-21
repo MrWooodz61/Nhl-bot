@@ -75,3 +75,19 @@ date,date_espn,match,marche,selection,point,cote,mise,statut,gain,joueur,stat,co
 2026-12-21,20261222,PHX @ MIN,Prop,Bones Hyland · plus de 2.5 tirs de 3,2.5,138,10.0,Suivi,0.0,Bones Hyland,player_threes,138.0,138.0,"suivi seulement, pas misé",2026-12-21 02:02,v3
 2026-12-21,20261222,SAC @ ORL,Prop,Kevin Porter Jr. · moins de 3.5 passes,3.5,117,10.0,Suivi,0.0,Kevin Porter Jr.,player_assists,117.0,117.0,"suivi seulement, pas misé",2026-12-21 02:02,v3
 2026-12-21,20261222,PHI @ CHA,Prop,LeBron James · plus de 1.5 tirs de 3,1.5,107,10.0,Suivi,0.0,LeBron James,player_threes,107.0,107.0,"suivi seulement, pas misé",2026-12-21 02:02,v3
+2026-12-21,20261222,SAC @ ORL,Prop,Tristan da Silva · moins de 4.5 rebonds,4.5,-120,10.0,En attente,0.0,Tristan da Silva,player_rebounds,-120.0,-120.0,,2026-12-21 17:04,v3
+2026-12-21,20261222,MIL @ SA,Prop,Julian Champagnie · plus de 3.5 tirs de 3,3.5,185,10.0,En attente,0.0,Julian Champagnie,player_threes,185.0,185.0,,2026-12-21 17:04,v3
+2026-12-21,20261222,MIL @ SA,Prop,Ryan Rollins · plus de 1.5 tirs de 3,1.5,-120,10.0,En attente,0.0,Ryan Rollins,player_threes,-120.0,-120.0,,2026-12-21 17:04,v3
+2026-12-21,20261222,POR @ BKN,Prop,Egor Demin · plus de 2.5 tirs de 3,2.5,155,10.0,En attente,0.0,Egor Demin,player_threes,155.0,155.0,,2026-12-21 17:04,v3
+2026-12-21,20261222,SAC @ ORL,Prop,Wendell Carter Jr. · moins de 1.5 passes,1.5,110,10.0,En attente,0.0,Wendell Carter Jr.,player_assists,110.0,110.0,,2026-12-21 17:04,v3
+2026-12-21,20261222,PHX @ MIN,Prop,Rudy Gobert · moins de 11.5 rebonds,11.5,-112,20.0,En attente,0.0,Rudy Gobert,player_rebounds,-112.0,-112.0,,2026-12-21 17:04,v3
+2026-12-21,20261222,IND @ LAL,Prop,Pascal Siakam · moins de 5.5 rebonds,5.5,-112,20.0,En attente,0.0,Pascal Siakam,player_rebounds,-112.0,-112.0,,2026-12-21 17:04,v3
+2026-12-21,20261222,PHX @ MIN,Prop,Jonathan Kuminga · plus de 5.5 rebonds,5.5,120,10.0,En attente,0.0,Jonathan Kuminga,player_rebounds,120.0,120.0,,2026-12-21 17:04,v3
+2026-12-21,20261222,CHI @ MIA,Prop,Davion Mitchell · moins de 2.5 rebonds,2.5,120,15.0,En attente,0.0,Davion Mitchell,player_rebounds,120.0,120.0,,2026-12-21 17:04,v3
+2026-12-21,20261222,CHI @ MIA,Prop,Bobby Portis · moins de 1.5 tirs de 3,1.5,-135,15.0,En attente,0.0,Bobby Portis,player_threes,-135.0,-135.0,,2026-12-21 17:04,v3
+2026-12-21,20261222,IND @ LAL,Prop,Walker Kessler · plus de 10.5 points,10.5,100,10.0,En attente,0.0,Walker Kessler,player_points,100.0,100.0,,2026-12-21 17:04,v3
+2026-12-21,20261222,POR @ BKN,Prop,Julius Randle · plus de 24.5 points,24.5,115,10.0,En attente,0.0,Julius Randle,player_points,115.0,115.0,,2026-12-21 17:04,v3
+2026-12-21,20261222,MEM @ NO,Prop,Jeremiah Fears · plus de 14.5 points,14.5,115,10.0,En attente,0.0,Jeremiah Fears,player_points,115.0,115.0,,2026-12-21 17:04,v3
+2026-12-21,20261222,MEM @ NO,Prop,Saddiq Bey · plus de 1.5 tirs de 3,1.5,100,10.0,En attente,0.0,Saddiq Bey,player_threes,100.0,100.0,,2026-12-21 17:04,v3
+2026-12-21,20261222,PHI @ CHA,Prop,LeBron James · plus de 6.5 passes,6.5,125,5.0,En attente,0.0,LeBron James,player_assists,125.0,125.0,,2026-12-21 17:04,v3
+2026-12-21,20261222,PHI @ CHA,Prop,Coby White · plus de 4.5 passes,4.5,100,10.0,En attente,0.0,Coby White,player_assists,100.0,100.0,,2026-12-21 17:04,v3
