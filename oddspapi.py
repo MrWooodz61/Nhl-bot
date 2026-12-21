@@ -234,8 +234,20 @@ LIMITE_PINNACLE = 180   # Pinnacle seulement si le mois a encore de la place (be
 POIDS_PINNACLE = 0.7    # probabilité du marché = 70 % Pinnacle (le site le plus précis) + 30 % moyenne des sites
 
 
+HEURE_2E_LECTURE = 18   # 21 déc. : 2e lecture bet365 à partir de 18 h, pour les passages d'avant-match (19 h et +)
+
+
+def periode_lecture(maintenant, site: str = "bet365") -> str:
+    """Clé de la lecture en mémoire : bet365 = 2 lectures par jour (midi-18 h, puis 18 h et +) pour que le prix des
+    paris d'avant-match soit frais. Pinnacle = 1 seule par jour (il sert à la probabilité, pas au prix)."""
+    jour = str(maintenant.date())
+    if site != "bet365":
+        return jour
+    return f"{jour}-soir" if maintenant.hour >= HEURE_2E_LECTURE else f"{jour}-aprem"
+
+
 def gagnants(cle: str | None, sport: str, site: str = "bet365") -> list[dict]:
-    """Cotes bet365 du jour (1 lecture par jour et par sport). Liste vide si pas de clé, erreur ou forfait épuisé.
+    """Cotes bet365 du jour (2 lectures par jour et par sport : après-midi et soir). Liste vide si pas de clé, erreur ou forfait épuisé.
     19 déc. : une erreur n'était pas gardée en mémoire, donc chaque clic dans l'app redemandait → forfait vidé."""
     if not cle or sport not in SPORTS:
         return []
@@ -249,15 +261,15 @@ def gagnants(cle: str | None, sport: str, site: str = "bet365") -> list[dict]:
         return []
     maintenant = _dt.now(_ZI("America/Toronto"))
     if maintenant.hour < 12:
-        return []          # une seule lecture par jour et par sport, à partir de midi (cotes plus stables)
-    periode = str(maintenant.date())
+        return []          # pas de lecture avant midi (cotes plus stables)
+    periode = periode_lecture(maintenant, site)
     if _ECHECS.get((sport, periode, site)):
         return []
     try:
         return _gagnants(cle, sport, periode, site)
     except Exception as err:
         _ECHECS[(sport, periode, site)] = True
-        print(f"[oddspapi] {sport} {site} : {err} (on réessaie demain)", flush=True)
+        print(f"[oddspapi] {sport} {site} : {err} (on ne réessaie pas avant la prochaine lecture)", flush=True)
         return []
 
 
