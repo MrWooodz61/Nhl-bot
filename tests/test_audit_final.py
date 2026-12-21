@@ -56,7 +56,7 @@ def test_sigma_nfl_plancher():
     s = pd.DataFrame({"dom": ["A", "B", "C"], "vis": ["B", "C", "A"], "neutre": [False] * 3,
                       "pd": [24, 20, 17], "pv": [20, 17, 24]})
     _, _, sigma, *_ = equipes.construire_modele(s, "NFL")
-    assert sigma >= 13.5
+    assert sigma >= 13.8
 
 
 def test_melange_cote_extreme_ne_plante_pas():
@@ -81,3 +81,19 @@ def test_kelly_bornes():
     assert ui.unites(0.5, 100) == ui.UNITE_MIN       # edge 0 -> minimum (le filtre d'edge rejette avant)
     assert ui.unites(0.7, 100) == ui.UNITE_MIN       # edge 40 % > 12 % : suspect -> minimum
     assert ui.unites(0.53, 100) <= ui.UNITE_MAX
+
+
+def test_nfl_match_100_pourcent_marche():
+    assert equipes.poids_match("NFL", 0.15) == 0.0
+    p = equipes.melanger(0.55, 0.80, equipes.poids_match("NFL", 0.15))
+    assert abs(p - 0.55) < 1e-12                       # p_bot = probabilité du marché, exactement
+
+
+def test_autres_sports_inchanges():
+    assert equipes.poids_match("NBA", 0.15) == min(1.0, 0.15 + ui.BONUS_POIDS_EQUIPE)
+    assert "NBA" not in equipes.POIDS_MODELE_MATCH and "NHL" not in equipes.POIDS_MODELE_MATCH
+
+
+def test_props_nfl_inchanges():
+    src = open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "equipes.py")).read()
+    assert "max(p_m - 0.2, 0.05, p_mod)), poids)" in src   # la ligne des props garde le curseur, pas poids_match
