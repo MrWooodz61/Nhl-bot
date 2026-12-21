@@ -126,7 +126,7 @@ def tester(cle: str, sport: str = "LNH", site: str = "bet365") -> tuple[list[dic
     Utilise la même lecture que le bot (pas de requête de plus si elle est déjà faite aujourd'hui)."""
     _COMPTE["utilisees"] = 0
     lst = _gagnants(cle, sport, str(_dt.now(_ZI("America/Toronto")).date()))
-    lignes, n_tot, n_props, n_ec, types = [], 0, 0, {}, {}
+    lignes, n_tot, n_props, n_ec, types = [], 0, 0, {}, {}   # n_ec : match -> lignes d'écart
     for ev in lst:
         nom = f"{ev['noms'][1]} @ {ev['noms'][0]}"
         for eq, d in ev["prix"].items():
@@ -140,19 +140,20 @@ def tester(cle: str, sport: str = "LNH", site: str = "bet365") -> tuple[list[dic
                 if l["principale"]:
                     lignes.append({"Match": nom, "Type": "Total", "Pari": f"{l['issue']} {l['ligne']}",
                                    "Cote décimale": l["prix"], "Américaine": _us(l["prix"])})
-            elif _est_ecart(l) or (l["type"] not in ("moneyline", "totals") and not l["prop"]
-                                     and l["periode"] in ("result", "fulltime", "") and l["ligne"] is not None):
-                # écarts : on montre tout (type exact, côté, handicap) pour vérifier la convention d'OddsPapi
-                n_ec[nom] = n_ec.get(nom, 0) + 1
-                if l["principale"] or n_ec[nom] <= 4:
-                    lignes.append({"Match": nom, "Type": f"Écart ? ({l['type']})", "Pari": f"{l['issue']} {l['ligne']}",
-                                   "Cote décimale": l["prix"], "Américaine": _us(l["prix"])})
+            elif _est_ecart(l) and l["ligne"] is not None:
+                n_ec.setdefault(nom, []).append(l)
             elif l["prop"]:
                 n_props += 1
                 if n_props <= 15:
                     lignes.append({"Match": nom, "Type": f"Prop ({l['type']})",
                                    "Pari": f"{l['joueur']} · {l['issue']} {l['ligne'] if l['ligne'] else ''}".strip(),
                                    "Cote décimale": l["prix"], "Américaine": _us(l["prix"])})
+    for nom, ls in n_ec.items():
+        for cote in ("1", "Home", "2", "Away"):
+            proches = sorted([l for l in ls if l["issue"] == cote], key=lambda l: abs(l["prix"] - 1.91))[:2]
+            for l in proches:
+                lignes.append({"Match": nom, "Type": f"Écart ({l['type']})", "Pari": f"côté {l['issue']} · handicap {l['ligne']:+g}",
+                               "Cote décimale": l["prix"], "Américaine": _us(l["prix"])})
     resume = {"ligue": sport, "matchs": len(lst), "sites": [site], "marchés": n_tot, "props": n_props,
               "requêtes": _COMPTE["utilisees"],
               "types": dict(sorted(types.items(), key=lambda kv: -kv[1]))}
