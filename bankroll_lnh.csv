@@ -70,3 +70,8 @@ date,match,type,marche,selection,point,joueur,cote,mise,statut,gain,cote_matin,c
 2026-12-20,DAL @ WPG,prop,shots_on_goal,Neal Pionk plus de 1.5,1.5,Neal Pionk,115,10.0,Suivi · Perdu,-10.0,115.0,115.0,"suivi seulement, pas misé",2026-12-20 16:45,v3
 2026-12-20,SEA @ COL,prop,points_1plus,Jagger Firkus plus de 0.5,0.5,Jagger Firkus,195,10.0,Suivi · Perdu,-10.0,195.0,195.0,"suivi seulement, pas misé",2026-12-20 16:45,v3
 2026-12-20,NSH @ NJD,prop,points_1plus,Adam Wilsby plus de 0.5,0.5,Adam Wilsby,280,10.0,Suivi · Gagné,28.0,280.0,280.0,"suivi seulement, pas misé",2026-12-20 16:58,v3
+2026-12-21,STL @ FLA,équipe,Gagnant,STL,,,163,10.0,Suivi,0.0,163.0,163.0,"suivi seulement, pas misé",2026-12-21 02:01,v3
+2026-12-21,CAR @ VGK,équipe,Gagnant,CAR,,,-160,10.0,Suivi,0.0,-160.0,-160.0,"suivi seulement, pas misé",2026-12-21 02:01,v3
+2026-12-21,CBJ @ PHI,prop,points_1plus,Simon Benoit plus de 0.5,0.5,Simon Benoit,230,10.0,Suivi,0.0,230.0,230.0,"suivi seulement, pas misé",2026-12-21 02:01,v3
+2026-12-21,CAR @ VGK,équipe,Puck line,CAR -1.5,-1.5,,152,10.0,Suivi,0.0,152.0,152.0,"suivi seulement, pas misé",2026-12-21 02:01,v3
+2026-12-21,WSH @ TOR,équipe,Gagnant,TOR,,,121,10.0,Suivi,0.0,121.0,121.0,"suivi seulement, pas misé",2026-12-21 02:01,v3
