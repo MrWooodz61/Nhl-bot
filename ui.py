@@ -676,9 +676,9 @@ def notifier(ajouts: list[dict], fichier: str | None) -> None:
         lignes = [f"{d.get('match', '')} · {d.get('selection', '')} · cote {dec(d['cote']):.2f} sur bet365 · "
                   f"{float(d.get('mise') or 0):.0f} $" for d in ajouts]
         titre = f"{_SPORT_DE.get(fichier or '', 'Bot')} : {len(ajouts)} nouveau{'x' if len(ajouts) > 1 else ''} pari{'s' if len(ajouts) > 1 else ''}"
-        requests.post(f"https://ntfy.sh/{sujet}", data="\n".join(lignes).encode("utf-8"), timeout=5,
-                      params={"title": titre, "tags": "moneybag", "priority": "high"})
-        print(f"[notif] {titre}", flush=True)
+        r = requests.post(f"https://ntfy.sh/{sujet}", data="\n".join(lignes).encode("utf-8"), timeout=5,
+                          params={"title": titre, "tags": "moneybag", "priority": "high"})
+        print(f"[notif] {titre} -> réponse {r.status_code} {r.text[:120] if r.status_code != 200 else ''}", flush=True)
     except Exception as err:
         print(f"[notif] échec : {err}", flush=True)
 
