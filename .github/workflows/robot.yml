@@ -10,6 +10,9 @@ on:
 concurrency:
   group: robot
   cancel-in-progress: false
+permissions:
+  actions: read
+  contents: read
 jobs:
   passer:
     runs-on: ubuntu-latest
@@ -23,6 +26,7 @@ jobs:
         run: python robot.py --plan
         env:
           FORCER: ${{ github.event_name == 'workflow_dispatch' && inputs.forcer != 'non' && '1' || '0' }}
+          GH_TOKEN: ${{ github.token }}
       - if: steps.plan.outputs.sports != ''
         run: pip install playwright && python -m playwright install --with-deps chromium
       - if: steps.plan.outputs.sports != ''
