@@ -137,6 +137,12 @@ def tester(cle: str, sport: str = "LNH", site: str = "bet365") -> tuple[list[dic
                 if l["principale"]:
                     lignes.append({"Match": nom, "Type": "Total", "Pari": f"{l['issue']} {l['ligne']}",
                                    "Cote décimale": l["prix"], "Américaine": _us(l["prix"])})
+            elif _est_ecart(l) or (l["type"] not in ("moneyline", "totals") and not l["prop"]
+                                     and l["periode"] in ("result", "fulltime", "") and l["ligne"] is not None):
+                # écarts : on montre tout (type exact, côté, handicap) pour vérifier la convention d'OddsPapi
+                if l["principale"]:
+                    lignes.append({"Match": nom, "Type": f"Écart ? ({l['type']})", "Pari": f"{l['issue']} {l['ligne']}",
+                                   "Cote décimale": l["prix"], "Américaine": _us(l["prix"])})
             elif l["prop"]:
                 n_props += 1
                 if n_props <= 15:
@@ -330,6 +336,35 @@ def cote_total(lst: list[dict], nom_dom: str, nom_vis: str, plus: bool, ligne: f
                 and l["ligne"] is not None and abs(float(l["ligne"]) - float(ligne)) < 1e-6 \
                 and l["issue"] == ("Over" if plus else "Under"):
             return _us(l["prix"])
+    return None
+
+
+# Écarts (puck line, écart NBA/NFL). DÉSACTIVÉ tant qu'on n'a pas vu sur la page de test comment OddsPapi
+# nomme ce marché et de quel côté il met le handicap : une mauvaise lecture donnerait la cote de l'autre côté.
+ECARTS_BET365 = False
+_TYPES_ECART = ("spreads", "spread", "handicap", "asianhandicap", "pointspread", "puckline", "runline")
+
+
+def _est_ecart(l: dict) -> bool:
+    t = str(l.get("type", "")).lower().replace("_", "").replace("-", "").replace(" ", "")
+    return t in _TYPES_ECART and not l.get("prop") and l.get("periode") in ("result", "fulltime", "")
+
+
+def cote_ecart(lst: list[dict], nom_dom: str, nom_vis: str, dom_choisi: bool, point: float,
+               jour: str | None = None) -> int | None:
+    """Cote bet365 d'un écart (ex. domicile −1,5). On suppose que le handicap d'OddsPapi est celui de l'équipe
+    choisie ; on exige aussi que l'autre côté existe avec le handicap opposé (sinon : None, cote estimée)."""
+    if not ECARTS_BET365:
+        return None
+    ev = _match(lst, nom_dom, nom_vis, jour)
+    if not ev:
+        return None
+    voulu, autre = (("1", "Home"), ("2", "Away")) if dom_choisi else (("2", "Away"), ("1", "Home"))
+    lignes = [l for l in ev["lignes"] if _est_ecart(l) and l["ligne"] is not None]
+    for l in lignes:
+        if l["issue"] in voulu and abs(float(l["ligne"]) - float(point)) < 1e-6:
+            if any(m["issue"] in autre and abs(float(m["ligne"]) + float(point)) < 1e-6 for m in lignes):
+                return _us(l["prix"])
     return None
 
 

@@ -1086,6 +1086,26 @@ for p in paris:
                       "p_marche": p["Marché"], "p_bot": p["Bot"]})
 
 heures = {f"{m.away.abbrev} @ {m.home.abbrev}": m.start_local for m in reps}
+
+# Buts prévus de chaque match (même sans cote ni pari) : même calcul que les totaux et la puck line
+buts_prevus = []
+for _m in reps:
+    try:
+        _d, _v = _m.home.abbrev, _m.away.abbrev
+        if _d not in forces or _v not in forces:
+            continue
+        _pp = proba(forces[_d] - forces[_v] + adv - fat(_d) + fat(_v), sigma)
+        _dist = distribution(saison, _d, _v, partant.get(_d, (None, 0.0))[1], partant.get(_v, (None, 0.0))[1],
+                             _pp, _d in fatigue, _v in fatigue, _xg)
+        _plus = lambda x: sum(p_ for (a_, b_), p_ in _dist.items() if a_ + b_ > x)
+        buts_prevus.append({"Heure": _m.start_local, "Match": f"{_v} @ {_d}",
+                            "buts_vis": sum(b_ * p_ for (a_, b_), p_ in _dist.items()),
+                            "buts_dom": sum(a_ * p_ for (a_, b_), p_ in _dist.items()),
+                            "Total prévu": sum((a_ + b_) * p_ for (a_, b_), p_ in _dist.items()),
+                            "Plus de 5.5": _plus(5.5), "Plus de 6.5": _plus(6.5),
+                            "Gardiens (vis. / dom.)": f"{partant.get(_v, ('?',))[0] or '?'} / {partant.get(_d, ('?',))[0] or '?'}"})
+    except Exception as _e:
+        print(f"[buts prévus] {_m.away.abbrev} @ {_m.home.abbrev} : {_e}", flush=True)
 if not tot.empty:
     for match, gm in tot.groupby("match"):
         dom, vis = gm["dom"].iloc[0], gm["vis"].iloc[0]
@@ -1209,6 +1229,8 @@ if not cand.empty:
                 c = oddspapi.cote_bet365(_b365, _noms.get(r["sel_brut"], r["sel_brut"]), _noms.get(autre, ""))
             elif r["marche_brut"] == "totals":
                 c = oddspapi.cote_total(_b365, n_dom, n_vis, str(r["sel_brut"]).startswith("Plus"), r["point"])
+            elif r["marche_brut"] == "spreads":
+                c = oddspapi.cote_ecart(_b365, n_dom, n_vis, r["sel_brut"] == dom_, r["point"])
             elif r["marche_brut"] == "prop":
                 c = oddspapi.cote_prop(_b365, n_dom, n_vis, r.get("joueur"), r["Marché"], True, r["point"])
             return c if c is not None else r["Cote mon site"]
@@ -1354,6 +1376,17 @@ with tab_bankroll:
                      hide_index=True, width="stretch")
 
 with tab_paris:
+    if globals().get("buts_prevus"):
+        st.markdown("**🥅 Buts prévus par le modèle**")
+        _bp = pd.DataFrame(buts_prevus)
+        _vue = pd.DataFrame({"Heure": _bp["Heure"], "Match": _bp["Match"],
+                             "Buts (vis. – dom.)": [f"{v:.1f} – {d:.1f}" for v, d in zip(_bp["buts_vis"], _bp["buts_dom"])],
+                             "Total prévu": _bp["Total prévu"], "Plus de 5.5": _bp["Plus de 5.5"],
+                             "Plus de 6.5": _bp["Plus de 6.5"], "Gardiens (vis. / dom.)": _bp["Gardiens (vis. / dom.)"]})
+        st.dataframe(_vue.style.format({"Total prévu": "{:.1f}", "Plus de 5.5": "{:.0%}", "Plus de 6.5": "{:.0%}"}),
+                     hide_index=True, width="stretch")
+        st.caption("Modèle seul (stats, buts attendus MoneyPuck, gardiens, fatigue). Le bot mise seulement si la "
+                   "cote bet365 donne un avantage d'au moins 3 % après mélange avec le marché.")
     if not paris:
         st.info("Pas encore de cotes pour les matchs d'aujourd'hui (ou les matchs ont commencé).")
     else:

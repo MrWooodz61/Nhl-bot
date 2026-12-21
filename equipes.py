@@ -501,6 +501,8 @@ def page(cle: str, get_json, gh_lire, gh_ecrire, secret, sp: str = "NFL"):
                                                     m["nom_vis"] if x == dom else m["nom_dom"])
                     elif marche == "totals":
                         c_op = oddspapi.cote_total(_b365, m["nom_dom"], m["nom_vis"], x == "Plus", pa)
+                    elif marche == "spreads":
+                        c_op = oddspapi.cote_ecart(_b365, m["nom_dom"], m["nom_vis"], x == dom, pt)
                     c_site = c_op if c_op is not None else c_site
                 candidats.append({"Quand": quand, "debut_tri": m["debut"].isoformat(), "Match": match, "Marché": etq, "Sélection": txt, "point": pt,
                                   "Cote": int(best["cote"]), "Book": best["book"], "p_marche": p_m,
