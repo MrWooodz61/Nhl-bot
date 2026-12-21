@@ -654,7 +654,33 @@ def remplacer_picks(bk: pd.DataFrame, nouveaux: list[dict], encore_modifiable,
     if ajouts:
         bk = pd.concat([bk, pd.DataFrame(ajouts)], ignore_index=True)
         change = True
+        notifier(ajouts, fichier)
     return bk, change
+
+
+NTFY_SUJET_DEFAUT = "jeremy-bot-f83b45cf6a2f"   # le « canal » à suivre dans l'app ntfy
+_SPORT_DE = {"bankroll_lnh.csv": "🏒 LNH", "bankroll_nba.csv": "🏀 NBA", "bankroll_nfl.csv": "🏈 NFL",
+             "bankroll_ufc.csv": "🥊 UFC"}
+
+
+def notifier(ajouts: list[dict], fichier: str | None) -> None:
+    """20 déc. : alerte sur le cellulaire de Jérémy (app gratuite « ntfy ») dès que le robot prend un pari,
+    pour qu'il le place sur bet365 avant que la cote bouge. Ne bloque jamais l'app si ça échoue."""
+    try:
+        import requests
+        try:
+            sujet = st.secrets.get("NTFY_SUJET") or NTFY_SUJET_DEFAUT
+        except Exception:
+            sujet = NTFY_SUJET_DEFAUT
+        dec = lambda c: (1 + 100 / -float(c)) if float(c) < 0 else (1 + float(c) / 100)
+        lignes = [f"{d.get('match', '')} · {d.get('selection', '')} · cote {dec(d['cote']):.2f} sur bet365 · "
+                  f"{float(d.get('mise') or 0):.0f} $" for d in ajouts]
+        titre = f"{_SPORT_DE.get(fichier or '', 'Bot')} : {len(ajouts)} nouveau{'x' if len(ajouts) > 1 else ''} pari{'s' if len(ajouts) > 1 else ''}"
+        requests.post(f"https://ntfy.sh/{sujet}", data="\n".join(lignes).encode("utf-8"), timeout=5,
+                      params={"title": titre, "tags": "moneybag", "priority": "high"})
+        print(f"[notif] {titre}", flush=True)
+    except Exception as err:
+        print(f"[notif] échec : {err}", flush=True)
 
 
 CHANGE_IDEE = "Le bot a changé d'idée avant le match"
@@ -689,10 +715,14 @@ def bandeau(txt: str):
 
 
 def us(c):
+    """Cote affichée. 20 déc. : en format DÉCIMAL comme sur bet365 (+174 -> 2,74 ; -120 -> 1,83)."""
     if c is None or pd.isna(c):
         return "—"
-    c = int(c)
-    return f"+{c}" if c > 0 else str(c)
+    c = float(c)
+    if c == 0:
+        return "—"
+    d = 1 + 100 / -c if c < 0 else 1 + c / 100
+    return f"{d:.2f}".replace(".", ",")
 
 
 def explication(marche: str, selection: str) -> tuple[str, str]:
