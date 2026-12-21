@@ -134,11 +134,12 @@ def cotes_props(cle: str, matchs: tuple[tuple[str, str, str, str], ...], _get_js
 
 
 def proba_plus(valeurs: list[float], ligne: float, marche: str = "") -> tuple[float, float]:
-    """(probabilité de dépasser la ligne, moyenne). Écart-type au moins √moyenne (comptes)."""
+    """(probabilité de dépasser la ligne, moyenne). 3.1 : la loi dépend de la stat (voir distributions.py :
+    binomiale négative pour tirs de 3 et rebonds ; normale pour le reste)."""
+    import distributions
     v = np.array(valeurs, dtype=float)
-    mu = float(v.mean())
-    sd = max(float(v.std(ddof=1)) if len(v) > 1 else 0.0, sqrt(max(mu, 0.5)) * 1.1)
-    return 1 - phi((ligne - mu) / sd), mu
+    stat = MARCHES.get(marche, ("PTS", ""))[0]
+    return distributions.proba_plus(v, ligne, stat), float(v.mean())
 
 
 def texte(joueur: str, marche: str, plus: bool, pt: float, mot: str) -> str:
