@@ -116,8 +116,12 @@ def normale_plus(valeurs, ligne: float, plancher_rel: float = 0.0) -> float:
 
 
 # statistique du bot -> loi retenue par la validation
-LOI = {"3PT": "binom_neg", "REB": "binom_neg", "AST": "binom_neg", "PTS": "normale",
-       "REC": "binom_neg", "REC_YDS": "gamma", "RUSH_YDS": "normale", "PASS_YDS": "normale"}
+# Contre-audit (phase 3, bootstrap apparié par match, IC 95 %, valid3/c1_props.py) : on ne change que là où le gain
+# est robuste. Tirs de 3 : Δlog loss −0,0218 [−0,0335 ; −0,0098] ; ligne 0,5 : −0,0144 [−0,0259 ; −0,0022] ;
+# rebonds : −0,0058 [−0,0107 ; −0,0007]. Passes, points, attrapés et verges NFL : gain NON significatif -> on garde
+# la loi normale d'avant (les fonctions binom_neg_plus / gamma_plus restent disponibles pour de futurs tests).
+LOI = {"3PT": "binom_neg", "REB": "binom_neg", "AST": "normale", "PTS": "normale",
+       "REC": "normale", "REC_YDS": "normale", "RUSH_YDS": "normale", "PASS_YDS": "normale"}
 
 
 def proba_plus(valeurs, ligne: float, stat: str, plancher_rel: float = 0.0) -> float:

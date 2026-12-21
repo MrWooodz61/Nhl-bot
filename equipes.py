@@ -61,6 +61,10 @@ def norm(s: str) -> str:
 # Estimé sur 4175 matchs 2010-2025 (nflverse games.csv, écart prévu = ligne du marché, sigma 13,5).
 # Validé hors échantillon (valid/v4_nfl.py : estimé sur 2010-2019, testé sur 2020-2025, 23 413 lignes) :
 # log loss 0,68287 (normale) -> 0,68213 ; Brier 0,24489 -> 0,24452.
+# Contre-audit (phase 3) : avec un bootstrap apparié PAR MATCH (valid3/c3_nfl.py), le gain n'est pas significatif :
+# Δlog loss −0,0007 [IC95 −0,0028 ; +0,0012], aucune saison ni aucun type d'écart significatif.
+# -> désactivé (loi normale d'avant). Gardé ici pour un futur test avec plus de données.
+NOMBRES_CLES_NFL = False
 MULT_ECART_NFL = [0.124, 0.831, 0.836, 2.753, 0.972, 0.79, 1.324, 1.81, 0.888, 0.341, 1.198, 0.509, 0.452, 0.634,
                   1.45, 0.517, 0.808, 1.166, 0.923, 0.476, 0.907, 1.227, 0.576, 0.767, 1.44, 0.943, 0.787, 0.986,
                   1.708, 0.782, 0.753]
@@ -499,7 +503,8 @@ def page(cle: str, get_json, gh_lire, gh_ecrire, secret, sp: str = "NFL"):
                 elif marche == "spreads":
                     pt = float(best["point"])
                     m_eq = marge if x == dom else -marge
-                    p_mod = proba_ecart_nfl(m_eq, pt, sigma) if sp == "NFL" else phi((m_eq + pt) / sigma)
+                    p_mod = proba_ecart_nfl(m_eq, pt, sigma) if (sp == "NFL" and NOMBRES_CLES_NFL) \
+                        else phi((m_eq + pt) / sigma)
                     etq, txt = "Écart", f"{x} {pt:+g}"
                 else:
                     pt = pa

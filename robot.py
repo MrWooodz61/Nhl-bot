@@ -46,7 +46,7 @@ def debuts(sport: str, maintenant: datetime) -> list[datetime] | None:
     return out
 
 
-ECART_MIN = 8   # deux passages à moins de 8 min d'intervalle = doublon (ex. cron-job.org + cron GitHub de secours)
+ECART_MIN = 10  # tranche de 10 minutes : un seul passage par tranche (cron-job.org + cron GitHub de secours)
 
 
 def autre_passage_recent() -> bool:
@@ -62,11 +62,14 @@ def autre_passage_recent() -> bool:
             runs = json.load(r).get("workflow_runs", [])
         mien = next((x for x in runs if str(x.get("id")) == str(moi)), None)
         t_moi = datetime.fromisoformat(mien["created_at"].replace("Z", "+00:00")) if mien else datetime.now(timezone.utc)
+        # phase 3 : doublon = une autre exécution démarrée AVANT moi dans la MÊME tranche de 10 minutes.
+        # (avant : « moins de 8 min » pouvait faire sauter le passage complet de :00 si un passage avait eu lieu à :53)
+        tranche = lambda t: (t.replace(second=0, microsecond=0) - timedelta(minutes=t.minute % 10))
         for x in runs:
             if str(x.get("id")) == str(moi) or x.get("conclusion") in ("cancelled", "skipped"):
                 continue
             t = datetime.fromisoformat(str(x["created_at"]).replace("Z", "+00:00"))
-            if timedelta(0) <= t_moi - t < timedelta(minutes=ECART_MIN):
+            if t <= t_moi and tranche(t) == tranche(t_moi):
                 return True
     except Exception as err:
         print(f"anti-doublon : API GitHub muette ({err})", flush=True)
@@ -78,7 +81,7 @@ def a_ouvrir(maintenant: datetime | None = None) -> list[str]:
     maintenant = maintenant or datetime.now(timezone.utc)
     local = maintenant.astimezone(TZ)
     if os.environ.get("FORCER") != "1" and autre_passage_recent():
-        print(f"{local:%H:%M} : un autre passage du robot a commencé il y a moins de {ECART_MIN} min -> rien (anti-doublon)",
+        print(f"{local:%H:%M} : un autre passage du robot a commencé dans la même tranche de {ECART_MIN} min -> rien (anti-doublon)",
               flush=True)
         return []
     # 3.1 : fenêtre de 10 min (réveil aux 10 min) -> UN SEUL passage complet par heure fixe

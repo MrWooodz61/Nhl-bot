@@ -152,7 +152,7 @@ ESTIMEE_TXT = "cote estimée (pas une vraie cote bet365)"
 # 3.1 : MODE DES COTES
 #  "A" = strict : aucune nouvelle mise sans vraie cote bet365 (les candidats vont seulement dans les suivis)
 #  "B" = expérimental : les paris à cote estimée sont pris, mais marqués « estimée » et analysés à part
-MODE_COTES = "B"
+MODE_COTES = "A"     # phase 3 : mode STRICT par défaut (demande de Jérémy). « B » : secret MODE_COTES = "B"
 
 
 def mode_cotes() -> str:

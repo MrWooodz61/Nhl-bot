@@ -197,9 +197,14 @@ def nba_avance(jour: date) -> dict:
         return {}
 
 
+RYTHME_NBA = 99.0   # possessions par équipe par 48 min (ordre de grandeur de la ligue ; non mesuré par le bot)
+
+
 def valeur_joueur_nba(a: dict) -> float:
-    """Points d'écart par match qu'un joueur apporte au-dessus d'un remplaçant."""
-    return max(0.0, a["BPM"] - NIVEAU_REMPLACANT) * a["MPG"] / 48.0
+    """Points d'écart par match qu'un joueur apporte au-dessus d'un remplaçant.
+    Le BPM est en points par 100 POSSESSIONS : × (minutes / 48) × (possessions par match / 100).
+    EXPÉRIMENTAL : pas validé (il faudrait des matchs avec/sans le joueur et les cotes du marché)."""
+    return max(0.0, a["BPM"] - NIVEAU_REMPLACANT) * (a["MPG"] / 48.0) * (RYTHME_NBA / 100.0)
 
 
 def penalite_nba_bpm(blesses: list[tuple[str, str]], avance: dict, matchs_equipe: int) -> tuple[float, list[str]]:
