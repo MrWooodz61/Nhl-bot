@@ -601,6 +601,118 @@ def page_suivis(bk: pd.DataFrame, icone: str) -> None:
             carte_resultat(r, icone)
 
 
+def _decimale(c) -> float | None:
+    try:
+        c = float(c)
+    except (TypeError, ValueError):
+        return None
+    if c != c or c == 0:
+        return None
+    return 1 + c / 100 if c > 0 else 1 + 100 / -c
+
+
+def _argent(x: float, signe: bool = False) -> str:
+    s = f"{x:+,.2f}" if signe else f"{x:,.2f}"
+    return s.replace(",", " ").replace(".", ",") + " $"
+
+
+def tableau_dollars(tout: pd.DataFrame, aujourdhui: str) -> tuple[pd.DataFrame, dict]:
+    """21 déc. (demande de Jérémy) : chaque vrai pari en dollars : misé, retour, profit. Sans les suivis ni les
+    retirés. Les paris en attente sont montrés avec le retour POSSIBLE, mais ne comptent pas dans le profit."""
+    if tout is None or tout.empty or "statut" not in tout:
+        return pd.DataFrame(), {}
+    t = tout[~tout["statut"].astype(str).str.startswith(("Suivi", "Retiré"))].copy()
+    lignes = []
+    for _, r in t.iterrows():
+        st_ = str(r["statut"])
+        mise = float(r.get("mise") or 0.0)
+        dec = _decimale(r.get("cote"))
+        gain = float(r.get("gain") or 0.0) if str(r.get("gain")) != "nan" else 0.0
+        if st_ == "Gagné":
+            res, retour, profit = "✅ Gagné", mise + gain, gain
+        elif st_ == "Perdu":
+            res, retour, profit = "❌ Perdu", 0.0, -mise
+        elif st_ == "Remboursé":
+            res, retour, profit = "↩️ Remboursé", mise, 0.0
+        else:
+            res, retour, profit = "⏳ En attente", None, None
+        sport = str(r.get("sport", "") or "")
+        lignes.append({"Date": str(r.get("date", ""))[:10], "Sport": sport,
+                       "Pari": f"{sport[:2].strip()} {r.get('match', '')} · {r.get('selection', '')}".strip(),
+                       "Cote": f"{dec:.2f}".replace(".", ",") if dec else "—", "Misé": mise, "Résultat": res,
+                       "Retour": retour, "Profit": profit,
+                       "Si ça passe": round(mise * dec, 2) if (res == "⏳ En attente" and dec) else None})
+    df = pd.DataFrame(lignes)
+    if df.empty:
+        return df, {}
+    regle = df[df["Profit"].notna()]
+    att = df[df["Résultat"] == "⏳ En attente"]
+    tot = {"mise": float(regle["Misé"].sum()), "retour": float(regle["Retour"].sum()),
+           "profit": float(regle["Profit"].sum()), "n_regle": len(regle),
+           "en_jeu": float(att["Misé"].sum()), "possible": float(att["Si ça passe"].fillna(0).sum()), "n_att": len(att)}
+    return df.sort_values(["Date"], ascending=False, kind="stable"), tot
+
+
+def bankrolls(df: pd.DataFrame, sports: list[str], depart: float) -> list[tuple[str, float, float]]:
+    """(sport, bankroll actuelle, variation) : départ + profit des paris RÉGLÉS de ce sport."""
+    out = []
+    for s in sports:
+        p = float(df.loc[(df["Sport"] == s) & df["Profit"].notna(), "Profit"].sum()) if not df.empty else 0.0
+        out.append((s, depart + p, p))
+    return out
+
+
+def paris_en_dollars(tout: pd.DataFrame, aujourdhui: str, bankroll_depart: float | None = None,
+                     sports: list[str] | None = None) -> None:
+    """Section « Mes paris en dollars » du Bilan, avec la bankroll de chaque sport en haut."""
+    df, _ = tableau_dollars(tout, aujourdhui)
+    if bankroll_depart is not None and sports:
+        st.markdown("### 🏦 Ma bankroll")
+        br = bankrolls(df, sports, bankroll_depart)
+        stats([(s, _argent(v), VERT if p > 0 else ROUGE if p < 0 else None) for s, v, p in br])
+        tot_v, tot_p = sum(v for _, v, _ in br), sum(p for _, _, p in br)
+        stats([(f"Total des {len(br)} sports (départ {_argent(bankroll_depart * len(br))})", _argent(tot_v),
+                VERT if tot_p > 0 else ROUGE if tot_p < 0 else None)])
+        st.caption(f"Chaque sport a commencé à {_argent(bankroll_depart)} le 20 déc. Seuls les paris réglés comptent.")
+    st.markdown("### 💵 Mes paris en dollars")
+    if df.empty:
+        st.caption("Aucun pari pour l'instant.")
+        return
+    c1, c2 = st.columns(2)
+    periode = c1.selectbox("Période", ["Depuis le début", "Cette semaine", "Aujourd'hui"], key="dollars_periode")
+    sports = ["Tous les sports"] + sorted(df["Sport"].dropna().unique().tolist())
+    choix = c2.selectbox("Sport", sports, key="dollars_sport")
+    j = pd.to_datetime(aujourdhui)
+    d = pd.to_datetime(df["Date"], errors="coerce")
+    if periode == "Aujourd'hui":
+        df = df[d.dt.date == j.date()]
+    elif periode == "Cette semaine":
+        df = df[d >= j - pd.Timedelta(days=6)]
+    if choix != "Tous les sports":
+        df = df[df["Sport"] == choix]
+    if df.empty:
+        st.caption("Aucun pari pour cette période.")
+        return
+    regle = df[df["Profit"].notna()]
+    p = float(regle["Profit"].sum())
+    stats([("Total misé", _argent(float(regle["Misé"].sum())), None),
+           ("Total retour", _argent(float(regle["Retour"].sum())), None),
+           ("Profit net", _argent(p, True), VERT if p > 0 else ROUGE if p < 0 else None)])
+    att = df[df["Résultat"] == "⏳ En attente"]
+    if len(att):
+        st.caption(f"⏳ {len(att)} pari(s) en attente : {_argent(float(att['Misé'].sum()))} en jeu, jusqu'à "
+                   f"{_argent(float(att['Si ça passe'].fillna(0).sum()))} de retour si tout passe "
+                   "(pas compté dans le profit tant que ce n'est pas réglé).")
+    vue = df.assign(**{
+        "Misé": df["Misé"].map(_argent),
+        "Retour": [(_argent(r) if r == r and r is not None else (f"({_argent(s)} si ça passe)" if s == s and s is not None else "—"))
+                   for r, s in zip(df["Retour"], df["Si ça passe"])],
+        "Profit": [(_argent(x, True) if x == x and x is not None else "—") for x in df["Profit"]]})
+    st.dataframe(vue[["Date", "Pari", "Cote", "Misé", "Résultat", "Retour", "Profit"]], hide_index=True,
+                 width="stretch")
+    st.caption("Retour = ce que bet365 te remet (ta mise + le gain). Profit = retour − mise. Argent fictif.")
+
+
 def historique_par_jour(tout: pd.DataFrame) -> None:
     """📅 Tous tes paris d'une journée : une section par sport, puis le total de la journée."""
     if tout is None or tout.empty or "statut" not in tout:

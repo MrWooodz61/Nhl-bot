@@ -845,6 +845,11 @@ if sport == "📊 Bilan":
                        "Profit": f"{gain_ / ui.VALEUR_UNITE:+.1f} u ({gain_:+.0f} $)",
                        "ROI": f"{gain_ / mise_:+.1%}" if mise_ else "—",
                        "CLV": (lambda c: f"{c[0]:+.1%} ({c[1]}/{c[2]})" if c[2] else "—")(ui.clv(fini_))})
+    ui.paris_en_dollars(pd.concat(morceaux, ignore_index=True) if morceaux else pd.DataFrame(),
+                        aujourdhui.isoformat(), bankroll_depart=BANKROLL_DEPART if _seul_v2 else None,
+                        sports=list(fichiers))
+    _avance = st.expander("📈 Détails avancés (par sport, par type, suivis, historique)", expanded=False)
+    _avance.__enter__()
     ui.bandeau("Bilan des 4 sports ensemble. Chaque sport a aussi son onglet Résultats.")
     if morceaux:   # ligne Total : les 4 sports additionnés
         t_ = pd.concat(morceaux, ignore_index=True)
@@ -901,6 +906,7 @@ if sport == "📊 Bilan":
     ui.historique_par_jour(tout)
     st.markdown("**Tous les sports**")
     ui.page_resultats(ui.sans_suivis(tout), "📊", secret("GITHUB_TOKEN") is not None, BANKROLL_DEPART)
+    _avance.__exit__(None, None, None)
     st.stop()
 if sport != "🏒 LNH":
     if not cle:
