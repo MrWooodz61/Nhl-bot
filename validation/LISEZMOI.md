@@ -26,3 +26,10 @@ pénalité des absents NBA (BPM), poids marché/modèle (probabilités enregistr
 | NFL nombres clés (par match) | −0,0007 [−0,0028 ; +0,0012] | désactivé |
 
 Scripts : phase3_c1_props.py, phase3_c2_nhl.py, phase3_c3_nfl.py (+ boot.py).
+
+## Audit final (20 déc. soir)
+- `audit_a1_poids_nfl.py` : poids marché/modèle NFL sur 3617 matchs 2012-2026 (moneylines nfldata, réplique ridge sans EPA ni QB).
+  Tout poids du modèle fait PIRE que 100 % marché : 90/10 Δ +0,0007 [+0,0000 ; +0,0014], 75/25 Δ +0,0027 [+0,0010 ; +0,0044].
+  Paris simulés (edge 3-12 %) : poids 35 % -> ROI −7,8 % [−14,5 ; −0,6]. -> bonus +10 % retiré.
+- Écart-type NFL intra-échantillon trop petit (médiane 10,9) -> plancher 13,5.
+- Clé anti-doublon avec la date (match revanche), suivi devenu pari compté une fois dans les stats.
