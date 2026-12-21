@@ -43,30 +43,30 @@ date,date_espn,match,marche,selection,point,cote,mise,statut,gain,joueur,stat,co
 2026-12-19,20261220,LAL @ DEN,Prop,DeMar DeRozan · plus de 0.5 tirs de 3,0.5,230,5.0,Perdu,-5.0,DeMar DeRozan,player_threes,230.0,230.0,,2026-12-19 20:29,v2
 2026-12-19,20261220,LAL @ DEN,Prop,Ziaire Williams · plus de 1.5 tirs de 3,1.5,-112,5.0,Gagné,4.46,Ziaire Williams,player_threes,-112.0,-112.0,,2026-12-19 20:29,v2
 2026-12-20,20261221,SA @ NO,Prop,Zion Williamson · plus de 0.5 tirs de 3,0.5,185,5.0,Retiré,0.0,Zion Williamson,player_threes,185.0,190.0,retiré par le bot avant le match (2026-12-20 14:29),2026-12-20 00:03,v2
-2026-12-20,20261220,SAC @ MIA,Prop,Maxime Raynaud · plus de 0.5 tirs de 3,0.5,350,10.0,Suivi,0.0,Maxime Raynaud,player_threes,350.0,350.0,"suivi seulement, pas misé",2026-12-20 00:03,v2
+2026-12-20,20261220,SAC @ MIA,Prop,Maxime Raynaud · plus de 0.5 tirs de 3,0.5,350,10.0,Suivi · Perdu,-10.0,Maxime Raynaud,player_threes,350.0,350.0,"suivi seulement, pas misé",2026-12-20 00:03,v2
 2026-12-20,20261221,DET @ BOS,Prop,Neemias Queta · plus de 0.5 tirs de 3,0.5,263,10.0,Suivi,0.0,Neemias Queta,player_threes,263.0,263.0,"suivi seulement, pas misé",2026-12-20 00:03,v2
 2026-12-20,20261220,HOU @ TOR,Prop,Tari Eason · plus de 1.5 passes,1.5,152,10.0,Suivi · Gagné,15.2,Tari Eason,player_assists,152.0,152.0,"suivi seulement, pas misé",2026-12-20 00:03,v2
-2026-12-20,20261220,UTAH @ CLE,Prop,Jusuf Nurkic · plus de 5.5 passes,5.5,111,10.0,Suivi,0.0,Jusuf Nurkic,player_assists,111.0,111.0,"suivi seulement, pas misé",2026-12-20 00:03,v2
+2026-12-20,20261220,UTAH @ CLE,Prop,Jusuf Nurkic · plus de 5.5 passes,5.5,111,10.0,Suivi · Gagné,11.1,Jusuf Nurkic,player_assists,111.0,111.0,"suivi seulement, pas misé",2026-12-20 00:03,v2
 2026-12-20,20261220,HOU @ TOR,Prop,Amen Thompson · plus de 0.5 tirs de 3,0.5,120,10.0,Suivi · Gagné,12.0,Amen Thompson,player_threes,120.0,120.0,"suivi seulement, pas misé",2026-12-20 00:03,v2
 2026-12-20,20261220,HOU @ TOR,Prop,Tari Eason · plus de 1.5 passes,1.5,153,5.0,Gagné,7.65,Tari Eason,player_assists,153.0,152.0,,2026-12-20 00:49,v2
 2026-12-20,20261221,OKC @ ATL,Total,Plus de 228.5,228.5,130,10.0,Retiré,0.0,,,130.0,130.0,retiré par le bot avant le match (2026-12-20 15:40),2026-12-20 14:29,v2
 2026-12-20,20261221,GS @ MIL,Gagnant,MIL,,175,5.0,En attente,0.0,,,175.0,175.0,,2026-12-20 14:29,v2
 2026-12-20,20261221,DET @ BOS,Prop,Daniss Jenkins · plus de 2.5 tirs de 3,2.5,130,10.0,En attente,0.0,Daniss Jenkins,player_threes,130.0,130.0,,2026-12-20 15:40,v2
-2026-12-20,20261221,SA @ NO,Prop,Yves Missi · plus de 6.5 rebonds,6.5,140,10.0,En attente,0.0,Yves Missi,player_rebounds,140.0,140.0,,2026-12-20 16:46,v3
-2026-12-20,20261220,SAC @ MIA,Prop,Precious Achiuwa · moins de 7.5 rebonds,7.5,-111,10.0,En attente,0.0,Precious Achiuwa,player_rebounds,-111.0,-111.0,,2026-12-20 16:46,v3
+2026-12-20,20261221,SA @ NO,Prop,Yves Missi · plus de 6.5 rebonds,6.5,140,10.0,Gagné,14.0,Yves Missi,player_rebounds,140.0,140.0,,2026-12-20 16:46,v3
+2026-12-20,20261220,SAC @ MIA,Prop,Precious Achiuwa · moins de 7.5 rebonds,7.5,-111,10.0,Gagné,9.01,Precious Achiuwa,player_rebounds,-111.0,-111.0,,2026-12-20 16:46,v3
 2026-12-20,20261220,UTAH @ CLE,Prop,Meleek Thomas · plus de 2.5 rebonds,2.5,150,10.0,Retiré,0.0,Meleek Thomas,player_rebounds,150.0,150.0,retiré par le bot avant le match (2026-12-20 17:00),2026-12-20 16:46,v3
-2026-12-20,20261221,OKC @ ATL,Prop,Kingston Flemings · moins de 3.5 rebonds,3.5,122,15.0,En attente,0.0,Kingston Flemings,player_rebounds,122.0,122.0,,2026-12-20 16:46,v3
+2026-12-20,20261221,OKC @ ATL,Prop,Kingston Flemings · moins de 3.5 rebonds,3.5,122,15.0,Perdu,-15.0,Kingston Flemings,player_rebounds,122.0,122.0,,2026-12-20 16:46,v3
 2026-12-20,20261221,DET @ BOS,Prop,Neemias Queta · plus de 0.5 tirs de 3,0.5,250,5.0,En attente,0.0,Neemias Queta,player_threes,250.0,250.0,,2026-12-20 16:46,v3
-2026-12-20,20261220,SAC @ MIA,Prop,Domantas Sabonis · plus de 0.5 tirs de 3,0.5,350,10.0,Suivi,0.0,Domantas Sabonis,player_threes,350.0,350.0,"suivi seulement, pas misé",2026-12-20 16:46,v3
+2026-12-20,20261220,SAC @ MIA,Prop,Domantas Sabonis · plus de 0.5 tirs de 3,0.5,350,10.0,Suivi · Perdu,-10.0,Domantas Sabonis,player_threes,350.0,350.0,"suivi seulement, pas misé",2026-12-20 16:46,v3
 2026-12-20,20261221,DET @ BOS,Prop,John Collins · plus de 12.5 points,12.5,102,10.0,Suivi,0.0,John Collins,player_points,102.0,102.0,"suivi seulement, pas misé",2026-12-20 16:46,v3
-2026-12-20,20261221,OKC @ ATL,Prop,Shai Gilgeous-Alexander · plus de 1.5 tirs de 3,1.5,-147,10.0,Suivi,0.0,Shai Gilgeous-Alexander,player_threes,-147.0,-147.0,"suivi seulement, pas misé",2026-12-20 16:46,v3
-2026-12-20,20261221,OKC @ ATL,Prop,Onyeka Okongwu · plus de 2.5 passes,2.5,102,10.0,Suivi,0.0,Onyeka Okongwu,player_assists,102.0,102.0,"suivi seulement, pas misé",2026-12-20 16:46,v3
-2026-12-20,20261220,SAC @ MIA,Prop,Bobby Portis · moins de 4.5 rebonds,4.5,115,15.0,En attente,0.0,Bobby Portis,player_rebounds,115.0,115.0,,2026-12-20 17:00,v3
+2026-12-20,20261221,OKC @ ATL,Prop,Shai Gilgeous-Alexander · plus de 1.5 tirs de 3,1.5,-147,10.0,Suivi · Perdu,-10.0,Shai Gilgeous-Alexander,player_threes,-147.0,-147.0,"suivi seulement, pas misé",2026-12-20 16:46,v3
+2026-12-20,20261221,OKC @ ATL,Prop,Onyeka Okongwu · plus de 2.5 passes,2.5,102,10.0,Suivi · Gagné,10.2,Onyeka Okongwu,player_assists,102.0,102.0,"suivi seulement, pas misé",2026-12-20 16:46,v3
+2026-12-20,20261220,SAC @ MIA,Prop,Bobby Portis · moins de 4.5 rebonds,4.5,115,15.0,Perdu,-15.0,Bobby Portis,player_rebounds,115.0,115.0,,2026-12-20 17:00,v3
 2026-12-20,20261221,GS @ MIL,Prop,Tyler Herro · moins de 2.5 tirs de 3,2.5,130,10.0,En attente,0.0,Tyler Herro,player_threes,130.0,130.0,,2026-12-20 17:00,v3
 2026-12-20,20261221,DET @ BOS,Prop,Isaiah Joe · plus de 14.5 points,14.5,105,15.0,En attente,0.0,Isaiah Joe,player_points,105.0,105.0,,2026-12-20 17:00,v3
-2026-12-20,20261221,OKC @ ATL,Prop,Jared McCain · moins de 3.5 rebonds,3.5,-141,15.0,En attente,0.0,Jared McCain,player_rebounds,-141.0,-141.0,,2026-12-20 17:00,v3
-2026-12-20,20261220,UTAH @ CLE,Prop,James Harden · plus de 19.5 points,19.5,115,10.0,En attente,0.0,James Harden,player_points,115.0,115.0,,2026-12-20 17:00,v3
+2026-12-20,20261221,OKC @ ATL,Prop,Jared McCain · moins de 3.5 rebonds,3.5,-141,15.0,Gagné,10.64,Jared McCain,player_rebounds,-141.0,-141.0,,2026-12-20 17:00,v3
+2026-12-20,20261220,UTAH @ CLE,Prop,James Harden · plus de 19.5 points,19.5,115,10.0,Gagné,11.5,James Harden,player_points,115.0,115.0,,2026-12-20 17:00,v3
 2026-12-20,20261221,GS @ MIL,Prop,De'Anthony Melton · moins de 1.5 tirs de 3,1.5,135,5.0,En attente,0.0,De'Anthony Melton,player_threes,135.0,135.0,,2026-12-20 17:00,v3
-2026-12-20,20261220,SAC @ MIA,Prop,Andrew Wiggins · plus de 1.5 passes,1.5,150,10.0,Suivi,0.0,Andrew Wiggins,player_assists,150.0,150.0,"suivi seulement, pas misé",2026-12-20 17:00,v3
-2026-12-20,20261220,UTAH @ CLE,Prop,Meleek Thomas · plus de 2.5 rebonds,2.5,150,10.0,En attente,0.0,Meleek Thomas,player_rebounds,150.0,150.0,,2026-12-20 17:57,v3
-2026-12-20,20261221,SA @ NO,Prop,Herbert Jones · plus de 2.5 rebonds,2.5,120,15.0,En attente,0.0,Herbert Jones,player_rebounds,120.0,120.0,,2026-12-20 17:57,v3
+2026-12-20,20261220,SAC @ MIA,Prop,Andrew Wiggins · plus de 1.5 passes,1.5,150,10.0,Suivi · Remboursé,0.0,Andrew Wiggins,player_assists,150.0,150.0,"suivi seulement, pas misé",2026-12-20 17:00,v3
+2026-12-20,20261220,UTAH @ CLE,Prop,Meleek Thomas · plus de 2.5 rebonds,2.5,150,10.0,Perdu,-10.0,Meleek Thomas,player_rebounds,150.0,150.0,,2026-12-20 17:57,v3
+2026-12-20,20261221,SA @ NO,Prop,Herbert Jones · plus de 2.5 rebonds,2.5,120,15.0,Perdu,-15.0,Herbert Jones,player_rebounds,120.0,120.0,,2026-12-20 17:57,v3
