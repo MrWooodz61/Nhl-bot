@@ -451,8 +451,8 @@ def page(cle: str, get_json, gh_lire, gh_ecrire, secret, sp: str = "NFL"):
         c = cts[cts["match"] == match] if not cts.empty else pd.DataFrame()
         if c.empty:
             continue
-        principale = ui.ligne_principale(c[c["marche"] != "h2h"]) if (c["marche"] != "h2h").any() else {}
-        for (marche, pa), gp in c.assign(pa=c["point"].abs().fillna(0)).groupby(["marche", "pa"]):
+        principale = ui.ligne_principale(c[c["marche"] != "h2h"], dom) if (c["marche"] != "h2h").any() else {}
+        for (marche, pa), gp in c.assign(pa=ui.cle_ligne(c.fillna({"point": 0}), dom)).groupby(["marche", "pa"]):
             sels = sorted(gp["sel"].unique())
             if len(sels) != 2:
                 continue
@@ -461,7 +461,7 @@ def page(cle: str, get_json, gh_lire, gh_ecrire, secret, sp: str = "NFL"):
             # garde-fou : une ligne loin du match complet = total d'équipe ou de demie, pas comparable
             if marche == "totals" and abs(pa - total_att) > 0.2 * total_att:
                 continue
-            if marche == "spreads" and abs(pa - abs(marge)) > max(10.0, 0.6 * abs(marge)):
+            if marche == "spreads" and abs(abs(pa) - abs(marge)) > max(10.0, 0.6 * abs(marge)):
                 continue
             pm = {x: [] for x in sels}
             for _, gb in gp.groupby("book"):

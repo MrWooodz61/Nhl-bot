@@ -816,12 +816,12 @@ if sport == "📊 Bilan":
     # Bilan des 4 sports ensemble : misé, profit, ROI, réussite
     fichiers = {"🏒 LNH": "bankroll_lnh.csv", "🏈 NFL": "bankroll_nfl.csv",
                 "🏀 NBA": "bankroll_nba.csv", "🥊 UFC": "bankroll_ufc.csv"}
-    _vue = st.radio("Quels paris?", ["Depuis le nouveau départ (20 déc.)", "Archives : tout l'historique"], horizontal=True,
-                    label_visibility="collapsed")
-    _seul_v2 = _vue.startswith("Depuis")
-    if _seul_v2:
-        st.caption("Nouveau départ à 1000 $ le 20 décembre : tous les paris qui passent les filtres (max 2 par match, "
-                   "1 par joueur), 5 % d'avantage si la cote bet365 est estimée. Les anciens paris sont dans les archives.")
+    # 21 déc. : phrase d'accueil pour quelqu'un qui découvre l'app ; le choix « archives » descend dans les détails
+    ui.bandeau("💡 Argent fictif. Le bot commence à 1 000 $ par sport (depuis le 20 déc.) et mise seulement quand il "
+               "voit un avantage avec une vraie cote bet365. Ici : ce qu'il reste dans chaque bankroll, puis chaque pari en dollars.")
+    _VUES = ["Depuis le nouveau départ (20 déc.)", "Archives : tout l'historique"]
+    _vue = st.session_state.get("bilan_vue", _VUES[0])
+    _seul_v2 = str(_vue).startswith("Depuis")
     morceaux, lignes = [], []
     for nom, f in fichiers.items():
         b, _ = gh_lire(f)
@@ -841,8 +841,8 @@ if sport == "📊 Bilan":
         gain_ = b[b["statut"].isin(["Gagné", "Perdu", "Remboursé"])]["gain"].astype(float).sum()
         lignes.append({"Sport": nom, "Fiche": f"{(fini_['statut'] == 'Gagné').sum()}-{(fini_['statut'] == 'Perdu').sum()}",
                        "Réussite": f"{(fini_['statut'] == 'Gagné').mean():.0%}" if len(fini_) else "—",
-                       "Misé": f"{mise_ / ui.VALEUR_UNITE:g} u ({mise_:.0f} $)",
-                       "Profit": f"{gain_ / ui.VALEUR_UNITE:+.1f} u ({gain_:+.0f} $)",
+                       "Misé": f"{mise_:.0f} $",
+                       "Profit": f"{gain_:+.2f} $".replace(".", ","),
                        "ROI": f"{gain_ / mise_:+.1%}" if mise_ else "—",
                        "CLV": (lambda c: f"{c[0]:+.1%} ({c[1]}/{c[2]})" if c[2] else "—")(ui.clv(fini_))})
     ui.paris_en_dollars(pd.concat(morceaux, ignore_index=True) if morceaux else pd.DataFrame(),
@@ -850,6 +850,10 @@ if sport == "📊 Bilan":
                         sports=list(fichiers))
     _avance = st.expander("📈 Détails avancés (par sport, par type, suivis, historique)", expanded=False)
     _avance.__enter__()
+    st.radio("Quels paris?", _VUES, horizontal=True, key="bilan_vue")
+    if _seul_v2:
+        st.caption("Depuis le nouveau départ à 1000 $ le 20 décembre : tous les paris qui passent les filtres (max 2 par "
+                   "match, 1 par joueur), seulement avec une vraie cote bet365. Les anciens paris sont dans les archives.")
     ui.bandeau("Bilan des 4 sports ensemble. Chaque sport a aussi son onglet Résultats.")
     if morceaux:   # ligne Total : les 4 sports additionnés
         t_ = pd.concat(morceaux, ignore_index=True)
@@ -858,8 +862,8 @@ if sport == "📊 Bilan":
         g_ = t_[t_["statut"].isin(["Gagné", "Perdu", "Remboursé"])]["gain"].astype(float).sum()
         lignes.append({"Sport": "TOTAL", "Fiche": f"{(f_['statut'] == 'Gagné').sum()}-{(f_['statut'] == 'Perdu').sum()}",
                        "Réussite": f"{(f_['statut'] == 'Gagné').mean():.0%}" if len(f_) else "—",
-                       "Misé": f"{m_ / ui.VALEUR_UNITE:g} u ({m_:.0f} $)",
-                       "Profit": f"{g_ / ui.VALEUR_UNITE:+.1f} u ({g_:+.0f} $)",
+                       "Misé": f"{m_:.0f} $",
+                       "Profit": f"{g_:+.2f} $".replace(".", ","),
                        "ROI": f"{g_ / m_:+.1%}" if m_ else "—",
                        "CLV": (lambda c: f"{c[0]:+.1%} ({c[1]}/{c[2]})" if c[2] else "—")(ui.clv(f_))})
     if lignes:
@@ -890,7 +894,7 @@ if sport == "📊 Bilan":
             m_ = f_["mise"].astype(float).sum()
             g_ = d[d["statut"].isin(["Gagné", "Perdu", "Remboursé"])]["gain"].astype(float).sum()
             lignes_t.append({"Type": tp, "Fiche": f"{(f_['statut'] == 'Gagné').sum()}-{(f_['statut'] == 'Perdu').sum()}",
-                             "Misé": f"{m_ / ui.VALEUR_UNITE:g} u", "Profit": f"{g_ / ui.VALEUR_UNITE:+.1f} u",
+                             "Misé": f"{m_:.0f} $", "Profit": f"{g_:+.2f} $".replace(".", ","),
                              "ROI": f"{g_ / m_:+.1%}" if m_ else "—",
                              "CLV": (lambda c: f"{c[0]:+.1%} ({c[1]}/{c[2]})" if c[2] else "—")(ui.clv(f_))})
         if lignes_t:
@@ -1124,8 +1128,8 @@ if not tot.empty:
         dist = distribution(saison, dom, vis, partant.get(dom, (None, 0.0))[1], partant.get(vis, (None, 0.0))[1], p_prol,
                             dom in fatigue, vis in fatigue, _xg)
         total_prevu = sum((a + b) * v for (a, b), v in dist.items())
-        principale = ui.ligne_principale(gm)
-        for (marche, pa), gp in gm.assign(pa=gm["point"].abs()).groupby(["marche", "pa"]):
+        principale = ui.ligne_principale(gm, dom)
+        for (marche, pa), gp in gm.assign(pa=ui.cle_ligne(gm, dom)).groupby(["marche", "pa"]):
             sels = sorted(gp["sel"].unique())
             if len(sels) != 2:
                 continue
@@ -1134,7 +1138,7 @@ if not tot.empty:
             # garde-fou : une ligne loin du match complet = total d'équipe ou de période, pas comparable
             if marche == "totals" and abs(pa - total_prevu) > 2.0:
                 continue
-            if marche == "spreads" and not 1.0 <= pa <= 3.0:
+            if marche == "spreads" and not 1.0 <= abs(pa) <= 3.0:
                 continue
             pm = {x: [] for x in sels}
             for _, gb in gp.groupby("book"):

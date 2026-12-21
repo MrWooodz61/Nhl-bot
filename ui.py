@@ -446,12 +446,25 @@ def ajouter_suivis(bk: pd.DataFrame, suivis: list[dict], encore_modifiable,
     return pd.concat([bk, pd.DataFrame(ajouts)], ignore_index=True), True
 
 
-def ligne_principale(gm: pd.DataFrame) -> dict:
+def cle_ligne(df: pd.DataFrame, dom: str | None = None) -> pd.Series:
+    """Clé qui regroupe les DEUX côtés d'une même ligne.
+    Totaux : |ligne| (Plus 6.5 / Moins 6.5). Écarts : le handicap du DOMICILE (dom −1.5 et vis +1.5 -> −1.5).
+    21 déc. : avant, les écarts étaient groupés par |ligne|, donc « STL −1.5 » (ligne alternative) et
+    « FLA −1.5 » formaient un faux marché, ce qui faussait les chances du marché (pari FLA −1.5 du 21 déc.)."""
+    pa = df["point"].abs()
+    if dom is None or "sel" not in df:
+        return pa
+    ecart = df["marche"].astype(str) == "spreads"
+    signe = np.where(df["sel"].astype(str) == str(dom), 1.0, -1.0)
+    return pd.Series(np.where(ecart, df["point"].astype(float) * signe, pa), index=df.index)
+
+
+def ligne_principale(gm: pd.DataFrame, dom: str | None = None) -> dict:
     """{marché: ligne principale} pour un match. PropLine mélange parfois, sous « totals », le total du
     match, les totaux d'équipe et des lignes alternatives (ex. « Plus de 4.5 » à +336 en LNH).
     La ligne principale = celle offerte des deux côtés par le plus de sites ; à égalité, la plus proche de 50/50."""
     out = {}
-    g = gm.assign(pa=gm["point"].abs())
+    g = gm.assign(pa=cle_ligne(gm, dom))
     for marche, gmk in g.groupby("marche"):
         meilleur = None
         for pa, gp in gmk.groupby("pa"):
@@ -696,21 +709,22 @@ def paris_en_dollars(tout: pd.DataFrame, aujourdhui: str, bankroll_depart: float
     regle = df[df["Profit"].notna()]
     p = float(regle["Profit"].sum())
     stats([("Total misé", _argent(float(regle["Misé"].sum())), None),
-           ("Total retour", _argent(float(regle["Retour"].sum())), None),
+           ("Total reçu", _argent(float(regle["Retour"].sum())), None),
            ("Profit net", _argent(p, True), VERT if p > 0 else ROUGE if p < 0 else None)])
     att = df[df["Résultat"] == "⏳ En attente"]
     if len(att):
         st.caption(f"⏳ {len(att)} pari(s) en attente : {_argent(float(att['Misé'].sum()))} en jeu, jusqu'à "
-                   f"{_argent(float(att['Si ça passe'].fillna(0).sum()))} de retour si tout passe "
+                   f"{_argent(float(att['Si ça passe'].fillna(0).sum()))} à recevoir si tout passe "
                    "(pas compté dans le profit tant que ce n'est pas réglé).")
     vue = df.assign(**{
         "Misé": df["Misé"].map(_argent),
         "Retour": [(_argent(r) if r == r and r is not None else (f"({_argent(s)} si ça passe)" if s == s and s is not None else "—"))
                    for r, s in zip(df["Retour"], df["Si ça passe"])],
         "Profit": [(_argent(x, True) if x == x and x is not None else "—") for x in df["Profit"]]})
-    st.dataframe(vue[["Date", "Pari", "Cote", "Misé", "Résultat", "Retour", "Profit"]], hide_index=True,
-                 width="stretch")
-    st.caption("Retour = ce que bet365 te remet (ta mise + le gain). Profit = retour − mise. Argent fictif.")
+    st.dataframe(vue.rename(columns={"Retour": "Reçu"})[["Date", "Pari", "Cote", "Misé", "Résultat", "Reçu", "Profit"]],
+                 hide_index=True, width="stretch")
+    st.caption("✅ gagné · ❌ perdu · ⏳ en attente · ↩️ remboursé. Reçu = ce que bet365 te remet (ta mise + le gain). "
+               "Profit = reçu − mise. Argent fictif.")
 
 
 def tableau_matchs(cand: pd.DataFrame, top: pd.DataFrame) -> dict:
