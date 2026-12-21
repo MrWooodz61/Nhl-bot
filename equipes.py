@@ -76,6 +76,19 @@ def proba_vers_us(p):
     return round(-100 / (d - 1)) if d < 2 else round((d - 1) * 100)
 
 
+# Audit A3 (20 déc.), confirmé par la revue externe : paris de MATCH NFL (vainqueur, écart, total) à 100 % marché,
+# temporairement. 2012-2026 : poids du modèle 10/15/25 % = pire que le marché seul sur les 3 marchés
+# (validation/audit_a3_nfl_marche.py sur la branche v3.1-corrections). Props NFL et autres sports : inchangés.
+POIDS_MODELE_MATCH = {"NFL": 0.0}
+
+
+def poids_match(sp: str, poids: float) -> float:
+    """Poids du modèle maison pour un pari de MATCH (pas les props)."""
+    if sp in POIDS_MODELE_MATCH:
+        return POIDS_MODELE_MATCH[sp]
+    return min(1.0, poids + ui.BONUS_POIDS_EQUIPE)
+
+
 def melanger(p_marche: float, p_modele: float, w: float) -> float:
     lg = lambda p: log(p / (1 - p))
     # Le modèle maison ne peut pas s'éloigner de plus de 20 points du marché (19 déc.) :
@@ -491,7 +504,7 @@ def page(cle: str, get_json, gh_lire, gh_ecrire, secret, sp: str = "NFL"):
                     c_site = c_op if c_op is not None else c_site
                 candidats.append({"Quand": quand, "debut_tri": m["debut"].isoformat(), "Match": match, "Marché": etq, "Sélection": txt, "point": pt,
                                   "Cote": int(best["cote"]), "Book": best["book"], "p_marche": p_m,
-                                  "p_bot": melanger(p_m, p_mod, min(1.0, poids + ui.BONUS_POIDS_EQUIPE)),
+                                  "p_bot": melanger(p_m, p_mod, poids_match(sp, poids)),
                                   "date_espn": m["date_espn"],
                                   "Cote mon site": c_site,
                                   "note_qb": note_qb, "type": "équipe", "joueur": None, "stat": None})
@@ -518,6 +531,7 @@ def page(cle: str, get_json, gh_lire, gh_ecrire, secret, sp: str = "NFL"):
                 except (ValueError, TypeError):
                     return False
             attente = cand.apply(_attend, axis=1).astype(bool)
+            cand["_exclu"] = attente
             ok = cand[(cand["Cote"] >= COTE_MIN_US) & (cand["Cote"] <= COTE_MAX_US) & (cand["Edge"] >= cand["edge_min"])
                       & (cand["Edge"] <= EDGE_SUSPECT) & ~attente]   # « trop beau » = probablement une erreur
             # jusqu'à 5 picks de matchs ET jusqu'à 5 props : les props ne prennent plus la place des matchs
@@ -707,7 +721,9 @@ def page(cle: str, get_json, gh_lire, gh_ecrire, secret, sp: str = "NFL"):
                 bk, _c = ui.remplacer_picks(bk, nouveaux, _modif, fichier=FICHIER_BANKROLL,
                                             maintien=ui.a_maintenir(cand, EDGE_MIN))
                 change = change or _c
-            bk, _ch = ui.ajouter_suivis(bk, _lignes(ui.paris_proches(cand, top, EDGE_SUSPECT)), _modif)
+            _aur = ui.auraient_ete_mises(cand, top, COTE_MIN_US, COTE_MAX_US, EDGE_SUSPECT)
+            bk, _ch = ui.ajouter_suivis(bk, _lignes(ui.paris_proches(cand, pd.concat([top, _aur]), EDGE_SUSPECT)),
+                                        _modif, auraient=_lignes(_aur))
             change = change or _ch
         termines = {f"{m['vis']} @ {m['dom']}|{m['date_espn']}": m for _, m in saison.iterrows()}
         for i, r in bk[bk["statut"].isin(["En attente", "Suivi"])].iterrows():

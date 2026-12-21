@@ -541,7 +541,9 @@ def page(cle: str, get_json, gh_lire, gh_ecrire, secret):
                 bk, _c = ui.remplacer_picks(bk, nouveaux, _modif, fichier=FICHIER_BANKROLL,
                                             maintien=ui.a_maintenir(cand, EDGE_MIN))
                 change = change or _c
-            bk, _ch = ui.ajouter_suivis(bk, _lignes(ui.paris_proches(cand, top, EDGE_SUSPECT)), _modif)
+            _aur = ui.auraient_ete_mises(cand, top, COTE_MIN_US, COTE_MAX_US, EDGE_SUSPECT)
+            bk, _ch = ui.ajouter_suivis(bk, _lignes(ui.paris_proches(cand, pd.concat([top, _aur]), EDGE_SUSPECT)),
+                                        _modif, auraient=_lignes(_aur))
             change = change or _ch
         par_id = {str(x["id"]): x for _, x in passes.iterrows()}
         for i, r in bk[bk["statut"].isin(["En attente", "Suivi"])].iterrows():
