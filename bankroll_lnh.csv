@@ -74,6 +74,6 @@ date,match,type,marche,selection,point,joueur,cote,mise,statut,gain,cote_matin,c
 2026-12-21,CAR @ VGK,équipe,Gagnant,CAR,,,-160,10.0,Suivi,0.0,-160.0,-160.0,"suivi seulement, pas misé",2026-12-21 02:01,v3
 2026-12-21,CBJ @ PHI,prop,points_1plus,Simon Benoit plus de 0.5,0.5,Simon Benoit,230,10.0,Suivi,0.0,230.0,230.0,"suivi seulement, pas misé",2026-12-21 02:01,v3
 2026-12-21,CAR @ VGK,équipe,Puck line,CAR -1.5,-1.5,,152,10.0,Suivi,0.0,152.0,152.0,"suivi seulement, pas misé",2026-12-21 02:01,v3
-2026-12-21,WSH @ TOR,équipe,Gagnant,TOR,,,121,10.0,Suivi,0.0,121.0,121.0,"suivi seulement, pas misé",2026-12-21 02:01,v3
+2026-12-21,WSH @ TOR,équipe,Gagnant,TOR,,,121,10.0,Suivi · Perdu,-10.0,121.0,121.0,"suivi seulement, pas misé",2026-12-21 02:01,v3
 2026-12-21,CBJ @ PHI,prop,points_1plus,Luca Del Bel Belluz plus de 0.5,0.5,Luca Del Bel Belluz,150,10.0,En attente,0.0,150.0,150.0,,2026-12-21 13:39,v3
 2026-12-21,CBJ @ PHI,prop,points_1plus,Christian Dvorak plus de 0.5,0.5,Christian Dvorak,135,5.0,En attente,0.0,135.0,135.0,,2026-12-21 13:39,v3
