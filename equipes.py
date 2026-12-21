@@ -645,7 +645,7 @@ def page(cle: str, get_json, gh_lire, gh_ecrire, secret, sp: str = "NFL"):
     cand, top = calculer(candidats)
     apercu.empty()
 
-    noms_onglets = ["Top picks", "Résultats", "👀 Suivis", "Matchs", "Bankroll", "Blessés", "Forces"] + (["Props"] if avec_props else [])
+    noms_onglets = ["Top picks", "Résultats", "👀 Suivis", "📋 Matchs", "Bankroll", "Blessés", "Forces"] + (["Props"] if avec_props else [])
     onglets = st.tabs(noms_onglets)
     t_top, t_res, t_suivis, t_matchs, t_bank, t_bless, t_forces = onglets[:7]
     cols = ["Quand", "Match", "Marché", "Sélection", "Cote", "Book", "Cote mon site", "Jouable",
@@ -677,8 +677,14 @@ def page(cle: str, get_json, gh_lire, gh_ecrire, secret, sp: str = "NFL"):
         ui.heure_analyse(TZ)
 
     with t_matchs:
+        _v = lambda x, s="": format(x, s + ".1f").replace(".", ",")
+        _ent = {l["Match"]: (f"📐 Écart prévu (dom.) : {_v(l['Écart prévu (dom.)'], '+')} · total prévu : {_v(l['Total prévu'])}"
+                             + (f" · {l['Note']}" if l.get("Note") else ""))
+                for l in lignes_matchs}
+        ui.onglet_matchs(cand, top, _ent, {l["Match"]: l["Quand"] for l in lignes_matchs})
         if lignes_matchs:
-            st.dataframe(pd.DataFrame(lignes_matchs), hide_index=True, width="stretch")
+            with st.expander("Tous les matchs (écart et total prévus)"):
+                st.dataframe(pd.DataFrame(lignes_matchs), hide_index=True, width="stretch")
             st.caption("Écart prévu : positif = l'équipe à domicile est favorite. "
                        f"{cfg['cle_txt'].capitalize()} absent(e) : -{PEN:g} points (estimation).")
         else:
