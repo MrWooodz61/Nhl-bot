@@ -510,14 +510,25 @@ def lignes_principales_props(cp: pd.DataFrame) -> set:
     return garde
 
 
+DEPART = "2026-12-21"   # 21 déc. (demande de Jérémy) : nouveau départ à 1000 $. Les paris d'avant vont dans les archives.
+# Paris pris avec le bug des écarts (corrigé le 21 déc.) : gardés dans le fichier, mais seulement dans les archives
+EXCLUS_DEPART = {("2026-12-21", "STL @ FLA", "FLA -1.5")}
+
+
 def depuis_v2(bk: pd.DataFrame) -> pd.DataFrame:
-    """Nouveau départ à 1000 $ (19 déc.) : seuls les paris du modèle corrigé sont affichés et comptés.
-    Les anciens restent dans le fichier GitHub (archives), jamais effacés."""
+    """Nouveau départ à 1000 $ (21 déc.) : seuls les paris du modèle actuel, pris depuis le 21 déc., sont affichés
+    et comptés. Les anciens restent dans le fichier GitHub (archives), jamais effacés."""
     if bk is None or bk.empty:
         return bk
     if "modele" not in bk:
         return bk.iloc[0:0]
-    return bk[bk["modele"].astype(str) == MODELE]
+    garde = bk["modele"].astype(str) == MODELE
+    if "date" in bk:
+        garde &= bk["date"].astype(str).str[:10] >= DEPART
+        if {"match", "selection"} <= set(bk.columns):
+            garde &= pd.Series([(str(d)[:10], str(m), str(s)) not in EXCLUS_DEPART
+                                for d, m, s in zip(bk["date"], bk["match"], bk["selection"])], index=bk.index)
+    return bk[garde]
 
 
 def sans_suivis(bk: pd.DataFrame) -> pd.DataFrame:
@@ -686,7 +697,7 @@ def paris_en_dollars(tout: pd.DataFrame, aujourdhui: str, bankroll_depart: float
         tot_v, tot_p = sum(v for _, v, _ in br), sum(p for _, _, p in br)
         stats([(f"Total des {len(br)} sports (départ {_argent(bankroll_depart * len(br))})", _argent(tot_v),
                 VERT if tot_p > 0 else ROUGE if tot_p < 0 else None)])
-        st.caption(f"Chaque sport a commencé à {_argent(bankroll_depart)} le 20 déc. Seuls les paris réglés comptent.")
+        st.caption(f"Chaque sport a commencé à {_argent(bankroll_depart)} le 21 déc. Seuls les paris réglés comptent.")
     st.markdown("### 💵 Mes paris en dollars")
     if df.empty:
         st.caption("Aucun pari pour l'instant.")

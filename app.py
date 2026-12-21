@@ -817,9 +817,9 @@ if sport == "📊 Bilan":
     fichiers = {"🏒 LNH": "bankroll_lnh.csv", "🏈 NFL": "bankroll_nfl.csv",
                 "🏀 NBA": "bankroll_nba.csv", "🥊 UFC": "bankroll_ufc.csv"}
     # 21 déc. : phrase d'accueil pour quelqu'un qui découvre l'app ; le choix « archives » descend dans les détails
-    ui.bandeau("💡 Argent fictif. Le bot commence à 1 000 $ par sport (depuis le 20 déc.) et mise seulement quand il "
+    ui.bandeau("💡 Argent fictif. Le bot commence à 1 000 $ par sport (depuis le 21 déc.) et mise seulement quand il "
                "voit un avantage avec une vraie cote bet365. Ici : ce qu'il reste dans chaque bankroll, puis chaque pari en dollars.")
-    _VUES = ["Depuis le nouveau départ (20 déc.)", "Archives : tout l'historique"]
+    _VUES = ["Depuis le nouveau départ (21 déc.)", "Archives : tout l'historique"]
     _vue = st.session_state.get("bilan_vue", _VUES[0])
     _seul_v2 = str(_vue).startswith("Depuis")
     morceaux, lignes = [], []
@@ -834,7 +834,7 @@ if sport == "📊 Bilan":
         b = b.assign(sport=nom)[["date", "match", "marche", "selection", "point", "cote", "cote_matin", "cote_finale", "mise",
                                  "statut", "gain", "sport", "modele"]]
         if _seul_v2:
-            b = b[b["modele"].astype(str) == ui.MODELE]
+            b = ui.depuis_v2(b)      # 21 déc. : nouveau départ (les paris d'avant sont dans les archives)
         morceaux.append(b)
         fini_ = b[b["statut"].isin(["Gagné", "Perdu"])]
         mise_ = fini_["mise"].astype(float).sum()
@@ -852,7 +852,7 @@ if sport == "📊 Bilan":
     _avance.__enter__()
     st.radio("Quels paris?", _VUES, horizontal=True, key="bilan_vue")
     if _seul_v2:
-        st.caption("Depuis le nouveau départ à 1000 $ le 20 décembre : tous les paris qui passent les filtres (max 2 par "
+        st.caption("Depuis le nouveau départ à 1000 $ le 21 décembre : tous les paris qui passent les filtres (max 2 par "
                    "match, 1 par joueur), seulement avec une vraie cote bet365. Les anciens paris sont dans les archives.")
     ui.bandeau("Bilan des 4 sports ensemble. Chaque sport a aussi son onglet Résultats.")
     if morceaux:   # ligne Total : les 4 sports additionnés
