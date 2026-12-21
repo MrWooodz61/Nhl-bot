@@ -70,3 +70,8 @@ date,date_espn,match,marche,selection,point,cote,mise,statut,gain,joueur,stat,co
 2026-12-20,20261220,SAC @ MIA,Prop,Andrew Wiggins · plus de 1.5 passes,1.5,150,10.0,Suivi · Remboursé,0.0,Andrew Wiggins,player_assists,150.0,150.0,"suivi seulement, pas misé",2026-12-20 17:00,v3
 2026-12-20,20261220,UTAH @ CLE,Prop,Meleek Thomas · plus de 2.5 rebonds,2.5,150,10.0,Perdu,-10.0,Meleek Thomas,player_rebounds,150.0,150.0,,2026-12-20 17:57,v3
 2026-12-20,20261221,SA @ NO,Prop,Herbert Jones · plus de 2.5 rebonds,2.5,120,15.0,Perdu,-15.0,Herbert Jones,player_rebounds,120.0,120.0,,2026-12-20 17:57,v3
+2026-12-21,20261222,SAC @ ORL,Gagnant,SAC,,385,10.0,Suivi,0.0,,,385.0,385.0,"suivi seulement, pas misé",2026-12-21 02:02,v3
+2026-12-21,20261222,MIL @ SA,Écart,SA -14.5,-14.5,-114,10.0,Suivi,0.0,,,-114.0,-114.0,"suivi seulement, pas misé",2026-12-21 02:02,v3
+2026-12-21,20261222,PHX @ MIN,Prop,Bones Hyland · plus de 2.5 tirs de 3,2.5,138,10.0,Suivi,0.0,Bones Hyland,player_threes,138.0,138.0,"suivi seulement, pas misé",2026-12-21 02:02,v3
+2026-12-21,20261222,SAC @ ORL,Prop,Kevin Porter Jr. · moins de 3.5 passes,3.5,117,10.0,Suivi,0.0,Kevin Porter Jr.,player_assists,117.0,117.0,"suivi seulement, pas misé",2026-12-21 02:02,v3
+2026-12-21,20261222,PHI @ CHA,Prop,LeBron James · plus de 1.5 tirs de 3,1.5,107,10.0,Suivi,0.0,LeBron James,player_threes,107.0,107.0,"suivi seulement, pas misé",2026-12-21 02:02,v3
