@@ -1321,7 +1321,8 @@ with tab_bankroll:
     def _lignes(df_):
         return [{"date": aujourdhui.isoformat(), "match": r["Match"], "type": r["type"], "marche": r["Marché"],
                  "selection": r["Sélection"], "point": r["point"], "joueur": r["joueur"], "cote": r["Cote"],
-                 "mise": ui.unites(float(r["p_bot"]), float(r["Cote"])) * ui.VALEUR_UNITE, "statut": "En attente", "gain": 0.0}
+                 "mise": ui.unites(float(r["p_bot"]), float(r["Cote"])) * ui.VALEUR_UNITE, "statut": "En attente", "gain": 0.0,
+                 **ui.champs_suivi(r)}
                 for _, r in df_.iterrows()] if df_ is not None and not df_.empty else []
     nouveaux = _lignes(top.sort_values("Edge", ascending=False) if len(top) else top)   # meilleurs d'abord
     _modif = lambda r: str(r["date"]) == aujourdhui.isoformat() and r["match"] in pas_commence
