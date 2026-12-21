@@ -713,6 +713,55 @@ def paris_en_dollars(tout: pd.DataFrame, aujourdhui: str, bankroll_depart: float
     st.caption("Retour = ce que bet365 te remet (ta mise + le gain). Profit = retour − mise. Argent fictif.")
 
 
+def tableau_matchs(cand: pd.DataFrame, top: pd.DataFrame) -> dict:
+    """21 déc. (demande de Jérémy) : pour chaque match, toutes les cotes des paris de MATCH (vainqueur, total,
+    écart / puck line) avec les chances du bot et l'avantage, même quand le bot ne mise pas. Affichage seulement."""
+    if cand is None or cand.empty or "type" not in cand:
+        return {}
+    eq = cand[cand["type"].astype(str) != "prop"].copy()
+    if eq.empty:
+        return {}
+    pris = set(zip(top["Match"].astype(str), top["Sélection"].astype(str))) if top is not None and not top.empty else set()
+    ordre = {"Gagnant": 0, "Vainqueur": 0, "Total": 1, "Écart": 2, "Puck line": 2}
+    out = {}
+    for m, g in eq.groupby("Match", sort=False):
+        lignes = []
+        for _, r in g.sort_values("Marché", key=lambda s: s.map(lambda x: ordre.get(str(x), 3))).iterrows():
+            e = float(r.get("Edge")) if r.get("Edge") == r.get("Edge") else None
+            est = "cote typique" in str(r.get("Book", ""))
+            if (str(r["Match"]), str(r["Sélection"])) in pris:
+                etat = "✅ misé"
+            elif e is not None and e >= 0.01:
+                etat = "👀 proche"
+            else:
+                etat = ""
+            dec = _decimale(r.get("Cote"))
+            lignes.append({"Pari": f"{r['Marché']} · {r['Sélection']}",
+                           "Cote bet365": (f"{dec:.2f}".replace(".", ",") if dec else "—") + (" (estimée)" if est else ""),
+                           "Chances du bot": f"{float(r['p_bot']):.0%}" if r.get("p_bot") == r.get("p_bot") else "—",
+                           "Avantage": f"{e:+.1%}".replace(".", ",") if e is not None else "—", "": etat})
+        out[str(m)] = pd.DataFrame(lignes)
+    return out
+
+
+def onglet_matchs(cand: pd.DataFrame, top: pd.DataFrame, entetes: dict | None = None, heures: dict | None = None) -> None:
+    """Onglet « 📋 Matchs » : une carte par match."""
+    bandeau("Toutes les cotes des paris de match (vainqueur, total, écart), même quand le bot ne mise pas. "
+            "✅ = misé (avantage de 3 % ou plus) · 👀 = proche (1 à 3 %).")
+    t = tableau_matchs(cand, top)
+    if not t:
+        vide("Pas de cotes de match", "Les cotes ne sont pas encore sorties, ou les matchs ont commencé.")
+        return
+    for m, df in t.items():
+        h = (heures or {}).get(m, "")
+        st.markdown(f"**{m}**" + (f" · {h}" if h else ""))
+        if entetes and entetes.get(m):
+            st.caption(entetes[m])
+        st.dataframe(df, hide_index=True, width="stretch")
+    st.caption("Chances du bot = mélange du marché et du modèle. Avantage = chances × cote − 1. "
+               "Une cote « estimée » n'est pas une vraie cote bet365 : le bot ne mise pas dessus.")
+
+
 def historique_par_jour(tout: pd.DataFrame) -> None:
     """📅 Tous tes paris d'une journée : une section par sport, puis le total de la journée."""
     if tout is None or tout.empty or "statut" not in tout:

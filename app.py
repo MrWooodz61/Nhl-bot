@@ -1282,8 +1282,16 @@ if not cand.empty:
     top = pd.concat([ok[ok["type"] == "équipe"].sort_values("Edge", ascending=False).drop_duplicates("Match").head(NB_PICKS),
                      ok[ok["type"] == "prop"].sort_values("Edge", ascending=False).drop_duplicates("joueur").head(NB_PICKS)])
 
-tab_top, tab_resultats, tab_suivis, tab_paris, tab_bankroll, tab_gardiens, tab_blesses, tab_props, tab_journal = st.tabs(
-    ["Top picks", "Résultats", "👀 Suivis", "Paris", "Bankroll", "Gardiens", "Blessés", "Props", "Journal"])
+tab_top, tab_matchs, tab_resultats, tab_suivis, tab_paris, tab_bankroll, tab_gardiens, tab_blesses, tab_props, tab_journal = st.tabs(
+    ["Top picks", "📋 Matchs", "Résultats", "👀 Suivis", "Paris", "Bankroll", "Gardiens", "Blessés", "Props", "Journal"])
+
+with tab_matchs:
+    _ent = {}
+    for _b in (globals().get("buts_prevus") or []):
+        _v = lambda x: f"{x:.1f}".replace(".", ",")
+        _ent[_b["Match"]] = (f"🥅 Buts prévus : {_v(_b['buts_vis'])} – {_v(_b['buts_dom'])} · total {_v(_b['Total prévu'])}"
+                             f" · gardiens {_b['Gardiens (vis. / dom.)']}")
+    ui.onglet_matchs(cand, top, _ent, heures)
 
 COLS_TOP = ["Heure", "Match", "Marché", "Sélection", "Cote", "Book", "Cote mon site", "Jouable",
             "p_marche", "p_bot", "Edge", "Cote min.", "Note"]
