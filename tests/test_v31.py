@@ -42,11 +42,13 @@ def test_robot_espn_muet_n_ouvre_rien():
 
 def test_robot_anti_doublon(monkeypatch):
     monkeypatch.setenv("GH_TOKEN", "x"); monkeypatch.setenv("GITHUB_REPOSITORY", "a/b"); monkeypatch.setenv("GITHUB_RUN_ID", "2")
-    runs = {"workflow_runs": [{"id": 2, "created_at": "2026-12-21T13:00:30Z", "conclusion": None},
-                              {"id": 1, "created_at": "2026-12-21T12:57:00Z", "conclusion": "success"}]}
+    runs = {"workflow_runs": [{"id": 2, "created_at": "2026-12-21T13:03:30Z", "conclusion": None},
+                              {"id": 1, "created_at": "2026-12-21T13:00:05Z", "conclusion": "success"}]}
     robot.urlopen = lambda req, timeout=0: _R(json.dumps(runs).encode())
-    assert robot.autre_passage_recent() is True
-    runs["workflow_runs"][1]["created_at"] = "2026-12-21T12:40:00Z"
+    assert robot.autre_passage_recent() is True          # même tranche :00-:09 -> doublon
+    # phase 3 : un passage à :57 ne doit PAS faire sauter le passage complet de :00 (bug trouvé au contre-audit)
+    runs["workflow_runs"] = [{"id": 2, "created_at": "2026-12-21T13:00:20Z", "conclusion": None},
+                             {"id": 1, "created_at": "2026-12-21T12:57:00Z", "conclusion": "success"}]
     assert robot.autre_passage_recent() is False
 
 
@@ -59,6 +61,20 @@ def test_cote_estimee_jamais_presentee_comme_bet365():
     c = ui.sur_mon_site(_cand(), "bet365")
     assert list(c["cote_estimee"]) == [False, True]
     assert c["Book"].iloc[0] == "bet365" and "pas une vraie cote bet365" in c["Book"].iloc[1]
+
+
+def test_mode_strict_par_defaut():
+    assert ui.MODE_COTES == "A"
+
+
+def test_nombres_cles_nfl_desactives():
+    assert equipes.NOMBRES_CLES_NFL is False
+
+
+def test_valeur_bpm_par_100_possessions():
+    import saison_joueurs as S
+    a = {"BPM": 8.0, "MPG": 36.0, "G": 20}
+    assert abs(S.valeur_joueur_nba(a) - 10.0 * 0.75 * 0.99) < 1e-9
 
 
 def test_mode_strict_A_bloque_les_cotes_estimees(monkeypatch):

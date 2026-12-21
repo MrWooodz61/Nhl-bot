@@ -49,5 +49,6 @@ def test_petite_ligne_moins_optimiste_que_la_normale():
 
 
 def test_lois_retenues():
-    assert D.LOI["3PT"] == "binom_neg" and D.LOI["REC"] == "binom_neg"
-    assert D.LOI["PTS"] == "normale" and D.LOI["REC_YDS"] == "gamma" and D.LOI["RUSH_YDS"] == "normale"
+    # phase 3 : seulement là où le gain est significatif (bootstrap apparié par match)
+    assert D.LOI["3PT"] == "binom_neg" and D.LOI["REB"] == "binom_neg"
+    assert all(D.LOI[k] == "normale" for k in ("AST", "PTS", "REC", "REC_YDS", "RUSH_YDS", "PASS_YDS"))
