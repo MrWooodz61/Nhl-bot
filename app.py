@@ -1304,7 +1304,11 @@ with tab_bankroll:
     if (pas_commence or nouveaux) and not (cotes.empty and tot.empty):
         bk, change = ui.remplacer_picks(bk, nouveaux, _modif, fichier="bankroll_lnh.csv",
                                         maintien=ui.a_maintenir(cand, EDGE_MIN_EQUIPE))
-    bk, _ch = ui.ajouter_suivis(bk, _lignes(ui.paris_proches(cand, top, EDGE_SUSPECT)), _modif)
+    if not cand.empty:
+        cand["_exclu"] = (incomplet | attente).reindex(cand.index, fill_value=False).astype(bool)
+    _aur = ui.auraient_ete_mises(cand, top, COTE_MIN_US, COTE_MAX_US, EDGE_SUSPECT)
+    bk, _ch = ui.ajouter_suivis(bk, _lignes(ui.paris_proches(cand, pd.concat([top, _aur]), EDGE_SUSPECT)), _modif,
+                                auraient=_lignes(_aur))
     change = change or _ch
     for d in sorted(set(bk.loc[bk["statut"].isin(["En attente", "Suivi"]), "date"].astype(str))):
         jeux = {f"{g['awayTeam']['abbrev']} @ {g['homeTeam']['abbrev']}": g

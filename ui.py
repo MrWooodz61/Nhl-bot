@@ -358,20 +358,62 @@ def paris_proches(cand: pd.DataFrame, top: pd.DataFrame, edge_max: float) -> pd.
     return c.sort_values("Edge", ascending=False).drop_duplicates(["Match", "_cle"]).drop(columns="_cle").head(SUIVIS_PAR_JOUR)
 
 
-def ajouter_suivis(bk: pd.DataFrame, suivis: list[dict], encore_modifiable) -> tuple[pd.DataFrame, bool]:
+NOTE_AURAIT = "aurait été misé (cote estimée)"
+
+
+def auraient_ete_mises(cand: pd.DataFrame, top: pd.DataFrame, cote_min: float, cote_max: float,
+                       edge_max: float) -> pd.DataFrame:
+    """Mode strict : les paris refusés SEULEMENT parce que la cote bet365 est estimée, mais qui passaient
+    toutes les autres règles (edge 3 % ou 5 % pour une prop, max 12 %, bornes de cote, gardiens/blessures).
+    Ils sont enregistrés en suivi (jamais comptés dans la bankroll) pour voir ce qu'ils auraient donné."""
+    if mode_cotes() != "A" or cand is None or cand.empty or "edge_min" not in cand or "Book" not in cand:
+        return pd.DataFrame()
+    est = cand["Book"].astype(str).str.contains("cote typique", regex=False)
+    prop = cand["type"].astype(str) == "prop" if "type" in cand else pd.Series(False, index=cand.index)
+    seuil_b = cand["edge_min"] - 1.0 + np.where(prop, EXTRA_ESTIMEE, 0.0)     # le seuil du mode B
+    exclu = cand["_exclu"].astype(bool) if "_exclu" in cand else pd.Series(False, index=cand.index)
+    c = cand[est & (cand["Cote"] >= cote_min) & (cand["Cote"] <= cote_max) & (cand["Edge"] >= seuil_b)
+             & (cand["Edge"] <= edge_max) & ~exclu]
+    if top is not None and not top.empty and not c.empty:
+        pris = set(zip(top["Match"].astype(str), top["Sélection"].astype(str)))
+        c = c[[(str(m), str(x)) not in pris for m, x in zip(c["Match"], c["Sélection"])]]
+    if c.empty:
+        return c
+    c = c.sort_values("Edge", ascending=False)
+    if "type" in c:                      # mêmes règles que les vrais paris : 1 pari de match par match, 1 prop par joueur
+        eq = c[c["type"].astype(str) != "prop"].drop_duplicates("Match")
+        pr = c[c["type"].astype(str) == "prop"]
+        pr = pr.drop_duplicates("joueur") if "joueur" in pr else pr
+        c = pd.concat([eq, pr]).sort_values("Edge", ascending=False)
+    else:
+        c = c.drop_duplicates("Match")
+    return c
+
+
+def ajouter_suivis(bk: pd.DataFrame, suivis: list[dict], encore_modifiable,
+                   auraient: list[dict] | None = None) -> tuple[pd.DataFrame, bool]:
     """Ajoute les paris proches avec le statut « Suivi » : 1 u fictive, comptée NULLE PART dans ta bankroll.
     Ils sont réglés comme les autres, pour voir s'ils auraient passé."""
     import parallele
-    if parallele.lecture_seule() or parallele.cotes_vieilles() or not suivis:
+    if parallele.lecture_seule() or parallele.cotes_vieilles() or not (suivis or auraient):
         return bk, False
     jour = _maintenant()[:10]
     deja = {(str(m), " ".join(str(s).lower().split())) for m, s in zip(bk["match"], bk["selection"])} if len(bk) else set()
     n_jour = int((bk["statut"].astype(str).str.startswith("Suivi") & (bk.get("modele", pd.Series("", index=bk.index)).astype(str) == MODELE)
+                  & (bk.get("note", pd.Series("", index=bk.index)).astype(str) != NOTE_AURAIT)
                   & (bk.get("ajoute_le", pd.Series("", index=bk.index)).astype(str).str.startswith(jour))).sum()) \
         if len(bk) else 0
     ajouts = []
+    for d in (auraient or []):            # sans limite par jour ; mise = celle que le bot aurait prise
+        cle = (str(d["match"]), " ".join(str(d["selection"]).lower().split()))
+        if cle in deja or not encore_modifiable(pd.Series(d)):
+            continue
+        deja.add(cle)
+        ajouts.append(dict(d, statut="Suivi", gain=0.0, ajoute_le=_maintenant(), cote_matin=d.get("cote"),
+                           cote_finale=d.get("cote"), note=NOTE_AURAIT, modele=MODELE))
+    n_aur = len(ajouts)
     for d in suivis:
-        if n_jour + len(ajouts) >= SUIVIS_PAR_JOUR:
+        if n_jour + len(ajouts) - n_aur >= SUIVIS_PAR_JOUR:
             break
         cle = (str(d["match"]), " ".join(str(d["selection"]).lower().split()))
         if cle in deja or not encore_modifiable(pd.Series(d)):
@@ -473,6 +515,20 @@ def bilan_suivis(sv: pd.DataFrame) -> None:
     from datetime import datetime, timedelta
     from zoneinfo import ZoneInfo
     regles = sv[sv["statut"].isin(["Suivi · Gagné", "Suivi · Perdu"])].copy()
+    aur = regles["note"].astype(str) == NOTE_AURAIT if "note" in regles else pd.Series(False, index=regles.index)
+    st.markdown("**🔒 Auraient été misés (refusés seulement parce que la cote bet365 était estimée)**")
+    a = regles[aur]
+    if a.empty:
+        st.caption("Aucun réglé pour l'instant.")
+    else:
+        g, m = a["gain"].astype(float).sum(), a["mise"].astype(float).sum()
+        n_g = int((a["statut"] == "Suivi · Gagné").sum())
+        stats([("Fiche", f"{n_g}-{len(a) - n_g}", None),
+               ("Profit (mises du bot)", f"{g / VALEUR_UNITE:+.1f} u", VERT if g > 0 else ROUGE if g < 0 else None),
+               ("ROI", f"{g / m:+.1%}" if m else "—", None)])
+        st.caption("Cotes estimées, pas de vraies cotes bet365 : la vraie cote aurait pu être différente.")
+    regles = regles[~aur]
+    st.markdown("**👀 Paris proches (pas misés)**")
     if regles.empty:
         st.caption("Pas encore de pari suivi réglé : le bilan apparaît après les premiers matchs.")
         return

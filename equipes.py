@@ -531,6 +531,7 @@ def page(cle: str, get_json, gh_lire, gh_ecrire, secret, sp: str = "NFL"):
                 except (ValueError, TypeError):
                     return False
             attente = cand.apply(_attend, axis=1).astype(bool)
+            cand["_exclu"] = attente
             ok = cand[(cand["Cote"] >= COTE_MIN_US) & (cand["Cote"] <= COTE_MAX_US) & (cand["Edge"] >= cand["edge_min"])
                       & (cand["Edge"] <= EDGE_SUSPECT) & ~attente]   # « trop beau » = probablement une erreur
             # jusqu'à 5 picks de matchs ET jusqu'à 5 props : les props ne prennent plus la place des matchs
@@ -720,7 +721,9 @@ def page(cle: str, get_json, gh_lire, gh_ecrire, secret, sp: str = "NFL"):
                 bk, _c = ui.remplacer_picks(bk, nouveaux, _modif, fichier=FICHIER_BANKROLL,
                                             maintien=ui.a_maintenir(cand, EDGE_MIN))
                 change = change or _c
-            bk, _ch = ui.ajouter_suivis(bk, _lignes(ui.paris_proches(cand, top, EDGE_SUSPECT)), _modif)
+            _aur = ui.auraient_ete_mises(cand, top, COTE_MIN_US, COTE_MAX_US, EDGE_SUSPECT)
+            bk, _ch = ui.ajouter_suivis(bk, _lignes(ui.paris_proches(cand, pd.concat([top, _aur]), EDGE_SUSPECT)),
+                                        _modif, auraient=_lignes(_aur))
             change = change or _ch
         termines = {f"{m['vis']} @ {m['dom']}|{m['date_espn']}": m for _, m in saison.iterrows()}
         for i, r in bk[bk["statut"].isin(["En attente", "Suivi"])].iterrows():
