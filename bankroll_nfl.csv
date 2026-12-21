@@ -32,7 +32,7 @@ date,date_espn,match,marche,selection,point,cote,mise,statut,gain,joueur,stat,co
 2026-12-20,20261220,CLE @ NYG,Prop,Cam Skattebo · plus de 1.5 attrapés,1.5,164,5.0,Perdu,-5.0,Cam Skattebo,player_receptions,164.0,164.0,,2026-12-20 00:05,v2
 2026-12-20,20261220,JAX @ HOU,Prop,J.K. Dobbins · plus de 0.5 verges sur réception,0.5,311,10.0,Suivi · Gagné,31.1,J.K. Dobbins,player_reception_yds,311.0,311.0,"suivi seulement, pas misé",2026-12-20 00:05,v2
 2026-12-20,20261220,CIN @ CAR,Prop,Joe Burrow · marque un touché,0.5,365,10.0,Suivi · Perdu,-10.0,Joe Burrow,player_anytime_td,365.0,365.0,"suivi seulement, pas misé",2026-12-20 00:05,v2
-2026-12-20,20261221,DET @ MIN,Prop,Jameson Williams · marque un touché,0.5,253,10.0,Suivi,0.0,Jameson Williams,player_anytime_td,253.0,253.0,"suivi seulement, pas misé",2026-12-20 00:05,v2
+2026-12-20,20261221,DET @ MIN,Prop,Jameson Williams · marque un touché,0.5,253,10.0,Suivi · Perdu,-10.0,Jameson Williams,player_anytime_td,253.0,253.0,"suivi seulement, pas misé",2026-12-20 00:05,v2
 2026-12-20,20261220,JAX @ HOU,Prop,J.K. Dobbins · marque un touché,0.5,425,10.0,Suivi · Perdu,-10.0,J.K. Dobbins,player_anytime_td,425.0,425.0,"suivi seulement, pas misé",2026-12-20 00:05,v2
 2026-12-20,20261220,JAX @ HOU,Prop,Xavier Hutchinson · marque un touché,0.5,332,10.0,Suivi · Perdu,-10.0,Xavier Hutchinson,player_anytime_td,332.0,332.0,"suivi seulement, pas misé",2026-12-20 00:05,v2
 2026-12-20,20261220,JAX @ HOU,Prop,Kayshon Boutte · plus de 1.5 attrapés,1.5,151,5.0,Remboursé,0.0,Kayshon Boutte,player_receptions,151.0,151.0,,2026-12-20 00:51,v2
@@ -42,10 +42,10 @@ date,date_espn,match,marche,selection,point,cote,mise,statut,gain,joueur,stat,co
 2026-12-20,20261220,DEN @ LV,Prop,Jonah Coleman · plus de 1.5 attrapés,1.5,125,10.0,Gagné,12.5,Jonah Coleman,player_receptions,125.0,125.0,,2026-12-20 14:03,v2
 2026-12-20,20261220,NYJ @ ARI,Prop,Elijah Higgins · plus de 1.5 attrapés,1.5,155,5.0,Perdu,-5.0,Elijah Higgins,player_receptions,155.0,155.0,,2026-12-20 14:03,v2
 2026-12-20,20261220,NYJ @ ARI,Prop,Garrett Wilson · moins de 4.5 attrapés,4.5,115,5.0,Gagné,5.75,Garrett Wilson,player_receptions,115.0,115.0,,2026-12-20 14:03,v2
-2026-12-20,20261221,DET @ MIN,Prop,T.J. Hockenson · plus de 4.5 attrapés,4.5,115,10.0,Suivi,0.0,T.J. Hockenson,player_receptions,115.0,115.0,"suivi seulement, pas misé",2026-12-20 16:47,v3
-2026-12-20,20261221,DET @ MIN,Prop,Ben Yurosek · plus de 6.5 verges sur réception,6.5,-111,10.0,Suivi,0.0,Ben Yurosek,player_reception_yds,-111.0,-111.0,"suivi seulement, pas misé",2026-12-20 16:47,v3
-2026-12-20,20261221,DET @ MIN,Prop,Aaron Jones Sr. · plus de 32.5 verges par la course,32.5,-109,10.0,Suivi,0.0,Aaron Jones Sr.,player_rush_yds,-109.0,-109.0,"suivi seulement, pas misé",2026-12-20 16:47,v3
-2026-12-20,20261221,DET @ MIN,Prop,Jahmyr Gibbs · plus de 3.5 attrapés,3.5,-120,10.0,Suivi,0.0,Jahmyr Gibbs,player_receptions,-120.0,-120.0,"suivi seulement, pas misé",2026-12-20 16:47,v3
-2026-12-20,20261221,DET @ MIN,Prop,Jared Goff · plus de 1.5 verges par la course,1.5,-120,10.0,Suivi,0.0,Jared Goff,player_rush_yds,-120.0,-120.0,"suivi seulement, pas misé",2026-12-20 16:47,v3
-2026-12-20,20261221,DET @ MIN,Prop,Jordan Mason · moins de 0.5 attrapés,0.5,150,5.0,En attente,0.0,Jordan Mason,player_receptions,150.0,150.0,,2026-12-20 17:00,v3
-2026-12-20,20261221,DET @ MIN,Prop,T.J. Hockenson · plus de 4.5 attrapés,4.5,115,10.0,En attente,0.0,T.J. Hockenson,player_receptions,115.0,115.0,,2026-12-20 17:58,v3
+2026-12-20,20261221,DET @ MIN,Prop,T.J. Hockenson · plus de 4.5 attrapés,4.5,115,10.0,Suivi · Gagné,11.5,T.J. Hockenson,player_receptions,115.0,115.0,"suivi seulement, pas misé",2026-12-20 16:47,v3
+2026-12-20,20261221,DET @ MIN,Prop,Ben Yurosek · plus de 6.5 verges sur réception,6.5,-111,10.0,Suivi · Gagné,9.01,Ben Yurosek,player_reception_yds,-111.0,-111.0,"suivi seulement, pas misé",2026-12-20 16:47,v3
+2026-12-20,20261221,DET @ MIN,Prop,Aaron Jones Sr. · plus de 32.5 verges par la course,32.5,-109,10.0,Suivi · Perdu,-10.0,Aaron Jones Sr.,player_rush_yds,-109.0,-109.0,"suivi seulement, pas misé",2026-12-20 16:47,v3
+2026-12-20,20261221,DET @ MIN,Prop,Jahmyr Gibbs · plus de 3.5 attrapés,3.5,-120,10.0,Suivi · Perdu,-10.0,Jahmyr Gibbs,player_receptions,-120.0,-120.0,"suivi seulement, pas misé",2026-12-20 16:47,v3
+2026-12-20,20261221,DET @ MIN,Prop,Jared Goff · plus de 1.5 verges par la course,1.5,-120,10.0,Suivi · Perdu,-10.0,Jared Goff,player_rush_yds,-120.0,-120.0,"suivi seulement, pas misé",2026-12-20 16:47,v3
+2026-12-20,20261221,DET @ MIN,Prop,Jordan Mason · moins de 0.5 attrapés,0.5,150,5.0,Perdu,-5.0,Jordan Mason,player_receptions,150.0,150.0,,2026-12-20 17:00,v3
+2026-12-20,20261221,DET @ MIN,Prop,T.J. Hockenson · plus de 4.5 attrapés,4.5,115,10.0,Gagné,11.5,T.J. Hockenson,player_receptions,115.0,115.0,,2026-12-20 17:58,v3
