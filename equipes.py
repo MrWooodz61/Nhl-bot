@@ -681,7 +681,8 @@ def page(cle: str, get_json, gh_lire, gh_ecrire, secret, sp: str = "NFL"):
         _ent = {l["Match"]: (f"📐 Écart prévu (dom.) : {_v(l['Écart prévu (dom.)'], '+')} · total prévu : {_v(l['Total prévu'])}"
                              + (f" · {l['Note']}" if l.get("Note") else ""))
                 for l in lignes_matchs}
-        ui.onglet_matchs(cand, top, _ent, {l["Match"]: l["Quand"] for l in lignes_matchs})
+        ui.onglet_matchs(cand, top, _ent, {l["Match"]: l["Quand"] for l in lignes_matchs},
+                         gh_lire, gh_ecrire, f"matchs_{sp.lower()}.csv", aujourdhui.isoformat())
         if lignes_matchs:
             with st.expander("Tous les matchs (écart et total prévus)"):
                 st.dataframe(pd.DataFrame(lignes_matchs), hide_index=True, width="stretch")
