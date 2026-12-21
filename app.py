@@ -1291,7 +1291,7 @@ with tab_matchs:
         _v = lambda x: f"{x:.1f}".replace(".", ",")
         _ent[_b["Match"]] = (f"🥅 Buts prévus : {_v(_b['buts_vis'])} – {_v(_b['buts_dom'])} · total {_v(_b['Total prévu'])}"
                              f" · gardiens {_b['Gardiens (vis. / dom.)']}")
-    ui.onglet_matchs(cand, top, _ent, heures)
+    ui.onglet_matchs(cand, top, _ent, heures, gh_lire, gh_ecrire, "matchs_lnh.csv", aujourdhui.isoformat())
 
 COLS_TOP = ["Heure", "Match", "Marché", "Sélection", "Cote", "Book", "Cote mon site", "Jouable",
             "p_marche", "p_bot", "Edge", "Cote min.", "Note"]

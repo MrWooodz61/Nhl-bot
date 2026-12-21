@@ -744,21 +744,62 @@ def tableau_matchs(cand: pd.DataFrame, top: pd.DataFrame) -> dict:
     return out
 
 
-def onglet_matchs(cand: pd.DataFrame, top: pd.DataFrame, entetes: dict | None = None, heures: dict | None = None) -> None:
-    """Onglet « 📋 Matchs » : une carte par match."""
+def matchs_plat(cand: pd.DataFrame, top: pd.DataFrame, entetes: dict | None, heures: dict | None,
+                jour: str) -> pd.DataFrame:
+    """Le tableau des matchs à plat (une ligne par pari), pour le sauvegarder et l'afficher en mode lecture."""
+    rows = []
+    for m, df in tableau_matchs(cand, top).items():
+        for _, r in df.iterrows():
+            rows.append({"jour": jour, "match": m, "heure": str((heures or {}).get(m, "")),
+                         "entete": str((entetes or {}).get(m, "") or ""), "pari": r["Pari"], "cote": r["Cote bet365"],
+                         "chances": r["Chances du bot"], "avantage": r["Avantage"], "etat": r[""]})
+    return pd.DataFrame(rows)
+
+
+def afficher_matchs(plat: pd.DataFrame) -> None:
+    for m, g in plat.groupby("match", sort=False):
+        h = str(g["heure"].iloc[0] or "")
+        st.markdown(f"**{m}**" + (f" · {h}" if h and h != "nan" else ""))
+        e = str(g["entete"].iloc[0] or "")
+        if e and e != "nan":
+            st.caption(e)
+        st.dataframe(g.rename(columns={"pari": "Pari", "cote": "Cote bet365", "chances": "Chances du bot",
+                                       "avantage": "Avantage", "etat": ""})[
+                         ["Pari", "Cote bet365", "Chances du bot", "Avantage", ""]].fillna(""),
+                     hide_index=True, width="stretch")
+
+
+def onglet_matchs(cand: pd.DataFrame, top: pd.DataFrame, entetes: dict | None = None, heures: dict | None = None,
+                  gh_lire=None, gh_ecrire=None, fichier: str | None = None, jour: str = "") -> None:
+    """Onglet « 📋 Matchs ». Le robot sauvegarde le tableau à chaque passage (fichier sur la branche donnees) :
+    en mode lecture (téléphone), l'app n'a pas de cotes et affiche donc la dernière version sauvegardée."""
     bandeau("Toutes les cotes des paris de match (vainqueur, total, écart), même quand le bot ne mise pas. "
             "✅ = misé (avantage de 3 % ou plus) · 👀 = proche (1 à 3 %).")
-    t = tableau_matchs(cand, top)
-    if not t:
+    import parallele
+    plat = matchs_plat(cand, top, entetes, heures, jour)
+    maj = None
+    if fichier and gh_lire:
+        try:
+            if not plat.empty and not parallele.lecture_seule() and gh_ecrire:
+                anc, sha = gh_lire(fichier)
+                cols = list(plat.columns)
+                pareil = (not anc.empty and set(cols) <= set(anc.columns)
+                          and anc[cols].astype(str).reset_index(drop=True).equals(plat[cols].astype(str).reset_index(drop=True)))
+                if not pareil:
+                    gh_ecrire(fichier, plat.assign(maj=_maintenant()[11:16]), sha)
+            elif plat.empty:
+                anc, _ = gh_lire(fichier)
+                if not anc.empty and "jour" in anc and (anc["jour"].astype(str) == jour).any():
+                    plat = anc[anc["jour"].astype(str) == jour]
+                    maj = str(plat["maj"].iloc[0]) if "maj" in plat else None
+        except Exception as err:
+            print(f"[matchs] {fichier} : {err}", flush=True)
+    if plat.empty:
         vide("Pas de cotes de match", "Les cotes ne sont pas encore sorties, ou les matchs ont commencé.")
         return
-    for m, df in t.items():
-        h = (heures or {}).get(m, "")
-        st.markdown(f"**{m}**" + (f" · {h}" if h else ""))
-        if entetes and entetes.get(m):
-            st.caption(entetes[m])
-        st.dataframe(df, hide_index=True, width="stretch")
-    st.caption("Chances du bot = mélange du marché et du modèle. Avantage = chances × cote − 1. "
+    afficher_matchs(plat)
+    st.caption((f"Analyse du robot de {maj}. " if maj else "") +
+               "Chances du bot = mélange du marché et du modèle. Avantage = chances × cote − 1. "
                "Une cote « estimée » n'est pas une vraie cote bet365 : le bot ne mise pas dessus.")
 
 
