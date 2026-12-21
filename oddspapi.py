@@ -345,9 +345,10 @@ def cote_total(lst: list[dict], nom_dom: str, nom_vis: str, plus: bool, ligne: f
     return None
 
 
-# Écarts (puck line, écart NBA/NFL). DÉSACTIVÉ tant qu'on n'a pas vu sur la page de test comment OddsPapi
-# nomme ce marché et de quel côté il met le handicap : une mauvaise lecture donnerait la cote de l'autre côté.
-ECARTS_BET365 = False
+# Écarts (puck line, écart NBA/NFL). Vérifié le 21 déc. sur la page de test (LNH, NBA, NFL) : chez OddsPapi,
+# « handicap » est celui de l'équipe à DOMICILE, le même pour les deux côtés (ex. DAL −1,5 à 2,05 et CGY +1,5 à 1,72
+# sont tous les deux « handicap −1,5 »).
+ECARTS_BET365 = True
 _TYPES_ECART = ("spreads", "spread", "handicap", "asianhandicap", "pointspread", "puckline", "runline")
 
 
@@ -358,20 +359,29 @@ def _est_ecart(l: dict) -> bool:
 
 def cote_ecart(lst: list[dict], nom_dom: str, nom_vis: str, dom_choisi: bool, point: float,
                jour: str | None = None) -> int | None:
-    """Cote bet365 d'un écart (ex. domicile −1,5). On suppose que le handicap d'OddsPapi est celui de l'équipe
-    choisie ; on exige aussi que l'autre côté existe avec le handicap opposé (sinon : None, cote estimée)."""
+    """Cote bet365 d'un écart. point = l'écart de l'équipe choisie (ex. −1,5 pour le favori à domicile).
+    Garde-fous : les deux côtés doivent exister au même handicap, et former un vrai marché à deux issues
+    (somme des probabilités entre 1,00 et 1,12). Sinon : None (la cote reste « estimée », le bot ne mise pas)."""
     if not ECARTS_BET365:
         return None
     ev = _match(lst, nom_dom, nom_vis, jour)
     if not ev:
         return None
+    mot = lambda s: (_n(s).split() or [""])[-1]
+    if mot(ev["noms"][0]) != mot(nom_dom):      # le domicile d'OddsPapi doit être le même que le nôtre
+        return None
+    h_dom = float(point) if dom_choisi else -float(point)
     voulu, autre = (("1", "Home"), ("2", "Away")) if dom_choisi else (("2", "Away"), ("1", "Home"))
-    lignes = [l for l in ev["lignes"] if _est_ecart(l) and l["ligne"] is not None]
-    for l in lignes:
-        if l["issue"] in voulu and abs(float(l["ligne"]) - float(point)) < 1e-6:
-            if any(m["issue"] in autre and abs(float(m["ligne"]) + float(point)) < 1e-6 for m in lignes):
-                return _us(l["prix"])
-    return None
+    lignes = [l for l in ev["lignes"] if _est_ecart(l) and l["ligne"] is not None
+              and abs(float(l["ligne"]) - h_dom) < 1e-6]
+    a = [l for l in lignes if l["issue"] in voulu]
+    b = [l for l in lignes if l["issue"] in autre]
+    if len(a) != 1 or len(b) != 1:
+        return None
+    somme = 1 / a[0]["prix"] + 1 / b[0]["prix"]
+    if not 1.0 <= somme <= 1.12:
+        return None
+    return _us(a[0]["prix"])
 
 
 # nos marchés de props -> noms possibles chez OddsPapi (vus le 19 déc. : « players-blocks » avec « 1+, 3+, 5+ »)
