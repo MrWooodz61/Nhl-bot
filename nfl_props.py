@@ -134,8 +134,11 @@ def proba_plus(valeurs: list[float], ligne: float, marche: str = "") -> tuple[fl
     if marche == "player_anytime_td":
         lam = (v.sum() + 0.35 * 2) / (len(v) + 2)       # tiré un peu vers 0.35 touché/match
         return 1 - exp(-lam), mu
-    sd = max(float(v.std(ddof=1)) if len(v) > 1 else 0.0, sqrt(max(mu, 0.5)) * 1.1, 0.3 * mu)
-    return 1 - phi((ligne - mu) / sd), mu
+    # 3.1 : la loi dépend de la stat (voir distributions.py : binomiale négative pour les attrapés,
+    # gamma pour les verges sur réception, normale pour les verges au sol et à la passe)
+    import distributions
+    stat = MARCHES.get(marche, ("REC_YDS", ""))[0]
+    return distributions.proba_plus(v, ligne, stat, plancher_rel=0.3), mu
 
 
 def texte(joueur: str, marche: str, plus: bool, pt: float, mot: str) -> str:

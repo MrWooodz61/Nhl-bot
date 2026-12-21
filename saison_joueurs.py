@@ -154,8 +154,68 @@ def forces_nfl_epa(forces: dict, jour: date) -> dict:
             for e, f in forces.items()}
 
 
-PART_POINTS_ABSENT = 0.15   # NBA : un joueur absent coûte environ 15 % de ses points par match à l'équipe
+PART_POINTS_ABSENT = 0.15   # ancienne méthode (secours si la page « advanced » ne répond pas)
 MAX_PENALITE_NBA = 12.0
+
+# 3.1 : valeur d'un joueur = BPM (Box Plus/Minus, points par 100 possessions au-dessus de la moyenne) au-dessus
+# du niveau « remplaçant » (-2,0, la définition de VORP de Basketball-Reference), × sa part des minutes (MP/48).
+# Un match NBA ≈ 100 possessions, donc le résultat est en points d'écart par match.
+BBR_AVANCE = "https://www.basketball-reference.com/leagues/NBA_{annee}_advanced.html"
+NIVEAU_REMPLACANT = -2.0
+# probabilité d'être absent selon le statut ESPN. EXPÉRIMENTAL (pas encore validé) : « out » est sûr ; « doubtful »
+# joue rarement ; « questionable » joue plus souvent qu'il ne manque.
+P_ABSENT = {"out": 1.0, "injured reserve": 1.0, "suspension": 1.0, "doubtful": 0.75, "questionable": 0.3,
+            "day-to-day": 0.3}
+MAX_PENALITE_NBA_BPM = 15.0
+
+
+@st.cache_data(ttl=12 * 3600, show_spinner=False)
+def _nba_avance(annee: int) -> dict:
+    r = requests.get(BBR_AVANCE.format(annee=annee), timeout=25, headers=_ENTETE)
+    if r.status_code != 200:
+        raise RuntimeError(f"réponse {r.status_code}")
+    r.encoding = "utf-8"
+    t = pd.read_html(io.StringIO(r.text), attrs={"id": "advanced"})[0]
+    t = t[t["Player"].astype(str) != "Player"]
+    out = {}
+    for _, x in t.iterrows():
+        k = norm(str(x["Player"]))
+        if not k or k in out:
+            continue
+        g, mp, bpm = (pd.to_numeric(x.get(c), errors="coerce") for c in ("G", "MP", "BPM"))
+        if pd.notna(g) and g > 0 and pd.notna(mp) and pd.notna(bpm):
+            out[k] = {"G": float(g), "MPG": float(mp) / float(g), "BPM": float(bpm)}
+    print(f"[basketball-reference] avancé : {len(out)} joueurs ({annee})", flush=True)
+    return out
+
+
+def nba_avance(jour: date) -> dict:
+    try:
+        return _nba_avance(jour.year + 1 if jour.month >= 8 else jour.year)
+    except Exception as err:
+        print(f"[basketball-reference] avancé inaccessible : {err}", flush=True)
+        return {}
+
+
+def valeur_joueur_nba(a: dict) -> float:
+    """Points d'écart par match qu'un joueur apporte au-dessus d'un remplaçant."""
+    return max(0.0, a["BPM"] - NIVEAU_REMPLACANT) * a["MPG"] / 48.0
+
+
+def penalite_nba_bpm(blesses: list[tuple[str, str]], avance: dict, matchs_equipe: int) -> tuple[float, list[str]]:
+    """blesses = [(nom, statut ESPN)]. Pénalité (points) = Σ valeur × P(absent) × part des matchs joués.
+    Un joueur absent depuis longtemps compte peu : la force de l'équipe tient déjà compte de son absence."""
+    pen, notes = 0.0, []
+    for nom, statut in blesses:
+        p_abs = P_ABSENT.get(str(statut).lower().strip())
+        a = avance.get(norm(nom)) if avance else None
+        if not p_abs or not a or a["G"] < 3:
+            continue
+        p = valeur_joueur_nba(a) * p_abs * min(1.0, a["G"] / max(1, matchs_equipe))
+        if p >= 0.3:
+            pen += p
+            notes.append(f"{nom} {statut} (-{p:.1f})")
+    return min(pen, MAX_PENALITE_NBA_BPM), notes
 
 
 def penalite_nba(absents: list[str], saison_: dict, matchs_equipe: int) -> tuple[float, list[str]]:

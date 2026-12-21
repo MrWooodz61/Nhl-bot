@@ -141,8 +141,54 @@ def sur_mon_site(cand: pd.DataFrame, mon_site) -> pd.DataFrame:
     dec = lambda x: 1 + 100 / -x if x < 0 else 1 + x / 100
     typique = [t if pd.isna(b) or dec(t) <= dec(b) else int(b) for t, b in zip(typique, meilleure)]
     c["Cote"] = [int(a) if pd.notna(a) else t for a, t in zip(a_site, typique)]
-    c["Book"] = [mon_site if pd.notna(a) else f"{mon_site or 'site'} (cote typique)" for a in a_site]
+    # 3.1 : une cote estimée n'est JAMAIS présentée comme une cote bet365
+    c["cote_estimee"] = [bool(pd.isna(a)) for a in a_site]
+    c["Book"] = [mon_site if pd.notna(a) else ESTIMEE_TXT for a in a_site]
     return c
+
+
+ESTIMEE_TXT = "cote estimée (pas une vraie cote bet365)"
+
+# 3.1 : MODE DES COTES
+#  "A" = strict : aucune nouvelle mise sans vraie cote bet365 (les candidats vont seulement dans les suivis)
+#  "B" = expérimental : les paris à cote estimée sont pris, mais marqués « estimée » et analysés à part
+MODE_COTES = "B"
+
+
+def mode_cotes() -> str:
+    try:
+        return str(st.secrets.get("MODE_COTES", MODE_COTES)).upper()[:1] or MODE_COTES
+    except Exception:
+        return MODE_COTES
+
+
+VERSION_CODE = "3.1"
+
+
+def est_estimee(cand: pd.DataFrame) -> pd.Series:
+    if cand is None or cand.empty:
+        return pd.Series(dtype=bool)
+    if "cote_estimee" in cand:
+        return cand["cote_estimee"].fillna(False).astype(bool)
+    if "Book" in cand:
+        return cand["Book"].astype(str).str.contains("estimée|cote typique", regex=True)
+    return pd.Series(False, index=cand.index)
+
+
+def champs_suivi(r) -> dict:
+    """3.1 : ce qu'on enregistre avec CHAQUE pari et chaque suivi, pour pouvoir valider le bot plus tard
+    (log loss, Brier, calibration, CLV, par source de cote). Les anciens paris n'ont pas ces colonnes : vides."""
+    import parallele
+    g = r.get if hasattr(r, "get") else (lambda k, d=None: d)
+    num = lambda x: None if x is None or (isinstance(x, float) and np.isnan(x)) else round(float(x), 4)
+    est = g("cote_estimee")
+    if est is None:
+        est = "estimée" in str(g("Book", "")) or "cote typique" in str(g("Book", ""))
+    age = parallele.age_cotes()
+    return {"p_marche": num(g("p_marche")), "p_modele": num(g("p_modele")), "p_bot": num(g("p_bot")),
+            "edge": num(g("Edge")), "source_cote": "estimée" if bool(est) else "bet365 réelle",
+            "age_cotes_min": None if age is None else round(age / 60, 1),
+            "version_code": VERSION_CODE}
 
 
 BONUS_POIDS_EQUIPE = 0.10   # 20 déc. : modèle d'équipe amélioré (xG, EPA, absents) -> 10 % de poids de plus
@@ -152,12 +198,12 @@ EXTRA_ESTIMEE = 0.02   # 20 déc. : cote bet365 seulement estimée (« cote typi
 def seuils_edge(cand: pd.DataFrame, base) -> pd.Series:
     """Avantage minimum de chaque pari : 3 % avec la vraie cote bet365, 5 % si la cote est seulement estimée."""
     b = pd.Series(base, index=cand.index, dtype=float) if not isinstance(base, pd.Series) else base.astype(float)
-    estimee = cand["Book"].astype(str).str.contains("cote typique", regex=False) if "Book" in cand else False
-    # 20 déc. : pour les paris de MATCH, la cote estimée est fiable (des dizaines de sites la donnent) :
-    # le 2 % de plus ne s'applique qu'aux props (sinon presque aucun pari d'équipe ne passait)
-    if "type" in cand:
-        estimee = estimee & (cand["type"].astype(str) == "prop")
-    return b + np.where(estimee, EXTRA_ESTIMEE, 0.0)
+    estimee = est_estimee(cand)
+    if mode_cotes() == "A":                 # mode strict : jamais de mise sur une cote estimée
+        return b + np.where(estimee, 1.0, 0.0)
+    # 20 déc. : pour les paris de MATCH, le 2 % de plus ne s'applique qu'aux props
+    extra = estimee & (cand["type"].astype(str) == "prop") if "type" in cand else estimee
+    return b + np.where(extra, EXTRA_ESTIMEE, 0.0)
 
 
 _CHRONO = {"t": None, "nom": None}
@@ -975,3 +1021,55 @@ def page_resultats(bk: pd.DataFrame, icone: str, sauvegarde: bool, depart: float
         with st.expander(f"Jours précédents ({len(avant)} picks)"):
             for _, r in avant.sort_values("date", ascending=False).iterrows():
                 carte_resultat(r, icone)
+
+
+
+def stats_validation(df: pd.DataFrame) -> dict:
+    """3.1 : qualité des probabilités sur les paris RÉGLÉS qui ont une probabilité enregistrée.
+    log loss et Brier du bot et du marché (plus bas = mieux), ROI, CLV."""
+    d = df[df["statut"].astype(str).str.replace("Suivi · ", "").isin(["Gagné", "Perdu"])].copy() if len(df) else df
+    if "p_bot" not in d or d.empty:
+        return {"n": 0}
+    d = d[pd.to_numeric(d["p_bot"], errors="coerce").notna()]
+    if d.empty:
+        return {"n": 0}
+    y = d["statut"].astype(str).str.endswith("Gagné").astype(float).values
+    out = {"n": len(d), "gagnes": int(y.sum())}
+    for nom in ("p_bot", "p_marche", "p_modele"):
+        p = pd.to_numeric(d.get(nom), errors="coerce").values if nom in d else None
+        if p is None or np.isnan(p).all():
+            continue
+        ok = ~np.isnan(p)
+        pp = np.clip(p[ok], 1e-4, 1 - 1e-4)
+        out[f"ll_{nom}"] = float(-np.mean(y[ok] * np.log(pp) + (1 - y[ok]) * np.log(1 - pp)))
+        out[f"brier_{nom}"] = float(np.mean((pp - y[ok]) ** 2))
+    out["p_moy"] = float(pd.to_numeric(d["p_bot"]).mean())
+    out["taux"] = float(y.mean())
+    return out
+
+
+def bilan_validation(tout: pd.DataFrame) -> None:
+    """Tableau « Qualité des probabilités » : séparé par source de cote (vraie bet365 / estimée) et paris / suivis.
+    Les paris d'avant la version 3.1 n'ont pas de probabilité enregistrée : ils n'y sont pas."""
+    if tout is None or tout.empty or "p_bot" not in tout:
+        return
+    t = tout.copy()
+    t["groupe"] = np.where(t["statut"].astype(str).str.startswith("Suivi"), "Suivis", "Paris misés")
+    t["source"] = t.get("source_cote", pd.Series("", index=t.index)).fillna("—")
+    lignes = []
+    for (g, s), x in t.groupby(["groupe", "source"]):
+        r = stats_validation(x)
+        if not r.get("n"):
+            continue
+        f = lambda k: f"{r[k]:.3f}" if k in r else "—"
+        lignes.append({"Groupe": g, "Source de cote": s, "Réglés": r["n"],
+                       "Prédit (moy.)": f"{r['p_moy']:.1%}", "Réel": f"{r['taux']:.1%}",
+                       "Log loss bot": f("ll_p_bot"), "Log loss marché": f("ll_p_marche"),
+                       "Brier bot": f("brier_p_bot"), "Brier marché": f("brier_p_marche")})
+    if not lignes:
+        st.caption("📐 Qualité des probabilités : apparaîtra quand des paris de la version 3.1 seront réglés.")
+        return
+    st.markdown("**📐 Qualité des probabilités (paris de la version 3.1 réglés)**")
+    st.dataframe(pd.DataFrame(lignes), hide_index=True, width="stretch")
+    st.caption("Log loss et Brier : plus bas = mieux. Si le bot ne fait pas mieux que le marché après plusieurs "
+               "centaines de paris, son modèle n'apporte rien. Les cotes estimées sont séparées des vraies cotes bet365.")

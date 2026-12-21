@@ -391,7 +391,7 @@ def page(cle: str, get_json, gh_lire, gh_ecrire, secret):
                 "combat_id": f["id"]}
         # gagnant
         if p0_m is not None:
-            for nom, p_b, p_m in ((n0, p0, p0_m), (n1, 1 - p0, 1 - p0_m)):
+            for nom, p_b, p_m, p_mo in ((n0, p0, p0_m, p0_mod), (n1, 1 - p0, 1 - p0_m, 1 - p0_mod)):
                 gs = gh2h[gh2h["sel"].map(norm) == norm(nom)]
                 if gs.empty:
                     continue
@@ -401,7 +401,7 @@ def page(cle: str, get_json, gh_lire, gh_ecrire, secret):
                 candidats.append(dict(base, **{"Marché": "Gagnant", "Sélection": nom, "point": None,
                                                "Cote": int(best["cote"]), "Book": best["book"],
                                                "Cote mon site": int(site["cote"].iloc[0]) if not site.empty else None,
-                                               "p_marche": p_m, "p_bot": p_b,
+                                               "p_marche": p_m, "p_bot": p_b, "p_modele": p_mo,
                                                "info": f"Gagnant du combat · UFC {fi['V']}-{fi['D']} · forme {fi['forme'] or '—'}"}))
         # total de rounds
         gt = cf[cf["marche"] == "totals"]
@@ -427,7 +427,7 @@ def page(cle: str, get_json, gh_lire, gh_ecrire, secret):
                 candidats.append(dict(base, **{"Marché": "Rounds", "Sélection": f"{sel} de {pt:g} rounds",
                                                "point": pt, "Cote": int(best["cote"]), "Book": best["book"],
                                                "Cote mon site": int(site["cote"].iloc[0]) if not site.empty else None,
-                                               "p_marche": p_m, "p_bot": melanger(p_m, p_mod, poids),
+                                               "p_marche": p_m, "p_bot": melanger(p_m, p_mod, poids), "p_modele": p_mod,
                                                "info": f"Durée du combat · {h:.0%} de risque de finition par round"}))
 
     cand = pd.DataFrame(candidats)
@@ -533,7 +533,7 @@ def page(cle: str, get_json, gh_lire, gh_ecrire, secret):
             def _lignes(df_):
                 return [{"date": aujourdhui.isoformat(), "jour": r["jour"], "match": r["Match"], "marche": r["Marché"],
                          "selection": r["Sélection"], "point": r["point"], "cote": r["Cote"], "mise": ui.unites(float(r["p_bot"]), float(r["Cote"])) * ui.VALEUR_UNITE,
-                         "statut": "En attente", "gain": 0.0, "combat_id": r["combat_id"]}
+                         "statut": "En attente", "gain": 0.0, "combat_id": r["combat_id"], **ui.champs_suivi(r)}
                         for _, r in df_.iterrows()] if df_ is not None and not df_.empty else []
             nouveaux = _lignes(top)
             _modif = lambda r: str(r.get("combat_id")) in pas_commences

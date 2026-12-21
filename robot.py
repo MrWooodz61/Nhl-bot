@@ -46,19 +46,50 @@ def debuts(sport: str, maintenant: datetime) -> list[datetime] | None:
     return out
 
 
+ECART_MIN = 8   # deux passages à moins de 8 min d'intervalle = doublon (ex. cron-job.org + cron GitHub de secours)
+
+
+def autre_passage_recent() -> bool:
+    """3.1 : vrai si une AUTRE exécution du robot a démarré il y a moins de ECART_MIN minutes (API GitHub).
+    En cas de doute (pas de jeton, API muette), on répond non : le robot fait son travail normal."""
+    jeton, depot, moi = os.environ.get("GH_TOKEN"), os.environ.get("GITHUB_REPOSITORY"), os.environ.get("GITHUB_RUN_ID")
+    if not (jeton and depot and moi):
+        return False
+    try:
+        url = f"https://api.github.com/repos/{depot}/actions/workflows/robot.yml/runs?per_page=10"
+        req = Request(url, headers={"Authorization": f"Bearer {jeton}", "Accept": "application/vnd.github+json"})
+        with urlopen(req, timeout=15) as r:
+            runs = json.load(r).get("workflow_runs", [])
+        mien = next((x for x in runs if str(x.get("id")) == str(moi)), None)
+        t_moi = datetime.fromisoformat(mien["created_at"].replace("Z", "+00:00")) if mien else datetime.now(timezone.utc)
+        for x in runs:
+            if str(x.get("id")) == str(moi) or x.get("conclusion") in ("cancelled", "skipped"):
+                continue
+            t = datetime.fromisoformat(str(x["created_at"]).replace("Z", "+00:00"))
+            if timedelta(0) <= t_moi - t < timedelta(minutes=ECART_MIN):
+                return True
+    except Exception as err:
+        print(f"anti-doublon : API GitHub muette ({err})", flush=True)
+    return False
+
+
 def a_ouvrir(maintenant: datetime | None = None) -> list[str]:
     """Les sports à ouvrir maintenant (voir l'explication en haut)."""
     maintenant = maintenant or datetime.now(timezone.utc)
     local = maintenant.astimezone(TZ)
-    if os.environ.get("FORCER") == "1" or (local.hour in HEURES_FIXES and local.minute < 15):
+    if os.environ.get("FORCER") != "1" and autre_passage_recent():
+        print(f"{local:%H:%M} : un autre passage du robot a commencé il y a moins de {ECART_MIN} min -> rien (anti-doublon)",
+              flush=True)
+        return []
+    # 3.1 : fenêtre de 10 min (réveil aux 10 min) -> UN SEUL passage complet par heure fixe
+    if os.environ.get("FORCER") == "1" or (local.hour in HEURES_FIXES and local.minute < 10):
         print(f"{local:%H:%M} : passage complet", flush=True)
         return SPORTS
     choisis = []
     for sp in SPORTS:
         d = debuts(sp, maintenant)
         if d is None:
-            choisis.append(sp)          # horaire inconnu : on ouvre quand même, par prudence
-            continue
+            continue                    # 3.1 : horaire inconnu -> on n'ouvre pas (prudence, pas de crédits dépensés)
         bientot = [x for x in d if timedelta(minutes=AVANT_MIN) < x - maintenant <= timedelta(minutes=AVANT_MAX)]
         if bientot:
             print(f"{sp} : match à {min(bientot).astimezone(TZ):%H:%M} -> on confirme les picks", flush=True)

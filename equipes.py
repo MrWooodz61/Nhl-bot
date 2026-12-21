@@ -57,6 +57,30 @@ def norm(s: str) -> str:
     return "".join(c for c in s if c.isalnum())
 
 
+# 3.1 : NFL, fréquence réelle de chaque écart final par rapport à une loi normale (nombres clés 3, 7, 10...).
+# Estimé sur 4175 matchs 2010-2025 (nflverse games.csv, écart prévu = ligne du marché, sigma 13,5).
+# Validé hors échantillon (valid/v4_nfl.py : estimé sur 2010-2019, testé sur 2020-2025, 23 413 lignes) :
+# log loss 0,68287 (normale) -> 0,68213 ; Brier 0,24489 -> 0,24452.
+MULT_ECART_NFL = [0.124, 0.831, 0.836, 2.753, 0.972, 0.79, 1.324, 1.81, 0.888, 0.341, 1.198, 0.509, 0.452, 0.634,
+                  1.45, 0.517, 0.808, 1.166, 0.923, 0.476, 0.907, 1.227, 0.576, 0.767, 1.44, 0.943, 0.787, 0.986,
+                  1.708, 0.782, 0.753]
+
+
+def proba_ecart_nfl(marge_prevue: float, ligne: float, sigma: float) -> float:
+    """P(l'équipe couvre « ligne ») sachant qu'il n'y a pas d'égalité (une égalité = pari remboursé).
+    Loi normale rendue discrète (points entiers), puis corrigée par la fréquence réelle de chaque écart."""
+    sig = max(float(sigma), 1.0)
+    gagne = perd = 0.0
+    for k in range(-70, 71):
+        p = phi((k + 0.5 - marge_prevue) / sig) - phi((k - 0.5 - marge_prevue) / sig)
+        p *= MULT_ECART_NFL[abs(k)] if abs(k) < len(MULT_ECART_NFL) else 1.0
+        if k + ligne > 1e-9:
+            gagne += p
+        elif k + ligne < -1e-9:
+            perd += p
+    return gagne / (gagne + perd) if gagne + perd > 0 else 0.5
+
+
 def phi(x: float) -> float:
     return 0.5 * (1 + erf(x / sqrt(2)))
 
@@ -355,6 +379,7 @@ def page(cle: str, get_json, gh_lire, gh_ecrire, secret, sp: str = "NFL"):
     if sp == "NFL":   # efficacité par jeu (EPA, nflverse) : moitié de la force des équipes
         forces = saison_joueurs.forces_nfl_epa(forces, aujourdhui)
     _bbr = saison_joueurs.nba(aujourdhui) if sp == "NBA" else {}
+    _bbr_av = saison_joueurs.nba_avance(aujourdhui) if sp == "NBA" else {}
     ui.etape("à venir")
     a_venir = matchs_a_venir(aujourdhui.isoformat(), sp, get_json)
 
@@ -389,11 +414,14 @@ def page(cle: str, get_json, gh_lire, gh_ecrire, secret, sp: str = "NFL"):
                     if stt.lower() in STATUTS_ABSENT:
                         pen += PEN
         # NBA (20 déc.) : TOUS les absents comptent, selon leur importance (Basketball-Reference)
-        if sp == "NBA" and _bbr and not bl.empty:
-            absents = [j for j, stt in zip(bl.loc[bl["equipe"] == eq, "joueur"], bl.loc[bl["equipe"] == eq, "statut"])
-                       if str(stt).lower() in STATUTS_ABSENT]
+        if sp == "NBA" and (_bbr or _bbr_av) and not bl.empty:
             n_eq = int(((saison["dom"] == eq) | (saison["vis"] == eq)).sum())
-            pen, notes = saison_joueurs.penalite_nba(absents, _bbr, n_eq)
+            blesses = list(zip(bl.loc[bl["equipe"] == eq, "joueur"], bl.loc[bl["equipe"] == eq, "statut"]))
+            if _bbr_av:   # 3.1 : valeur réelle du joueur (BPM × minutes), statut incertain pondéré
+                pen, notes = saison_joueurs.penalite_nba_bpm(blesses, _bbr_av, n_eq)
+            else:         # secours : ancienne méthode (15 % des points)
+                pen, notes = saison_joueurs.penalite_nba(
+                    [j for j, stt in blesses if str(stt).lower() in STATUTS_ABSENT], _bbr, n_eq)
             statuts = notes or statuts
         return ", ".join(noms), " · ".join(statuts), pen
 
@@ -471,7 +499,8 @@ def page(cle: str, get_json, gh_lire, gh_ecrire, secret, sp: str = "NFL"):
                 elif marche == "spreads":
                     pt = float(best["point"])
                     m_eq = marge if x == dom else -marge
-                    p_mod, etq, txt = phi((m_eq + pt) / sigma), "Écart", f"{x} {pt:+g}"
+                    p_mod = proba_ecart_nfl(m_eq, pt, sigma) if sp == "NFL" else phi((m_eq + pt) / sigma)
+                    etq, txt = "Écart", f"{x} {pt:+g}"
                 else:
                     pt = pa
                     p_plus = 1 - phi((pa - total_att) / sd_total)
@@ -491,7 +520,7 @@ def page(cle: str, get_json, gh_lire, gh_ecrire, secret, sp: str = "NFL"):
                     c_site = c_op if c_op is not None else c_site
                 candidats.append({"Quand": quand, "debut_tri": m["debut"].isoformat(), "Match": match, "Marché": etq, "Sélection": txt, "point": pt,
                                   "Cote": int(best["cote"]), "Book": best["book"], "p_marche": p_m,
-                                  "p_bot": melanger(p_m, p_mod, min(1.0, poids + ui.BONUS_POIDS_EQUIPE)),
+                                  "p_bot": melanger(p_m, p_mod, min(1.0, poids + ui.BONUS_POIDS_EQUIPE)), "p_modele": p_mod,
                                   "date_espn": m["date_espn"],
                                   "Cote mon site": c_site,
                                   "note_qb": note_qb, "type": "équipe", "joueur": None, "stat": None})
@@ -618,7 +647,7 @@ def page(cle: str, get_json, gh_lire, gh_ecrire, secret, sp: str = "NFL"):
                     candidats.append({"Quand": quand, "debut_tri": tri_de.get(match, ""), "Match": match, "Marché": "Prop",
                                       "Sélection": nbp.texte(joueur, marche, est_plus, pt, mot), "point": pt,
                                       "Cote": int(best[cote_col]), "Book": best["book"], "p_marche": p_m,
-                                      "p_bot": p_bot, "date_espn": d_espn,
+                                      "p_bot": p_bot, "p_modele": p_mod, "date_espn": d_espn,
                                       "Cote mon site": _c_op if _c_op is not None else (
                                           int(chez_moi[cote_col].iloc[0]) if not chez_moi.empty else None),
                                       "note_qb": "", "hist": f"moyenne {moy:.1f} · {au_dessus}/{len(hist)} matchs au-dessus",
@@ -698,7 +727,7 @@ def page(cle: str, get_json, gh_lire, gh_ecrire, secret, sp: str = "NFL"):
                 return [{"date": str(r.get("debut_tri") or aujourdhui.isoformat())[:10], "date_espn": r["date_espn"], "match": r["Match"],
                          "marche": r["Marché"], "selection": r["Sélection"], "point": r["point"],
                          "cote": r["Cote"], "mise": ui.unites(float(r["p_bot"]), float(r["Cote"])) * ui.VALEUR_UNITE, "statut": "En attente", "gain": 0.0,
-                         "joueur": r.get("joueur"), "stat": r.get("stat")}
+                         "joueur": r.get("joueur"), "stat": r.get("stat"), **ui.champs_suivi(r)}
                         for _, r in df_.iterrows()] if df_ is not None and not df_.empty else []
             nouveaux = _lignes(top.sort_values("Edge", ascending=False) if len(top) else top)   # meilleurs d'abord
             _modif = lambda r: (r["match"], str(r["date_espn"])) in pas_commences

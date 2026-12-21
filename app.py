@@ -59,7 +59,12 @@ PROPLINE = "https://api.prop-line.com/v1/sports/hockey_nhl"
 
 # Réglages trouvés avec tes tests dans Colab
 LAM = 30               # lissage des forces d'équipe
-K_GARDIEN = 3.0        # poids du gardien
+K_GARDIEN = 1.0        # 3.1 : l'effet du gardien est déjà en buts/match -> 1, comme dans la loi de Poisson des totaux.
+                       # Validé (valid/v2_gardien.py, 424 matchs 2026-27, chaque jour prédit avec les jours d'avant) :
+                       # log loss K=0 : 0,6798 · K=1 : 0,6789 (meilleur) · K=2 : 0,6806 · K=3 (avant) : 0,6847
+RETRAIT_PROL = 0.5     # 3.1 : prolongation (3 c. 3, tirs de barrage) bien plus proche de 50/50 que le match complet.
+                       # p_prol = 0,5 + 0,5 × (p_match − 0,5). EXPÉRIMENTAL : à valider avec la colonne « fin »
+                       # (REG/OT/SO) enregistrée à partir du 21 déc. (pas disponible dans l'historique avant)
 FATIGUE_B2B = 0.15     # 2e match en 2 soirs : environ 0,15 but de moins au différentiel (≈ 3 % de buts pour/contre)
 TIRS_PAR_MATCH = 28
 PRIOR_TIRS = 1000
@@ -234,7 +239,8 @@ def charger_saison(jusqua: str) -> tuple[pd.DataFrame, pd.DataFrame]:
                 continue
             h, a = g["homeTeam"], g["awayTeam"]
             nouveaux.append({"date": d, "id": int(g["id"]), "dom": h["abbrev"], "vis": a["abbrev"],
-                             "marge": h["score"] - a["score"], "bd": h["score"], "bv": a["score"]})
+                             "marge": h["score"] - a["score"], "bd": h["score"], "bv": a["score"],
+                             "fin": (g.get("gameOutcome") or {}).get("lastPeriodType")})   # 3.1 : REG / OT / SO
     change_s = bool(nouveaux)
     if nouveaux:
         sai = pd.concat([sai, pd.DataFrame(nouveaux)], ignore_index=True)
@@ -828,11 +834,12 @@ if sport == "📊 Bilan":
         if b.empty or "statut" not in b:
             continue
         for c_ in ("date", "match", "marche", "selection", "point", "cote", "cote_matin", "cote_finale", "mise", "gain",
-                   "modele"):
+                   "modele", "p_marche", "p_modele", "p_bot", "edge", "source_cote"):
             if c_ not in b:
                 b[c_] = np.nan
         b = b.assign(sport=nom)[["date", "match", "marche", "selection", "point", "cote", "cote_matin", "cote_finale", "mise",
-                                 "statut", "gain", "sport", "modele"]]
+                                 "statut", "gain", "sport", "modele", "p_marche", "p_modele", "p_bot", "edge",
+                                 "source_cote"]]
         if _seul_v2:
             b = b[b["modele"].astype(str) == ui.MODELE]
         morceaux.append(b)
@@ -894,6 +901,7 @@ if sport == "📊 Bilan":
             st.caption("Chaque type se juge seul : il faut environ 100 paris réglés d'un type avant de conclure "
                        "qu'il est rentable. Les paris retirés ne comptent nulle part.")
     if not tout.empty:
+        ui.bilan_validation(tout)      # 3.1 : qualité des probabilités, par source de cote
         sv = tout[tout["statut"].astype(str).str.startswith("Suivi")]
         if len(sv):
             st.markdown("**👀 Paris suivis (proches, pas misés), tous les sports**")
@@ -1054,11 +1062,11 @@ for m in reps:
     p_mod_dom = proba(forces[dom] - forces[vis] + adv + K_GARDIEN * (partant[dom][1] - partant[vis][1])
                       - fat(dom) + fat(vis), sigma)
     p_dom = melanger(pm_dom, p_mod_dom, min(1.0, poids + ui.BONUS_POIDS_EQUIPE))
-    for eq, p, p_m in ((dom, p_dom, pm_dom), (vis, 1 - p_dom, 1 - pm_dom)):
+    for eq, p, p_m, p_mo in ((dom, p_dom, pm_dom, p_mod_dom), (vis, 1 - p_dom, 1 - pm_dom, 1 - p_mod_dom)):
         cote = float(meilleure[eq]["cote"])
         paris.append({"Heure": m.start_local, "Match": match, "Pari": eq, "Gardien": partant[eq][0],
                       "Confiance gardien": partant[eq][2], "Cote": int(cote), "Book": meilleure[eq]["book"],
-                      "Marché": p_m, "Bot": p, "Écart": p - p_m, "Valeur espérée": p * cote_en_decimal(cote) - 1})
+                      "Marché": p_m, "Bot": p, "Modèle": p_mo, "Écart": p - p_m, "Valeur espérée": p * cote_en_decimal(cote) - 1})
     lignes_journal.append({"date": aujourdhui.isoformat(), "match": match, "dom": dom, "vis": vis,
                            "gardien_dom": partant[dom][0], "gardien_vis": partant[vis][0],
                            "p_marche_dom": round(pm_dom, 4), "p_modele_dom": round(p_mod_dom, 4),
@@ -1083,7 +1091,7 @@ for p in paris:
     candidats.append({"Match": p["Match"], "Heure": p["Heure"], "type": "équipe", "Marché": "Gagnant",
                       "Sélection": p["Pari"], "point": None, "joueur": None, "Cote": p["Cote"], "Book": p["Book"],
                       "marche_brut": "h2h", "sel_brut": p["Pari"],
-                      "p_marche": p["Marché"], "p_bot": p["Bot"]})
+                      "p_marche": p["Marché"], "p_bot": p["Bot"], "p_modele": p["Modèle"]})
 
 heures = {f"{m.away.abbrev} @ {m.home.abbrev}": m.start_local for m in reps}
 if not tot.empty:
@@ -1091,7 +1099,7 @@ if not tot.empty:
         dom, vis = gm["dom"].iloc[0], gm["vis"].iloc[0]
         if dom not in forces or vis not in forces:
             continue
-        p_prol = proba(forces[dom] - forces[vis] + adv - fat(dom) + fat(vis), sigma)
+        p_prol = 0.5 + RETRAIT_PROL * (proba(forces[dom] - forces[vis] + adv - fat(dom) + fat(vis), sigma) - 0.5)
         dist = distribution(saison, dom, vis, partant.get(dom, (None, 0.0))[1], partant.get(vis, (None, 0.0))[1], p_prol,
                             dom in fatigue, vis in fatigue, _xg)
         total_prevu = sum((a + b) * v for (a, b), v in dist.items())
@@ -1136,6 +1144,7 @@ if not tot.empty:
                                   "Sélection": txt, "point": float(best["point"]), "joueur": None,
                                   "marche_brut": marche, "sel_brut": x,
                                   "Cote": int(best["cote"]), "Book": best["book"], "p_marche": p_m,
+                                  "p_modele": p_mod,
                                   "p_bot": melanger(p_m, min(0.98, max(0.02, p_mod)),
                                                     min(1.0, poids + ui.BONUS_POIDS_EQUIPE))})
 
@@ -1152,7 +1161,7 @@ for m in reps:
         candidats.append({"Match": f"{m.away.abbrev} @ {m.home.abbrev}", "Heure": m.start_local, "type": "prop",
                           "Marché": pr.market, "Sélection": f"{pr.player} plus de {pr.line:g}", "point": pr.line,
                           "joueur": pr.player, "Cote": int(pr.over), "Book": pr.book, "p_marche": p_m,
-                          "marche_brut": "prop", "sel_brut": None,
+                          "marche_brut": "prop", "sel_brut": None, "p_modele": p_hist,
                           # même règle que les autres sports : 85 % marché, 15 % historique du joueur
                           "p_bot": melanger(p_m, min(p_m + 0.2, 0.95, max(p_m - 0.2, 0.05, p_hist)), poids)})
 
@@ -1296,7 +1305,8 @@ with tab_bankroll:
     def _lignes(df_):
         return [{"date": aujourdhui.isoformat(), "match": r["Match"], "type": r["type"], "marche": r["Marché"],
                  "selection": r["Sélection"], "point": r["point"], "joueur": r["joueur"], "cote": r["Cote"],
-                 "mise": ui.unites(float(r["p_bot"]), float(r["Cote"])) * ui.VALEUR_UNITE, "statut": "En attente", "gain": 0.0}
+                 "mise": ui.unites(float(r["p_bot"]), float(r["Cote"])) * ui.VALEUR_UNITE, "statut": "En attente", "gain": 0.0,
+                 **ui.champs_suivi(r)}
                 for _, r in df_.iterrows()] if df_ is not None and not df_.empty else []
     nouveaux = _lignes(top.sort_values("Edge", ascending=False) if len(top) else top)   # meilleurs d'abord
     _modif = lambda r: str(r["date"]) == aujourdhui.isoformat() and r["match"] in pas_commence
