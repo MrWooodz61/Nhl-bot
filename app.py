@@ -953,6 +953,9 @@ with reglages:
                 st.write(f"Ligue : {_res['ligue']} · {_res['matchs']} matchs · sites reçus : "
                          f"{', '.join(_res['sites']) or 'aucun'} · {_res['marchés']} cotes de totaux · {_res['props']} cotes de props "
                          f"· {_res['requêtes']} requête(s) utilisée(s)")
+                if _res.get("types"):
+                    st.caption("Marchés de match reçus (type / période : nombre de cotes) : "
+                               + " · ".join(f"{k} : {v}" for k, v in _res["types"].items()))
                 if _lg:
                     st.dataframe(pd.DataFrame(_lg), hide_index=True, width="stretch")
                 else:
