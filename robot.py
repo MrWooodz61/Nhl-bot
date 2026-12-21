@@ -1,7 +1,7 @@
 """Robot : ouvre l'app comme toi, sport par sport, pour que tout se fasse sans toi.
 
 Lancé toutes les 10 minutes par GitHub Actions (.github/workflows/robot.yml), mais il n'ouvre l'app QUE :
-- quelques minutes avant un match (5 à 50 min avant) : pour confirmer les picks avec les dernières cotes ;
+- quelques minutes avant un match (15 à 35 min avant, donc 2 passages) : pour confirmer les picks avec les dernières cotes ;
 - et à quelques heures fixes (8 h, 11 h, 14 h, 17 h, 20 h, 23 h, 2 h) : premiers picks et résultats des matchs finis.
 Le reste du temps, il ne fait rien (rien à installer, ça prend quelques secondes). À chaque passage, l'app :
 choisit ou refait les picks, règle les paris terminés, note la cote finale (CLV) et sauvegarde.
@@ -23,7 +23,7 @@ SPORTS = os.environ.get("SPORTS", "LNH,NBA,NFL,UFC").split(",")
 
 ESPN = {"LNH": "hockey/nhl", "NBA": "basketball/nba", "NFL": "football/nfl", "UFC": "mma/ufc"}
 HEURES_FIXES = (8, 11, 14, 17, 20, 23, 2)     # heure de l'Est ; 8 h = cotes du matin (plus d'erreurs à saisir)
-AVANT_MIN, AVANT_MAX = 5, 50                  # minutes avant le début d'un match
+AVANT_MIN, AVANT_MAX = 15, 35                  # minutes avant le match : 2 passages (réveil aux 10 min), pas plus, pour ménager les crédits
 TZ = ZoneInfo("America/Toronto")
 
 
@@ -64,7 +64,7 @@ def a_ouvrir(maintenant: datetime | None = None) -> list[str]:
             print(f"{sp} : match à {min(bientot).astimezone(TZ):%H:%M} -> on confirme les picks", flush=True)
             choisis.append(sp)
     if not choisis:
-        print(f"{local:%H:%M} : aucun match dans les 50 prochaines minutes, rien à faire", flush=True)
+        print(f"{local:%H:%M} : aucun match dans les 35 prochaines minutes, rien à faire", flush=True)
     return choisis
 
 
