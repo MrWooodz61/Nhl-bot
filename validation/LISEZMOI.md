@@ -12,3 +12,17 @@ les données d'AVANT l'événement (validation chronologique, aucune fuite du fu
 Chemins des fichiers : copier les CSV dans /tmp/val/ (voir le haut de chaque script).
 Non validé faute de données : prolongation LNH (colonne « fin » enregistrée à partir du 21 déc.),
 pénalité des absents NBA (BPM), poids marché/modèle (probabilités enregistrées à partir de la 3.1).
+
+## Contre-audit (phase 3) — bootstrap apparié, regroupé par match, IC 95 %
+
+| Changement | Δlog loss [IC 95 %] | Décision |
+|---|---|---|
+| NBA tirs de 3 (ligne typique) | −0,0218 [−0,0335 ; −0,0098] | gardé (binomiale négative) |
+| NBA tirs de 3 (ligne 0,5) | −0,0144 [−0,0259 ; −0,0022] | gardé |
+| NBA rebonds | −0,0058 [−0,0107 ; −0,0007] | gardé |
+| NBA passes | +0,0003 [−0,0091 ; +0,0101] | annulé (normale) |
+| NFL attrapés / verges sur réception | −0,0019 [non significatif] | annulé (normale) |
+| LNH K=1 vs K=3 | −0,0058 [−0,0164 ; +0,0038] | gardé pour la cohérence des 2 calculs, gain NON significatif |
+| NFL nombres clés (par match) | −0,0007 [−0,0028 ; +0,0012] | désactivé |
+
+Scripts : phase3_c1_props.py, phase3_c2_nhl.py, phase3_c3_nfl.py (+ boot.py).
