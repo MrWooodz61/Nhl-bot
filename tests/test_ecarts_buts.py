@@ -4,29 +4,42 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import oddspapi
 
 
-def _lst(h_dom=-1.5):
-    l = [dict(type="spreads", periode="result", ligne=h_dom, prop=False, issue="1", joueur=None, prix=2.40, principale=True),
-         dict(type="spreads", periode="result", ligne=-h_dom, prop=False, issue="2", joueur=None, prix=1.60, principale=True),
+def _lst(h_dom=-1.5, p1=2.05, p2=1.72):
+    # convention OddsPapi (vérifiée le 21 déc.) : même handicap (celui du domicile) pour les deux côtés
+    l = [dict(type="spreads", periode="result", ligne=h_dom, prop=False, issue="1", joueur=None, prix=p1, principale=False),
+         dict(type="spreads", periode="result", ligne=h_dom, prop=False, issue="2", joueur=None, prix=p2, principale=False),
+         dict(type="spreads", periode="result", ligne=-2.5, prop=False, issue="1", joueur=None, prix=3.1, principale=False),
          dict(type="totals", periode="result", ligne=6.5, prop=False, issue="Over", joueur=None, prix=1.90, principale=True)]
-    return [{"noms": ("Florida Panthers", "St. Louis Blues"), "prix": {}, "lignes": l, "jour": ""}]
+    return [{"noms": ("Dallas Stars", "Calgary Flames"), "prix": {}, "lignes": l, "jour": ""}]
 
 
-def test_ecart_desactive_par_defaut():
-    assert oddspapi.ECARTS_BET365 is False
-    assert oddspapi.cote_ecart(_lst(), "Florida Panthers", "St. Louis Blues", True, -1.5) is None
+D, V = "Dallas Stars", "Calgary Flames"
 
 
-def test_ecart_lu_quand_active(monkeypatch):
-    monkeypatch.setattr(oddspapi, "ECARTS_BET365", True)
-    assert oddspapi.cote_ecart(_lst(), "Florida Panthers", "St. Louis Blues", True, -1.5) == 140    # 2,40
-    assert oddspapi.cote_ecart(_lst(), "Florida Panthers", "St. Louis Blues", False, 1.5) == -167   # 1,60
-    # mauvais côté ou ligne absente : pas de cote (estimée)
-    assert oddspapi.cote_ecart(_lst(), "Florida Panthers", "St. Louis Blues", True, 1.5) is None
-    assert oddspapi.cote_ecart(_lst(), "Florida Panthers", "St. Louis Blues", True, -2.5) is None
+def test_ecart_active():
+    assert oddspapi.ECARTS_BET365 is True
+
+
+def test_ecart_bon_cote():
+    assert oddspapi.cote_ecart(_lst(), D, V, True, -1.5) == 105      # DAL −1,5 à 2,05
+    assert oddspapi.cote_ecart(_lst(), D, V, False, 1.5) == -139     # CGY +1,5 à 1,72
+
+
+def test_ecart_refuse_si_douteux():
+    assert oddspapi.cote_ecart(_lst(), D, V, True, 1.5) is None       # DAL +1,5 : pas dans les données
+    assert oddspapi.cote_ecart(_lst(), D, V, True, -2.5) is None      # un seul côté à −2,5 -> refusé
+    assert oddspapi.cote_ecart(_lst(p1=3.0, p2=3.0), D, V, True, -1.5) is None   # pas un vrai marché (somme 0,67)
+    assert oddspapi.cote_ecart(_lst(), "Autre", "Match", True, -1.5) is None
+    assert oddspapi.cote_ecart(_lst(), V, D, True, -1.5) is None      # domicile inversé -> refusé
+
+
+def test_ecart_desactivable(monkeypatch):
+    monkeypatch.setattr(oddspapi, "ECARTS_BET365", False)
+    assert oddspapi.cote_ecart(_lst(), D, V, True, -1.5) is None
 
 
 def test_total_inchange():
-    assert oddspapi.cote_total(_lst(), "Florida Panthers", "St. Louis Blues", True, 6.5) == -111
+    assert oddspapi.cote_total(_lst(), D, V, True, 6.5) == -111
 
 
 def test_buts_prevus_coherents():
