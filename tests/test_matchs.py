@@ -30,3 +30,30 @@ def test_tableau_par_match():
 def test_vide():
     assert ui.tableau_matchs(pd.DataFrame(), pd.DataFrame()) == {}
     assert ui.tableau_matchs(_cand()[_cand()["type"] == "prop"], None) == {}
+
+
+def test_sauvegarde_robot_et_lecture_telephone(monkeypatch):
+    import parallele
+    disque = {}
+    lire = lambda f: (disque.get(f, pd.DataFrame()), "sha")
+    def ecrire(f, df, sha):
+        disque[f] = df.copy(); return True
+    calls = []
+    monkeypatch.setattr(ui, "afficher_matchs", lambda df: calls.append(df))
+    top = pd.DataFrame([{"Match": "TOR @ MTL", "Sélection": "MTL"}])
+    # robot : il a les cotes -> il sauvegarde
+    monkeypatch.setattr(parallele, "lecture_seule", lambda: False)
+    ui.onglet_matchs(_cand(), top, {"TOR @ MTL": "Buts prévus"}, {"TOR @ MTL": "19:00"}, lire, ecrire, "m.csv", "2026-12-21")
+    assert len(disque["m.csv"]) == 4 and "maj" in disque["m.csv"]
+    # même contenu : pas de nouvelle écriture
+    disque["m.csv"] = disque["m.csv"].assign(maj="00:00")
+    ui.onglet_matchs(_cand(), top, {"TOR @ MTL": "Buts prévus"}, {"TOR @ MTL": "19:00"}, lire, ecrire, "m.csv", "2026-12-21")
+    assert (disque["m.csv"]["maj"] == "00:00").all()
+    # téléphone (lecture) sans cotes : affiche la version sauvegardée du jour
+    monkeypatch.setattr(parallele, "lecture_seule", lambda: True)
+    ui.onglet_matchs(pd.DataFrame(), None, None, None, lire, ecrire, "m.csv", "2026-12-21")
+    assert len(calls[-1]) == 4 and set(calls[-1]["match"]) == {"TOR @ MTL"}
+    # le lendemain : rien d'affiché (pas de vieille version)
+    n = len(calls)
+    ui.onglet_matchs(pd.DataFrame(), None, None, None, lire, ecrire, "m.csv", "2026-12-22")
+    assert len(calls) == n
