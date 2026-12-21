@@ -24,7 +24,15 @@ jobs:
         env:
           FORCER: ${{ github.event_name == 'workflow_dispatch' && inputs.forcer != 'non' && '1' || '0' }}
       - if: steps.plan.outputs.sports != ''
-        run: pip install playwright && python -m playwright install --with-deps chromium
+        # 21 déc. : un passage a échoué parce qu'un dépôt apt de Microsoft sur le serveur de GitHub répondait 403.
+        # Plan B : on retire ce dépôt et on réessaie ; plan C : Chromium sans les dépendances (déjà sur ubuntu-latest).
+        run: |
+          pip install playwright
+          python -m playwright install --with-deps chromium || {
+            echo "Installation avec dépendances échouée : on retire les dépôts Microsoft et on réessaie"
+            sudo rm -f /etc/apt/sources.list.d/microsoft*.list /etc/apt/sources.list.d/microsoft*.sources
+            python -m playwright install --with-deps chromium || python -m playwright install chromium
+          }
       - if: steps.plan.outputs.sports != ''
         run: python robot.py
         env:
