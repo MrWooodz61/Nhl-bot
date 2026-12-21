@@ -170,6 +170,7 @@ def logit(p: float) -> float:
 def melanger(p_marche: float, p_modele: float, w: float) -> float:
     # Le modèle maison ne peut pas s'éloigner de plus de 20 points du marché (19 déc.) :
     # sinon une seule erreur (mauvaise ligne, stat bizarre) donne un faux avantage de 10 %.
+    p_marche = min(0.98, max(0.02, p_marche))   # audit final : évite log(0) si une cote donne 0 % ou 100 %
     p_modele = min(p_marche + 0.2, 0.98, max(p_marche - 0.2, 0.02, p_modele))
     return 1 / (1 + exp(-((1 - w) * logit(p_marche) + w * logit(p_modele))))
 

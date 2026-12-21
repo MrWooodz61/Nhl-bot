@@ -24,7 +24,7 @@ import ui
 
 TZ = ZoneInfo("America/Toronto")
 SPORTS = {
-    "NFL": dict(espn="football/nfl", propline="football_nfl", lam=4.0, penalite=4.0, icone="🏈",
+    "NFL": dict(espn="football/nfl", propline="football_nfl", sigma_min=13.5, lam=4.0, penalite=4.0, icone="🏈",
                 fichier="bankroll_nfl.csv", debut=(9, 1), sd_min=9.0, cle="QB", cle_txt="quart-arrière",
                 nb_cles=1, jours=0, unite="points"),
     "NBA": dict(espn="basketball/nba", propline="basketball_nba", lam=6.0, penalite=3.0, icone="🏀",
@@ -108,6 +108,7 @@ def melanger(p_marche: float, p_modele: float, w: float) -> float:
     lg = lambda p: log(p / (1 - p))
     # Le modèle maison ne peut pas s'éloigner de plus de 20 points du marché (19 déc.) :
     # sinon une seule erreur (mauvaise ligne, stat bizarre) donne un faux avantage de 10 %.
+    p_marche = min(0.98, max(0.02, p_marche))   # audit final : évite log(0) si une cote donne 0 % ou 100 %
     p_modele = min(p_marche + 0.2, 0.98, max(p_marche - 0.2, 0.02, p_modele))
     return 1 / (1 + exp(-((1 - w) * lg(p_marche) + w * lg(p_modele))))
 
@@ -284,6 +285,10 @@ def construire_modele(saison: pd.DataFrame, sp: str = "NFL"):
     P[-1, -1] = 0
     b = np.linalg.solve(X.T @ X + P, X.T @ y)
     sigma = float(np.std(y - X @ b)) or 13.5
+    # Audit final : l'écart-type des résidus DANS l'échantillon est trop petit (32 équipes + domicile ajustés sur
+    # peu de matchs : médiane 10,9 en NFL, 9,4 en semaines 2-4) -> probabilités trop extrêmes. Plancher NFL 13,5
+    # (log loss du modèle seul 0,6497 -> 0,6426 sur 2012-2026). NBA : pas de test historique, inchangé.
+    sigma = max(sigma, SPORTS[sp].get("sigma_min", 0.0))
     forces = dict(zip(equipes, b[:-1]))
 
     tot = (saison["pd"] + saison["pv"]).astype(float)

@@ -191,7 +191,10 @@ def champs_suivi(r) -> dict:
             "version_code": VERSION_CODE}
 
 
-BONUS_POIDS_EQUIPE = 0.10   # 20 déc. : modèle d'équipe amélioré (xG, EPA, absents) -> 10 % de poids de plus
+# Audit final : le +10 % ajouté le 20 déc. n'a jamais été validé. Test NFL 2012-2026 (3617 matchs, moneylines
+# historiques, réplique ridge du modèle) : TOUT poids du modèle fait pire que 100 % marché, et à 35 % les paris
+# sélectionnés perdent (ROI −7,8 % [−14,5 ; −0,6]). Retiré -> 25 % pour les matchs. Voir validation/audit_a1_poids_nfl.py
+BONUS_POIDS_EQUIPE = 0.0
 EXTRA_ESTIMEE = 0.02   # 20 déc. : cote bet365 seulement estimée (« cote typique ») -> on exige 2 % de plus
 
 
@@ -396,7 +399,10 @@ def ajouter_suivis(bk: pd.DataFrame, suivis: list[dict], encore_modifiable) -> t
     if parallele.lecture_seule() or parallele.cotes_vieilles() or not suivis:
         return bk, False
     jour = _maintenant()[:10]
-    deja = {(str(m), " ".join(str(s).lower().split())) for m, s in zip(bk["match"], bk["selection"])} if len(bk) else set()
+    _dt = lambda x: str(x)[:10]
+    _dates = bk["date"].map(_dt) if len(bk) and "date" in bk else [""] * len(bk)
+    deja = {(dt, str(m), " ".join(str(s).lower().split()))
+            for dt, m, s in zip(_dates, bk["match"], bk["selection"])} if len(bk) else set()   # audit final : + date
     n_jour = int((bk["statut"].astype(str).str.startswith("Suivi") & (bk.get("modele", pd.Series("", index=bk.index)).astype(str) == MODELE)
                   & (bk.get("ajoute_le", pd.Series("", index=bk.index)).astype(str).str.startswith(jour))).sum()) \
         if len(bk) else 0
@@ -404,7 +410,7 @@ def ajouter_suivis(bk: pd.DataFrame, suivis: list[dict], encore_modifiable) -> t
     for d in suivis:
         if n_jour + len(ajouts) >= SUIVIS_PAR_JOUR:
             break
-        cle = (str(d["match"]), " ".join(str(d["selection"]).lower().split()))
+        cle = (_dt(d.get("date", "")), str(d["match"]), " ".join(str(d["selection"]).lower().split()))
         if cle in deja or not encore_modifiable(pd.Series(d)):
             continue
         deja.add(cle)
@@ -678,10 +684,14 @@ def remplacer_picks(bk: pd.DataFrame, nouveaux: list[dict], encore_modifiable,
     actifs = bk[~bk["statut"].astype(str).str.startswith(("Retiré", "Suivi"))] if len(bk) else bk
     if len(actifs) and "modele" in actifs:
         actifs = actifs[actifs["modele"].astype(str) == MODELE]
-    deja = set(zip(actifs["match"].astype(str), actifs["selection"].astype(str))) if len(actifs) else set()
+    # Audit final : la clé inclut la DATE. Sans elle, un pari déjà réglé (Gagné/Perdu) bloquait le même pari
+    # lors d'un match revanche plus tard dans la saison (même « match » et même « sélection »).
+    _dt = lambda x: str(x)[:10]
+    deja = set(zip(actifs["date"].map(_dt) if "date" in actifs else [""] * len(actifs),
+                   actifs["match"].astype(str), actifs["selection"].astype(str))) if len(actifs) else set()
     ajouts = []
     for k, r in nouv.items():
-        if k not in deja:
+        if (_dt(r.get("date", "")), *k) not in deja:
             d = dict(r)
             d["cote_matin"] = d["cote_finale"] = d["cote"]
             d["note"] = ""
@@ -1024,6 +1034,21 @@ def page_resultats(bk: pd.DataFrame, icone: str, sauvegarde: bool, depart: float
 
 
 
+def sans_doublon_suivi(df: pd.DataFrame) -> pd.DataFrame:
+    """Audit final : un candidat d'abord « Suivi » puis devenu un vrai pari (même date, match, sélection, modèle)
+    apparaissait deux fois. On garde le vrai pari et on retire le suivi des STATISTIQUES (pas du fichier)."""
+    if df is None or df.empty or not {"match", "selection", "statut"} <= set(df.columns):
+        return df.copy() if df is not None else df
+    t = df.copy()
+    cle = lambda d: (d["date"].astype(str).str[:10] if "date" in d else "") + "|" + d["match"].astype(str) + "|" \
+        + d["selection"].astype(str).str.lower().str.split().str.join(" ") + "|" \
+        + (d["modele"].astype(str) if "modele" in d else "")
+    k = cle(t)
+    suivi = t["statut"].astype(str).str.startswith("Suivi")
+    vrais = set(k[~suivi & ~t["statut"].astype(str).str.startswith("Retiré")])
+    return t[~(suivi & k.isin(vrais))]
+
+
 def stats_validation(df: pd.DataFrame) -> dict:
     """3.1 : qualité des probabilités sur les paris RÉGLÉS qui ont une probabilité enregistrée.
     log loss et Brier du bot et du marché (plus bas = mieux), ROI, CLV."""
@@ -1053,7 +1078,7 @@ def bilan_validation(tout: pd.DataFrame) -> None:
     Les paris d'avant la version 3.1 n'ont pas de probabilité enregistrée : ils n'y sont pas."""
     if tout is None or tout.empty or "p_bot" not in tout:
         return
-    t = tout.copy()
+    t = sans_doublon_suivi(tout)
     t["groupe"] = np.where(t["statut"].astype(str).str.startswith("Suivi"), "Suivis", "Paris misés")
     t["source"] = t.get("source_cote", pd.Series("", index=t.index)).fillna("—")
     lignes = []
