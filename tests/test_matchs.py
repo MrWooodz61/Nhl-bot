@@ -1,0 +1,32 @@
+"""Onglet Matchs : toutes les cotes des paris de match, avec l'état (misé / proche)."""
+import os, sys
+import pandas as pd
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+import ui
+
+
+def _cand():
+    L = lambda m, s, c, b, p, e, t="équipe": dict(Match="TOR @ MTL", type=t, Marché=m, Sélection=s, Cote=c, Book=b, p_bot=p, Edge=e)
+    return pd.DataFrame([L("Total", "Plus de 6.5", -105, "bet365", 0.47, -0.08),
+                         L("Gagnant", "MTL", 110, "bet365", 0.49, 0.029),
+                         L("Gagnant", "TOR", -130, "bet365", 0.51, -0.097),
+                         L("Puck line", "MTL +1.5", -222, "bet365 (cote typique)", 0.70, 0.015),
+                         L("points", "Suzuki plus de 0.5", -150, "bet365", 0.7, 0.16, "prop")])
+
+
+def test_tableau_par_match():
+    top = pd.DataFrame([{"Match": "TOR @ MTL", "Sélection": "MTL"}])
+    t = ui.tableau_matchs(_cand(), top)
+    df = t["TOR @ MTL"]
+    assert len(df) == 4                                   # pas les props
+    assert list(df["Pari"])[:2] == ["Gagnant · MTL", "Gagnant · TOR"]       # vainqueur d'abord
+    mtl = df[df["Pari"] == "Gagnant · MTL"].iloc[0]
+    assert mtl[""] == "✅ misé" and mtl["Cote bet365"] == "2,10" and mtl["Avantage"] == "+2,9%"
+    pl = df[df["Pari"] == "Puck line · MTL +1.5"].iloc[0]
+    assert pl[""] == "👀 proche" and pl["Cote bet365"].endswith("(estimée)")
+    assert df[df["Pari"] == "Total · Plus de 6.5"].iloc[0][""] == ""
+
+
+def test_vide():
+    assert ui.tableau_matchs(pd.DataFrame(), pd.DataFrame()) == {}
+    assert ui.tableau_matchs(_cand()[_cand()["type"] == "prop"], None) == {}
