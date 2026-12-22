@@ -3,7 +3,7 @@ LNH : temps de jeu total et en avantage numérique de chaque joueur, chaque matc
 NBA : partants (cinq de départ) et stats de chaque joueur, chaque match (ESPN).
 Écrit etude_lnh.csv et etude_nba.csv ; le workflow les sauvegarde sur la branche etude-sources."""
 import io, subprocess, sys, time
-import pandas as pd, requests
+import numpy as np, pandas as pd, requests
 
 S = requests.Session(); S.headers["User-Agent"] = "Mozilla/5.0"
 
@@ -29,6 +29,33 @@ def sec(t):
         return 0
     m, s = str(t).split(":")[:2]
     return int(m) * 60 + int(s)
+
+
+def compagnons(pbp, sh, equipe, p1=False):
+    """22 déc. (trios) : à 5 contre 5 (situation 1551, périodes 1-3 ; p1 = 1re période seulement), secondes de chaque
+    joueur et secondes partagées avec ses coéquipiers. {id: (secondes, [(id coéquipier, secondes), ...] 6 premiers)}"""
+    fin = 1200 if p1 else 3600
+    cinq = np.zeros(3600, dtype=bool)
+    jeux_ = sorted(pbp.get("plays", []), key=lambda p: p.get("sortOrder", 0))
+    for a, b in zip(jeux_, jeux_[1:] + [None]):
+        per = a.get("periodDescriptor", {}).get("number", 0)
+        if not 1 <= per <= 3 or str(a.get("situationCode")) != "1551":
+            continue
+        t0 = (per - 1) * 1200 + sec(a.get("timeInPeriod"))
+        meme = b is not None and b.get("periodDescriptor", {}).get("number", 0) == per
+        cinq[t0:((per - 1) * 1200 + sec(b.get("timeInPeriod"))) if meme else per * 1200] = True
+    cinq[fin:] = False
+    glace = {}
+    for x in sh.get("data", []):
+        if x.get("typeCode") != 517 or not 1 <= (x.get("period") or 0) <= 3 or x.get("teamAbbrev") != equipe:
+            continue
+        base = (x["period"] - 1) * 1200
+        glace.setdefault(x["playerId"], np.zeros(3600, dtype=bool))[base + sec(x.get("startTime")):base + sec(x.get("endTime"))] = True
+    if not glace:
+        return {}
+    ids = list(glace); m = np.array([glace[i] & cinq for i in ids]).astype(np.int32); c = m @ m.T
+    return {i: (int(c[k, k]), sorted(((ids[j], int(c[k, j])) for j in range(len(ids)) if j != k and c[k, j] > 0),
+                                     key=lambda z: -z[1])[:10]) for k, i in enumerate(ids)}
 
 
 def lnh():
@@ -71,12 +98,15 @@ def lnh():
         pp_eq = {t: sum(y - x for x, y in v) for t, v in av.items()}
         for cote, eq in (("homeTeam", dom), ("awayTeam", vis)):
             st = box.get("playerByGameStats", {}).get(cote, {})
+            tout, prem = compagnons(pbp, sh, eq), compagnons(pbp, sh, eq, True)
+            txt = lambda d, i: ";".join(f"{a}:{b}" for a, b in d.get(i, (0, []))[1])
             for grp in ("forwards", "defense"):
                 for p in st.get(grp, []):
                     lignes.append(dict(date=jour, game=gid, equipe=eq, id=p["playerId"], nom=p.get("name", {}).get("default"),
                                        pos=grp[0].upper(), toi=sec(p.get("toi")), pp=pp.get(p["playerId"], 0),
                                        pp_equipe=pp_eq.get(eq, 0), buts=p.get("goals", 0), pts=p.get("points", 0),
-                                       tirs=p.get("sog", 0)))
+                                       tirs=p.get("sog", 0), toi5=tout.get(p["playerId"], (0, []))[0],
+                                       avec=txt(tout, p["playerId"]), avec_p1=txt(prem, p["playerId"])))
         if n % 50 == 0:
             print("LNH", n, "/", len(jeux), flush=True)
         time.sleep(0.1)
@@ -119,5 +149,5 @@ def nba():
 
 
 if __name__ == "__main__":
-    for f in sys.argv[1:] or ["lnh", "nba"]:
+    for f in sys.argv[1:] or ["lnh"]:
         {"lnh": lnh, "nba": nba}[f]()
