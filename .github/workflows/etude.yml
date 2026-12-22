@@ -1,0 +1,29 @@
+name: etude
+# 21 déc. : récupère des données pour tester de nouvelles sources. Tourne SEULEMENT quand on pousse sur la
+# branche etude-sources. Ne touche ni au bot, ni à main, ni aux données du robot.
+on:
+  push:
+    branches: [etude-sources]
+    paths: [".github/workflows/etude.yml", "etude_sources.py"]
+permissions:
+  contents: write
+jobs:
+  etude:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pandas requests
+      - run: git fetch origin donnees
+      - run: python etude_sources.py
+      - run: |
+          git config user.name "etude"
+          git config user.email "etude@users.noreply.github.com"
+          git add etude_lnh.csv etude_nba.csv
+          git commit -m "Données d'étude (LNH avantage numérique, NBA partants)"
+          git push origin HEAD:etude-sources
