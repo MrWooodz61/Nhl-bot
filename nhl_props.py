@@ -122,6 +122,7 @@ class Prop:
     hit_season: float | None = None
     games: int = 0
     flag: str = ""               # ex. "BLESSÉ", "PAS LE PARTANT PROBABLE"
+    sites: list[dict] = field(default_factory=list)   # 22 déc. : cotes de tous les sites sur la même ligne
 
 
 @dataclass
@@ -386,6 +387,7 @@ def match_odds_event(events: list[dict], home_name: str, away_name: str) -> dict
     return None
 
 
+PAS_DES_BOOKS = ("prizepicks", "underdog", "sleeper", "dabble", "betr")   # sites fantasy : pas de vraies cotes
 SITE_PREFERE = "bet365"   # ton site : sa ligne passe en premier (19 déc.)
 
 
@@ -407,7 +409,11 @@ def best_line(rows: list[dict]) -> list[dict]:
         ligne = max(compte, key=lambda l: (len(compte[l]), -l))
         sur_ligne = [r for r in base if r["line"] == ligne]
         pref = [r for r in sur_ligne if SITE_PREFERE and SITE_PREFERE in norm(str(r["book"]))]
-        choix.append(pref[0] if pref else sur_ligne[0])
+        # 22 déc. : on garde aussi les cotes des autres sites sur la MÊME ligne (comparaison seulement : le site
+        # choisi et sa cote ne changent pas)
+        sites = [{"book": str(r["book"]), "over": r["over"], "under": r.get("under")} for r in lst
+                 if r["line"] == ligne and not any(x in norm(str(r["book"])) for x in PAS_DES_BOOKS)]
+        choix.append({**(pref[0] if pref else sur_ligne[0]), "sites": sites})
     return choix
 
 
@@ -427,7 +433,7 @@ def build_prop(row: dict, logs: list[dict], team: str) -> Prop:
     values = [ALL_MARKETS[row["market"]](g) for g in logs]
     return Prop(
         player=row["player"], team=team, market=row["market"].replace("player_", ""),
-        line=row["line"], over=row["over"], under=row["under"], book=row["book"],
+        line=row["line"], over=row["over"], under=row["under"], book=row["book"], sites=row.get("sites") or [],
         avg_l10=round(sum(values[:10]) / len(values[:10]), 2) if values else None,
         hit_l5=hit_rate(values, row["line"], 5),
         hit_l10=hit_rate(values, row["line"], 10),
