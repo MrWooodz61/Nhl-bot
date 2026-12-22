@@ -116,3 +116,42 @@ def noter(cand: pd.DataFrame, jour: str, gh_lire, gh_ecrire) -> bool:
     if ancien is not None and tout.to_csv(index=False) == ancien[COLONNES].to_csv(index=False):
         return False                     # rien de nouveau : pas d'écriture inutile
     return bool(gh_ecrire(fichier, tout, sha))
+
+
+# ---------------------------------------------------------------------------
+# NBA et NFL (22 déc.) : observation seulement. On note, pour chaque prop regardée, le nombre d'avis indépendants et la
+# vraie cote bet365 de CHAQUE côté. Aucun effet sur les paris, aucune requête de plus.
+# ---------------------------------------------------------------------------
+COLS_OBS = ["jour", "heure", "match", "joueur", "stat", "ligne", "n_sites", "n_avis", "p_plus", "bet365_plus",
+            "bet365_moins"]
+CLE_OBS = ["match", "joueur", "stat", "ligne"]
+
+
+def nb_avis(books) -> int:
+    """Nombre de vrais sites indépendants (les sites qui copient les mêmes cotes comptent pour un)."""
+    return len({_groupe(b) for b in books if vrai_site(b)})
+
+
+def noter_observation(sport: str, obs: list[dict], jour: str, heure: str, gh_lire, gh_ecrire) -> bool:
+    """compare_props_nba_AAAA-MM-JJ.csv (ou nfl). Robot seulement. Ne fait jamais planter l'app."""
+    try:
+        import parallele
+        if parallele.lecture_seule() or not obs:
+            return False
+        neuf = pd.DataFrame(obs).assign(jour=jour, heure=heure).reindex(columns=COLS_OBS)
+        fichier = f"compare_props_{sport.lower()}_{jour}.csv"
+        ancien, sha = gh_lire(fichier)
+        if ancien is not None and not ancien.empty and set(COLS_OBS) <= set(ancien.columns):
+            # si bet365 n'est pas lu à ce passage (avant midi, limite), on garde la cote déjà notée
+            tout = pd.concat([ancien[COLS_OBS], neuf], ignore_index=True)
+            tout["ligne"] = tout["ligne"].astype(float)
+            for col in ("bet365_plus", "bet365_moins"):
+                tout[col] = pd.to_numeric(tout[col], errors="coerce")
+                tout[col] = tout.groupby(CLE_OBS)[col].ffill()
+        else:
+            tout = neuf
+        tout = tout.drop_duplicates(CLE_OBS, keep="last").sort_values(CLE_OBS).reset_index(drop=True)
+        return bool(gh_ecrire(fichier, tout, sha))
+    except Exception as err:
+        print(f"[observation {sport}] pas noté : {err}", flush=True)
+        return False

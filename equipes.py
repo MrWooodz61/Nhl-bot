@@ -82,6 +82,27 @@ def proba_vers_us(p):
 POIDS_MODELE_MATCH = {"NFL": 0.0}
 
 
+def observer_prop(b365, a_venir, match, joueur, marche, pt, g, p_plus) -> dict | None:
+    """Ce qu'on note d'une prop NBA/NFL (observation, aucun effet sur les paris). None en cas de problème."""
+    try:
+        import compare_props
+        plus = moins = None
+        if b365:
+            import oddspapi
+            m = a_venir[(a_venir["vis"] + " @ " + a_venir["dom"]) == match]
+            if not m.empty:
+                ligne = None if marche == "player_anytime_td" else pt
+                plus, moins = (oddspapi.cote_prop(b365, m["nom_dom"].iloc[0], m["nom_vis"].iloc[0], joueur, marche, s, ligne)
+                               for s in (True, False))
+        books = g.loc[g["plus"].notna() | g["moins"].notna(), "book"]
+        return {"match": match, "joueur": joueur, "stat": marche, "ligne": float(pt), "n_sites": int(books.nunique()),
+                "n_avis": compare_props.nb_avis(books.unique()), "p_plus": round(float(p_plus), 4),
+                "bet365_plus": plus, "bet365_moins": moins}
+    except Exception as err:
+        print(f"[observation] {err}", flush=True)
+        return None
+
+
 def poids_match(sp: str, poids: float) -> float:
     """Poids du modèle maison pour un pari de MATCH (pas les props)."""
     if sp in POIDS_MODELE_MATCH:
@@ -553,6 +574,7 @@ def page(cle: str, get_json, gh_lire, gh_ecrire, secret, sp: str = "NFL"):
 
     # ---- player props (NBA, NFL)
     lignes_props = []
+    obs_props = []          # 22 déc. : observation (nombre d'avis, vraies cotes bet365 des deux côtés)
     if avec_props and not a_venir.empty:
         nbp = module_props(sp)
         eqs = set(a_venir["dom"]) | set(a_venir["vis"])
@@ -608,6 +630,7 @@ def page(cle: str, get_json, gh_lire, gh_ecrire, secret, sp: str = "NFL"):
                     cotes_cote = [("plus", True)]
                 else:
                     continue
+                obs_props.append(observer_prop(_b365, a_venir, match, joueur, marche, pt, g, p_plus_m))
                 au_dessus = int((hist > pt).sum())
                 quand, d_espn = quand_de.get(match, ("", None))
                 for cote_col, est_plus in cotes_cote:
@@ -731,6 +754,9 @@ def page(cle: str, get_json, gh_lire, gh_ecrire, secret, sp: str = "NFL"):
                                             maintien=ui.a_maintenir(cand, EDGE_MIN))
                 change = change or _c
             ui.noter_analyse(sp, cand, top, gh_lire, gh_ecrire)    # 22 déc. : lignes regardées à ce passage
+            import compare_props
+            compare_props.noter_observation(sp, [o for o in obs_props if o], aujourdhui.isoformat(),
+                                            datetime.now(TZ).strftime("%H:%M"), gh_lire, gh_ecrire)
             _aur = ui.auraient_ete_mises(cand, top, COTE_MIN_US, COTE_MAX_US, EDGE_SUSPECT)
             bk, _ch = ui.ajouter_suivis(bk, _lignes(ui.paris_proches(cand, pd.concat([top, _aur]), EDGE_SUSPECT)),
                                         _modif, auraient=_lignes(_aur))
