@@ -361,7 +361,7 @@ def paris_proches(cand: pd.DataFrame, top: pd.DataFrame, edge_max: float) -> pd.
     return c.sort_values("Edge", ascending=False).drop_duplicates(["Match", "_cle"]).drop(columns="_cle").head(SUIVIS_PAR_JOUR)
 
 
-VERSION_CODE = "3.4"     # 22 déc. : cote bet365 datée (30 min max), plafonds 5 % par jour et 2 % par match
+VERSION_CODE = "3.5"     # 22 déc. : cote bet365 datée (30 min max), plafonds 5 % par jour et 2 % par match
 
 
 def champs_suivi(r) -> dict:
@@ -896,16 +896,34 @@ MARGE_MAINTIEN = 0.02   # un pick déjà donné reste tant que son avantage ne t
 AGE_MAX_BET365 = 30    # minutes. Règle de prudence, pas un seuil validé
 
 
+ECART_MAX_MARCHE = 0.08   # 22 déc. : une cote bet365 qui paie 8 % de plus que la moyenne des sites est sûrement fausse
+
+
+def cote_trop_belle(cote, p_marche) -> bool:
+    """Cote bet365 trop haute par rapport aux autres sites : vieux prix ou mauvais marché (Graves, 3,10 reçu, 2,60 en
+    vrai). Règle de prudence, pas un seuil validé."""
+    try:
+        c, p = float(cote), float(p_marche)
+    except (TypeError, ValueError):
+        return False
+    if c != c or p != p or abs(c) < 100:
+        return False
+    return p * (1 + (c / 100 if c > 0 else 100 / -c)) - 1 > ECART_MAX_MARCHE
+
+
 def cote_perimee(cand: pd.DataFrame, age: float | None) -> pd.Series:
-    """Vrai pour un pari dont la vraie cote bet365 a plus de AGE_MAX_BET365 minutes, ou une heure inconnue."""
+    """Vrai pour un pari dont la vraie cote bet365 a plus de AGE_MAX_BET365 minutes, une heure inconnue, ou un prix
+    trop loin des autres sites."""
     trop_vieille = age is None or not 0 <= age <= AGE_MAX_BET365
-    return cand["Book"].astype(str).str.lower().eq("bet365") & trop_vieille
+    belle = pd.Series([cote_trop_belle(c, p) for c, p in zip(cand["Cote"], cand["p_marche"])]
+                      if {"Cote", "p_marche"} <= set(cand) else False, index=cand.index, dtype=bool)
+    return cand["Book"].astype(str).str.lower().eq("bet365") & (belle | trop_vieille)
 
 
 def prix_verifiable(d: dict, maintenant=None) -> bool:
     """Barrière à l'enregistrement : un pari doit avoir une VRAIE cote bet365, lue il y a 30 minutes ou moins, avec une
     heure valide. Estimée, absente, mal identifiée, sans heure, invalide ou future : refus."""
-    if str(d.get("source_cote") or "") != "bet365":
+    if str(d.get("source_cote") or "") != "bet365" or cote_trop_belle(d.get("cote"), d.get("p_marche")):
         return False
     from datetime import datetime
     from zoneinfo import ZoneInfo
