@@ -78,8 +78,8 @@ date,match,type,marche,selection,point,joueur,cote,mise,statut,gain,cote_matin,c
 2026-12-21,CBJ @ PHI,prop,points_1plus,Luca Del Bel Belluz plus de 0.5,0.5,Luca Del Bel Belluz,150,10.0,Gagné,15.0,150.0,150.0,,2026-12-21 13:39,v3,,,,,,,
 2026-12-21,CBJ @ PHI,prop,points_1plus,Christian Dvorak plus de 0.5,0.5,Christian Dvorak,135,5.0,Gagné,6.75,135.0,135.0,,2026-12-21 13:39,v3,,,,,,,
 2026-12-21,STL @ FLA,équipe,Puck line,FLA -1.5,-1.5,,106,5.0,Perdu,-5.0,106.0,106.0,,2026-12-21 18:32,v3,0.5399,0.5007,0.0314,bet365,3.2,,
-2026-12-22,STL @ TBL,équipe,Gagnant,STL,,,195,10.0,Suivi,0.0,195.0,195.0,"suivi seulement, pas misé",2026-12-22 02:04,v3,0.3239,0.371,0.0944,estimée,3.2,0.3239,2026-12-22 02:04
-2026-12-22,STL @ TBL,équipe,Puck line,STL +1.5,1.5,,-122,10.0,Suivi,0.0,-122.0,-122.0,"suivi seulement, pas misé",2026-12-22 02:04,v3,0.5263,0.5691,0.0356,estimée,3.2,0.5263,2026-12-22 02:04
-2026-12-22,VGK @ ANA,équipe,Gagnant,VGK,,,-120,10.0,Suivi,0.0,-120.0,-120.0,"suivi seulement, pas misé",2026-12-22 02:04,v3,0.521,0.5632,0.0326,estimée,3.2,0.5213,2026-12-22 02:11
+2026-12-22,STL @ TBL,équipe,Gagnant,STL,,,195,10.0,Suivi,0.0,195.0,195.0,"suivi seulement, pas misé",2026-12-22 02:04,v3,0.3239,0.371,0.0944,estimée,3.2,0.3336,2026-12-22 08:11
+2026-12-22,STL @ TBL,équipe,Puck line,STL +1.5,1.5,,-122,10.0,Suivi,0.0,-122.0,-122.0,"suivi seulement, pas misé",2026-12-22 02:04,v3,0.5263,0.5691,0.0356,estimée,3.2,0.5413,2026-12-22 08:11
+2026-12-22,VGK @ ANA,équipe,Gagnant,VGK,,,-120,10.0,Suivi,0.0,-120.0,-120.0,"suivi seulement, pas misé",2026-12-22 02:04,v3,0.521,0.5632,0.0326,estimée,3.2,0.5217,2026-12-22 08:11
 2026-12-22,CGY @ DAL,prop,shots_on_goal,Aydar Suniev plus de 1.5,1.5,Aydar Suniev,114,10.0,Suivi,0.0,114.0,114.0,"suivi seulement, pas misé",2026-12-22 02:04,v3,0.4462,0.4767,0.0202,estimée,3.2,0.3989,2026-12-22 08:08
 2026-12-22,NJD @ NYR,prop,shots_on_goal,Will Cuylle plus de 1.5,1.5,Will Cuylle,-164,10.0,Suivi,0.0,-164.0,-164.0,"suivi seulement, pas misé",2026-12-22 02:04,v3,0.5938,0.6283,0.0114,estimée,3.2,0.5431,2026-12-22 08:08
