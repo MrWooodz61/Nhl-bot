@@ -373,7 +373,7 @@ def champs_suivi(r) -> dict:
     book = str(r.get("Book", "") or "")
     return {"p_marche": _f("p_marche"), "p_bot": _f("p_bot"), "edge": _f("Edge"),
             "source_cote": "estimée" if "cote typique" in book else ("bet365" if "bet365" in book.lower() else book or None),
-            "version_code": VERSION_CODE}
+            "version_code": VERSION_CODE, "lu_bet365": r.get("lu_bet365") or None}
 
 
 NOTE_AURAIT = "aurait été misé (cote estimée)"
@@ -881,6 +881,31 @@ def _maintenant() -> str:
 MARGE_MAINTIEN = 0.02   # un pick déjà donné reste tant que son avantage ne tombe pas 2 points sous le minimum
 
 
+AGE_MAX_BET365 = 30    # minutes. Règle de prudence, pas un seuil validé
+
+
+def cote_perimee(cand: pd.DataFrame, age: float | None) -> pd.Series:
+    """Vrai pour un pari dont la vraie cote bet365 a plus de AGE_MAX_BET365 minutes, ou une heure inconnue."""
+    trop_vieille = age is None or not 0 <= age <= AGE_MAX_BET365
+    return cand["Book"].astype(str).str.lower().eq("bet365") & trop_vieille
+
+
+def prix_verifiable(d: dict, maintenant=None) -> bool:
+    """Barrière à l'enregistrement : un pari doit avoir une VRAIE cote bet365, lue il y a 30 minutes ou moins, avec une
+    heure valide. Estimée, absente, mal identifiée, sans heure, invalide ou future : refus."""
+    if str(d.get("source_cote") or "") != "bet365":
+        return False
+    from datetime import datetime
+    from zoneinfo import ZoneInfo
+    try:
+        cote = float(d.get("cote"))
+        lu = datetime.fromisoformat(str(d.get("lu_bet365")))
+        age = ((maintenant or datetime.now(ZoneInfo("America/Toronto"))) - lu).total_seconds() / 60
+    except (TypeError, ValueError):
+        return False
+    return cote == cote and abs(cote) >= 100 and 0 <= age <= AGE_MAX_BET365
+
+
 PAUSE_MISES = True     # 22 déc. : aucun nouveau pari tant que l'âge des cotes bet365 n'est pas contrôlé
 
 
@@ -1017,6 +1042,8 @@ def remplacer_picks(bk: pd.DataFrame, nouveaux: list[dict], encore_modifiable,
             ajouts.append(d)
     if PAUSE_MISES:
         ajouts = []                                    # barrière 2 : ni ajout, ni notification
+    if mode_cotes() == "A":                            # mode strict : prix bet365 réel, daté et frais, sinon rien
+        ajouts = [d for d in ajouts if prix_verifiable(d)]
     if ajouts:
         autres = {}
         if fichier:

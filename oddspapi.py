@@ -175,13 +175,18 @@ def _n(s) -> str:
 
 
 @st.cache_data(ttl=14 * 3600, show_spinner=False)
-def _gagnants(cle: str, sport: str, _periode: str, site: str = "bet365") -> list[dict]:
+def _gagnants(cle: str, sport: str, periode: str, site: str = "bet365") -> list[dict]:
     """Tous les marchés bet365 de tous les matchs à venir de la ligue (UNE requête).
     [{noms: (domicile, visiteur), prix: {équipe: décimale}, lignes: [marché, période, ligne, issue, joueur, prix, principale]}]"""
+    # 22 déc. : « periode » SANS tiret bas au début. Streamlit ignore les paramètres qui commencent par « _ » : la
+    # lecture du soir redonnait celle de l'après-midi. L'heure est gardée dans la réponse : le cache garde donc l'heure
+    # de la VRAIE lecture.
     sport_id, mot = SPORTS[sport]
     ligue, _ = _ligue(cle, sport_id, mot)
     marches = _marches(cle)
     matchs = _matchs(cle, ligue)
+    # Noté juste AVANT l'appel réseau : l'âge peut être surestimé de quelques secondes, jamais sous-estimé.
+    lu_le = _dt.now(_ZI("America/Toronto")).isoformat(timespec="seconds")
     data = _get("odds-by-tournaments", cle, tournamentIds=ligue, bookmakers=site)
     evts = data if isinstance(data, list) else data.get("data", [data])
     out = []
@@ -222,7 +227,7 @@ def _gagnants(cle: str, sport: str, _periode: str, site: str = "bet365") -> list
                                 prix[n1] = float(pl["price"])
                             elif issue in ("2", "Away"):
                                 prix[n2] = float(pl["price"])
-        out.append({"noms": (n1, n2), "prix": prix, "lignes": lignes, "jour": jour})
+        out.append({"noms": (n1, n2), "prix": prix, "lignes": lignes, "jour": jour, "lu_le": lu_le})
     print(f"[oddspapi] {sport} : {len(out)} matchs, {sum(len(e['lignes']) for e in out)} cotes {site}", flush=True)
     return out
 
@@ -231,6 +236,20 @@ _ECHECS: dict = {}   # (sport, jour) -> True : une erreur aujourd'hui = on ne r�
 
 
 LIMITE_PINNACLE = 180   # Pinnacle seulement si le mois a encore de la place (bet365 passe en premier)
+def lu_le(lst: list[dict]) -> str | None:
+    """Heure de la vraie lecture OddsPapi (pas celle où le cache a répondu)."""
+    return next((ev["lu_le"] for ev in lst or [] if ev.get("lu_le")), None)
+
+
+def age_min(lst: list[dict], maintenant=None) -> float | None:
+    """Âge de la lecture en minutes. None = heure inconnue (à traiter comme trop vieille)."""
+    try:
+        maintenant = maintenant or _dt.now(_ZI("America/Toronto"))
+        return (maintenant - _dt.fromisoformat(lu_le(lst))).total_seconds() / 60
+    except (TypeError, ValueError):
+        return None
+
+
 POIDS_PINNACLE = 0.7    # probabilité du marché = 70 % Pinnacle (le site le plus précis) + 30 % moyenne des sites
 
 

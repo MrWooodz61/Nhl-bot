@@ -554,6 +554,8 @@ def page(cle: str, get_json, gh_lire, gh_ecrire, secret, sp: str = "NFL"):
                 except (ValueError, TypeError):
                     return False
             attente = cand.apply(_attend, axis=1).astype(bool)
+            cand["lu_bet365"] = oddspapi.lu_le(_b365) if _b365 else None
+            attente = attente | ui.cote_perimee(cand, oddspapi.age_min(_b365) if _b365 else None)   # jamais de mise
             cand["_exclu"] = attente
             ok = cand[(cand["Cote"] >= COTE_MIN_US) & (cand["Cote"] <= COTE_MAX_US) & (cand["Edge"] >= cand["edge_min"])
                       & (cand["Edge"] <= EDGE_SUSPECT) & ~attente]   # « trop beau » = probablement une erreur
