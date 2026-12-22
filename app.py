@@ -828,11 +828,11 @@ if sport == "📊 Bilan":
         if b.empty or "statut" not in b:
             continue
         for c_ in ("date", "match", "marche", "selection", "point", "cote", "cote_matin", "cote_finale", "mise", "gain",
-                   "modele"):
+                   "modele", "p_fermeture"):
             if c_ not in b:
                 b[c_] = np.nan
         b = b.assign(sport=nom)[["date", "match", "marche", "selection", "point", "cote", "cote_matin", "cote_finale", "mise",
-                                 "statut", "gain", "sport", "modele"]]
+                                 "statut", "gain", "sport", "modele", "p_fermeture"]]
         if _seul_v2:
             b = ui.depuis_v2(b)      # 21 déc. : nouveau départ (les paris d'avant sont dans les archives)
         morceaux.append(b)
@@ -848,6 +848,17 @@ if sport == "📊 Bilan":
     ui.paris_en_dollars(pd.concat(morceaux, ignore_index=True) if morceaux else pd.DataFrame(),
                         aujourdhui.isoformat(), bankroll_depart=BANKROLL_DEPART if _seul_v2 else None,
                         sports=list(fichiers))
+    if morceaux:                    # 22 déc. : CLV (prix pris vs chances du marché juste avant le match)
+        _tous = pd.concat(morceaux, ignore_index=True)
+        _tous = _tous[~_tous["statut"].astype(str).str.startswith(("Suivi", "Retiré"))]
+        _c = ui.clv(_tous[pd.to_numeric(_tous["p_fermeture"], errors="coerce").notna()])
+        if _c[2]:
+            st.caption(f"📐 CLV moyen : {_c[0]:+.1%} sur {_c[2]} paris ({_c[1]} au-dessus du prix juste à la "
+                       "fermeture). Positif = le bot prend de meilleures cotes que le marché juste avant le match : "
+                       "c'est le meilleur signe à long terme, plus fiable que le profit sur peu de paris.")
+        else:
+            st.caption("📐 CLV : pas encore mesuré (les chances du marché juste avant le match sont notées "
+                       "depuis le 22 déc.).")
     ui.afficher_analyses(gh_lire, aujourdhui.isoformat())
     _avance = st.expander("📈 Détails avancés (par sport, par type, suivis, historique)", expanded=False)
     _avance.__enter__()
@@ -1380,6 +1391,8 @@ with tab_bankroll:
     _aur = ui.auraient_ete_mises(cand, top, COTE_MIN_US, COTE_MAX_US, EDGE_SUSPECT)
     bk, _ch = ui.ajouter_suivis(bk, _lignes(ui.paris_proches(cand, pd.concat([top, _aur]), EDGE_SUSPECT)), _modif,
                                 auraient=_lignes(_aur))
+    change = change or _ch
+    bk, _ch = ui.noter_fermeture(bk, cand, _modif)      # 22 déc. : chances du marché avant le match (CLV)
     change = change or _ch
     for d in sorted(set(bk.loc[bk["statut"].isin(["En attente", "Suivi"]), "date"].astype(str))):
         jeux = {f"{g['awayTeam']['abbrev']} @ {g['homeTeam']['abbrev']}": g

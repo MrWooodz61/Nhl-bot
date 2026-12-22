@@ -546,6 +546,8 @@ def page(cle: str, get_json, gh_lire, gh_ecrire, secret):
             bk, _ch = ui.ajouter_suivis(bk, _lignes(ui.paris_proches(cand, pd.concat([top, _aur]), EDGE_SUSPECT)),
                                         _modif, auraient=_lignes(_aur))
             change = change or _ch
+            bk, _ch = ui.noter_fermeture(bk, cand, _modif)      # 22 déc. : chances du marché avant le match (CLV)
+            change = change or _ch
         par_id = {str(x["id"]): x for _, x in passes.iterrows()}
         for i, r in bk[bk["statut"].isin(["En attente", "Suivi"])].iterrows():
             combat = par_id.get(str(r.get("combat_id")))

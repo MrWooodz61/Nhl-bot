@@ -1008,22 +1008,76 @@ def _dec(c) -> float:
 
 
 def clv(df: pd.DataFrame) -> tuple[float | None, int, int]:
-    """(CLV moyen, nb de fois où la cote du matin bat la cote finale, nb de picks mesurés).
-    CLV = combien la cote du moment du choix paie de plus que la cote juste avant le match."""
+    """(CLV moyen, nb de picks au CLV positif, nb de picks mesurés).
+    22 déc. : CLV = ce que vaut la cote prise selon les chances du MARCHÉ juste avant le match
+    (p_fermeture, sans la marge des sites) : p_fermeture × cote décimale − 1. Positif = le bot a pris un
+    meilleur prix que le prix juste à la fermeture. Avant (sans p_fermeture) : cote au choix / cote finale."""
     if df is None or not len(df):
         return None, 0, 0
-    if "cote_finale" in df and df["cote_finale"].notna().any():
+    if "p_fermeture" in df and pd.to_numeric(df["p_fermeture"], errors="coerce").notna().any():
+        d = df.assign(_pf=pd.to_numeric(df["p_fermeture"], errors="coerce")).dropna(subset=["cote", "_pf"])
+        v = [pf * _dec(c) - 1 for c, pf in zip(d["cote"], d["_pf"])]
+    elif "cote_finale" in df and df["cote_finale"].notna().any():
         d = df.dropna(subset=["cote", "cote_finale"])
-        paires = zip(d["cote"], d["cote_finale"])         # cote au choix -> cote juste avant le match
+        v = [(_dec(a) / _dec(b) - 1) for a, b in zip(d["cote"], d["cote_finale"])]
     elif "cote_matin" in df:
         d = df.dropna(subset=["cote_matin", "cote"])
-        paires = zip(d["cote_matin"], d["cote"])          # ancien format
+        v = [(_dec(a) / _dec(b) - 1) for a, b in zip(d["cote_matin"], d["cote"])]
     else:
         return None, 0, 0
-    v = [(_dec(a) / _dec(b) - 1) for a, b in paires]
     if not v:
         return None, 0, 0
     return float(np.mean(v)), int(sum(x > 0 for x in v)), len(v)
+
+
+def noter_fermeture(bk: pd.DataFrame, cand: pd.DataFrame, encore_modifiable) -> tuple[pd.DataFrame, bool]:
+    """22 déc. : à chaque passage AVANT le match, note les chances du marché (p_marche, sans la marge) pour
+    chaque pari et suivi encore ouvert. La dernière valeur notée avant le début = la fermeture (pour le CLV).
+    Aucune nouvelle requête : ce sont les cotes déjà lues à ce passage. Ne change aucune décision."""
+    import parallele
+    if parallele.lecture_seule() or bk is None or bk.empty or cand is None or cand.empty:
+        return bk, False
+    if not {"Match", "Sélection", "p_marche"} <= set(cand.columns):
+        return bk, False
+    prix = {}
+    for m, x, p in zip(cand["Match"].astype(str), cand["Sélection"].astype(str), cand["p_marche"]):
+        try:
+            p = float(p)
+        except (TypeError, ValueError):
+            continue
+        if p == p and 0 < p < 1:
+            prix.setdefault((m, x), p)
+    if not prix:
+        return bk, False
+    bk = bk.copy()
+    for c_ in ("p_fermeture", "heure_fermeture"):
+        if c_ not in bk:
+            bk[c_] = None
+    bk["p_fermeture"] = bk["p_fermeture"].astype(object)
+    bk["heure_fermeture"] = bk["heure_fermeture"].astype(object)
+    change = False
+    ouverts = bk["statut"].astype(str).isin(["En attente", "Suivi"])
+    if "modele" in bk:
+        ouverts &= bk["modele"].astype(str) == MODELE
+    for i in bk.index[ouverts]:
+        r = bk.loc[i]
+        p = prix.get((str(r["match"]), str(r["selection"])))
+        if p is None:
+            continue
+        try:
+            if not encore_modifiable(r):
+                continue
+        except Exception:
+            continue
+        p = round(p, 4)
+        try:
+            ancien = float(bk.at[i, "p_fermeture"])
+        except (TypeError, ValueError):
+            ancien = None
+        if ancien is None or ancien != ancien or abs(ancien - p) > 1e-9:
+            bk.at[i, "p_fermeture"], bk.at[i, "heure_fermeture"] = p, _maintenant()
+            change = True
+    return bk, change
 
 
 def bandeau(txt: str):
@@ -1189,9 +1243,18 @@ def carte_resultat(r: pd.Series, icone: str):
                "Écart / puck line": "📏 Écart (spread / puck line)", "Props": "👤 Prop de joueur" + sens,
                "Rounds (UFC)": "⏱️ Rounds (UFC)" + sens}.get(tp, tp)
     ligne_clv = ""
-    cf = r.get("cote_finale")
+    try:
+        pf_ = float(r.get("p_fermeture"))
+    except (TypeError, ValueError):
+        pf_ = None
+    if pf_ is not None and pf_ == pf_ and r.get("cote") is not None and pd.notna(r.get("cote")):
+        v = pf_ * _dec(r.get("cote")) - 1
+        coul_ = "#2ECC8F" if v > 0 else "#FF6B6E" if v < 0 else "#9AA0A6"
+        ligne_clv = (f'<div class="explic">Chances du marché juste avant le match : {pf_:.0%} · '
+                     f'<b style="color:{coul_}">CLV {v:+.1%}</b></div>')
+    cf = r.get("cote_finale") if not ligne_clv else None
     choix, finale = (r.get("cote"), cf) if cf is not None and pd.notna(cf) else (r.get("cote_matin"), r.get("cote"))
-    if choix is not None and finale is not None and pd.notna(choix) and pd.notna(finale):
+    if not ligne_clv and choix is not None and finale is not None and pd.notna(choix) and pd.notna(finale):
         v = _dec(choix) / _dec(finale) - 1
         coul_ = "#2ECC8F" if v > 0 else "#FF6B6E" if v < 0 else "#9AA0A6"
         ligne_clv = (f'<div class="explic">Cote au choix {us(choix)} → finale {us(finale)} · '
