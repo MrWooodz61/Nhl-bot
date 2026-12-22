@@ -979,6 +979,23 @@ _SPORT_DE = {"bankroll_lnh.csv": "🏒 LNH", "bankroll_nba.csv": "🏀 NBA", "ba
              "bankroll_ufc.csv": "🥊 UFC"}
 
 
+def lignes_notif(ajouts: list[dict], dec) -> list[str]:
+    """22 déc. (demande de Jérémy) : les paris d'un même match sont regroupés, un match après l'autre (dans
+    l'ordre où ils arrivent, donc le meilleur pari d'abord), avec le match en titre."""
+    par_match: dict[str, list[dict]] = {}
+    for d in ajouts:
+        par_match.setdefault(str(d.get("match", "")), []).append(d)
+    lignes = []
+    for m, ds in par_match.items():
+        if lignes:
+            lignes.append("")
+        lignes.append(f"▶ {m}")
+        for d in ds:
+            lignes.append(f"• {d.get('selection', '')} · cote {dec(d['cote']):.2f} sur bet365 · "
+                          f"{float(d.get('mise') or 0):.0f} $")
+    return lignes
+
+
 def notifier(ajouts: list[dict], fichier: str | None) -> None:
     """20 déc. : alerte sur le cellulaire de Jérémy (app gratuite « ntfy ») dès que le robot prend un pari,
     pour qu'il le place sur bet365 avant que la cote bouge. Ne bloque jamais l'app si ça échoue."""
@@ -989,8 +1006,7 @@ def notifier(ajouts: list[dict], fichier: str | None) -> None:
         except Exception:
             sujet = NTFY_SUJET_DEFAUT
         dec = lambda c: (1 + 100 / -float(c)) if float(c) < 0 else (1 + float(c) / 100)
-        lignes = [f"{d.get('match', '')} · {d.get('selection', '')} · cote {dec(d['cote']):.2f} sur bet365 · "
-                  f"{float(d.get('mise') or 0):.0f} $" for d in ajouts]
+        lignes = lignes_notif(ajouts, dec)
         titre = f"{_SPORT_DE.get(fichier or '', 'Bot')} : {len(ajouts)} nouveau{'x' if len(ajouts) > 1 else ''} pari{'s' if len(ajouts) > 1 else ''}"
         r = requests.post(f"https://ntfy.sh/{sujet}", data="\n".join(lignes).encode("utf-8"), timeout=5,
                           params={"title": titre, "tags": "moneybag", "priority": "high"})
