@@ -1439,14 +1439,15 @@ with tab_bankroll:
     ui.stats([("Solde fictif", f"{BANKROLL_DEPART + gain(regles_):,.0f} $", couleur(gain(regles_))),
               ("Hier", f"{fiche(h)} · {gain(h):+.0f} $", couleur(gain(h))),
               ("ROI 7 jours", f"{gain(s7) / mise7:+.1%}" if mise7 else "—", couleur(gain(s7)))])
-    attente = bk[bk["statut"] == "En attente"]
+    _clair = lambda df: df.assign(selection=[ui.texte_pari(m_, s_) for m_, s_ in zip(df["marche"], df["selection"])])
+    attente = _clair(bk[bk["statut"] == "En attente"])
     st.markdown(f"**En attente ({len(attente)})**")
     if len(attente):
         st.dataframe(attente[[c_ for c_ in ["date", "match", "marche", "selection", "cote", "mise", "note"] if c_ in attente]],
                          hide_index=True, width="stretch")
     if len(regles_):
         st.markdown("**Historique**")
-        st.dataframe(regles_.sort_values("date", ascending=False)[["date", "match", "selection", "cote", "statut", "gain"]],
+        st.dataframe(_clair(regles_).sort_values("date", ascending=False)[["date", "match", "selection", "cote", "statut", "gain"]],
                      hide_index=True, width="stretch")
 
 with tab_paris:

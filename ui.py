@@ -662,7 +662,7 @@ def tableau_dollars(tout: pd.DataFrame, aujourdhui: str) -> tuple[pd.DataFrame, 
             res, retour, profit = "⏳ En attente", None, None
         sport = str(r.get("sport", "") or "")
         lignes.append({"Date": str(r.get("date", ""))[:10], "Sport": sport,
-                       "Pari": f"{sport[:2].strip()} {r.get('match', '')} · {r.get('selection', '')}".strip(),
+                       "Pari": f"{sport[:2].strip()} {r.get('match', '')} · {texte_pari(r.get('marche', ''), r.get('selection', ''))}".strip(),
                        "Cote": f"{dec:.2f}".replace(".", ",") if dec else "—", "Misé": mise, "Résultat": res,
                        "Retour": retour, "Profit": profit,
                        "Si ça passe": round(mise * dec, 2) if (res == "⏳ En attente" and dec) else None})
@@ -847,7 +847,7 @@ def historique_par_jour(tout: pd.DataFrame) -> None:
             mise = float(r.get("mise") or 0)
             gain = float(r.get("gain") or 0)
             lignes.append({"Type": type_pari(r.get("marche", "")),
-                           "Pari": f"{r.get('match', '')} · {r.get('selection', '')}",
+                           "Pari": f"{r.get('match', '')} · {texte_pari(r.get('marche', ''), r.get('selection', ''))}",
                            "Cote": us(r.get("cote")), "Mise": f"{mise / VALEUR_UNITE:g} u ({mise:.0f} $)",
                            "Résultat": {"Gagné": "✅ Gagné", "Perdu": "❌ Perdu", "Remboursé": "↩ Remboursé"}.get(stt, "⏳ En attente"),
                            "Profit": f"{gain:+.2f} $ ({gain / VALEUR_UNITE:+.2f} u)" if stt != "En attente" else "—"})
@@ -991,7 +991,7 @@ def lignes_notif(ajouts: list[dict], dec) -> list[str]:
             lignes.append("")
         lignes.append(f"▶ {m}")
         for d in ds:
-            lignes.append(f"• {d.get('selection', '')} · cote {dec(d['cote']):.2f} sur bet365 · "
+            lignes.append(f"• {texte_pari(d.get('marche', ''), d.get('selection', ''))} · cote {dec(d['cote']):.2f} sur bet365 · "
                           f"{float(d.get('mise') or 0):.0f} $")
     return lignes
 
@@ -1111,6 +1111,28 @@ def us(c):
     return f"{d:.2f}".replace(".", ",")
 
 
+_MOTS_LNH = {"points_1plus": ("point", " (but ou passe)"), "points": ("point", " (but ou passe)"),
+             "shots_on_goal": ("tir au but", ""), "goalie_saves": ("arrêt", ""), "total_saves": ("arrêt", "")}
+
+
+def texte_pari(marche, selection) -> str:
+    """22 déc. (demande de Jérémy) : prop LNH en clair, POUR L'AFFICHAGE SEULEMENT (le texte enregistré ne change
+    pas, car il sert à reconnaître et à régler les paris). « Bryan Rust plus de 0.5 » -> « 1 point ou plus »."""
+    import re
+    sel = str(selection)
+    mot, precision = _MOTS_LNH.get(str(marche).removeprefix("player_"), (None, ""))
+    m = re.fullmatch(r"(.+?) plus de (\d+(?:\.\d+)?)", sel)
+    if not mot or not m:
+        return sel
+    joueur, ligne = m.group(1), float(m.group(2))
+    pluriel = lambda n: mot if n < 2 else {"tir au but": "tirs au but"}.get(mot, mot + "s")
+    if ligne % 1 != 0.5:                       # ligne ronde : mise remboursée si le joueur fait pile ce chiffre
+        return f"{joueur} · plus de {ligne:g} {pluriel(ligne)}{precision}"
+    n = int(ligne + 0.5)
+    rappel = precision if n == 1 else f" (plus de {ligne:g})"
+    return f"{joueur} · {n} {pluriel(n)} ou plus{rappel}"
+
+
 def explication(marche: str, selection: str) -> tuple[str, str]:
     """Titre en mots simples + petite explication du type de pari."""
     m = str(marche)
@@ -1137,6 +1159,11 @@ def explication(marche: str, selection: str) -> tuple[str, str]:
             return selection, ("Sur bet365 : « Marqueur de touché à tout moment » (Anytime TD). "
                                "Pas le premier touché : n'importe quand dans le match")
         return selection, "Stat du joueur dans le match (prolongation comprise)"
+    if m.removeprefix("player_") in _MOTS_LNH:
+        sous = {"point": "Un but ou une passe compte pour 1 point (prolongation comprise)",
+                "tir au but": "Tirs cadrés du joueur, prolongation comprise",
+                "arrêt": "Arrêts du gardien, prolongation comprise"}[_MOTS_LNH[m.removeprefix("player_")][0]]
+        return texte_pari(m, selection), sous
     return selection, m.replace("_", " ")
 
 
