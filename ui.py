@@ -1121,13 +1121,18 @@ def texte_pari(marche, selection) -> str:
     import re
     sel = str(selection)
     mot, precision = _MOTS_LNH.get(str(marche).removeprefix("player_"), (None, ""))
-    m = re.fullmatch(r"(.+?) plus de (\d+(?:\.\d+)?)", sel)
+    m = re.fullmatch(r"(.+?) (plus|moins) de (\d+(?:\.\d+)?)", sel)
     if not mot or not m:
         return sel
-    joueur, ligne = m.group(1), float(m.group(2))
+    joueur, sens, ligne = m.group(1), m.group(2), float(m.group(3))
     pluriel = lambda n: mot if n < 2 else {"tir au but": "tirs au but"}.get(mot, mot + "s")
     if ligne % 1 != 0.5:                       # ligne ronde : mise remboursée si le joueur fait pile ce chiffre
-        return f"{joueur} · plus de {ligne:g} {pluriel(ligne)}{precision}"
+        return f"{joueur} · {sens} de {ligne:g} {pluriel(ligne)}{precision}"
+    if sens == "moins":
+        n = int(ligne)
+        if n == 0:
+            return f"{joueur} · aucun {mot}" + (" (ni but ni passe)" if precision else "") + f" (moins de {ligne:g})"
+        return f"{joueur} · {n} {pluriel(n)} ou moins (moins de {ligne:g})"
     n = int(ligne + 0.5)
     rappel = precision if n == 1 else f" (plus de {ligne:g})"
     return f"{joueur} · {n} {pluriel(n)} ou plus{rappel}"
