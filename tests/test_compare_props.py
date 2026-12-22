@@ -28,7 +28,7 @@ def test_moyenne_et_autres_sites():
 
 def _cand(match, cote=-120):
     return pd.DataFrame([{"type": "prop", "Match": match, "joueur": "A", "Marché": "player_points", "point": 0.5,
-                          "Book": "bet365 (cote typique)", "Cote": cote, "p_marche": 0.51, "p_hist": 0.6,
+                          "Book": "bet365 (cote typique)", "Cote": cote, "p_marche": 0.51, "p_un_site": 0.51, "p_hist": 0.6,
                           "site_ref": "dk", "sites": [{"book": "dk", "over": cote, "under": -110},
                                                       {"book": "fd", "over": 100, "under": -120}]},
                          {"type": "équipe", "Match": match, "Book": "x", "Cote": 100, "p_marche": .5}])
@@ -50,3 +50,27 @@ def test_noter_garde_la_derniere_valeur_avant_match(monkeypatch):
     # la cote bet365 est estimée : c'est le site de référence (dk) qu'on enlève des « autres »
     assert (d["p_autres"] == round(cp.proba_site(100, -120), 4)).all() and (d["site_ref"] == "dk").all()
     assert list(d["match"]) == ["A @ B", "C @ D"] and len(ecrits) == 2
+
+
+def test_faux_sites_et_betrivers():
+    assert not any(cp.vrai_site(b) for b in ("PrizePicks", "DraftKings Pick6", "ParlayPlay", "Betr", "ReBet", "Dabble"))
+    assert all(cp.vrai_site(b) for b in ("BetRivers", "DraftKings", "Bet99", "Pinnacle", "BetMGM", "bet365"))
+
+
+def test_copies_un_seul_vote_et_prix_aberrant_ignore():
+    s = lambda b, o, u: {"book": b, "over": o, "under": u}
+    kambi = [s(b, -182, 130) for b in ("Bally Bet", "Unibet", "betPARX")]
+    r = cp.comparer(kambi + [s("DraftKings", -150, 120)], "Bally Bet")
+    assert r["n_sites"] == 2
+    assert r["p_moyenne"] == round((cp.proba_site(-182, 130) + cp.proba_site(-150, 120)) / 2, 4)
+    r2 = cp.comparer([s("DraftKings", -150, 120), s("Pinnacle", -152, 125), s("ProphetX", 900, -2000)], "DraftKings")
+    assert r2["n_sites"] == 2 and r2["p_moyenne"] > 0.55
+    assert cp.comparer(kambi, "Unibet") | {"p_moyenne": 0} == {"p_moyenne": 0, "p_autres": None, "n_sites": 1}
+
+
+def test_site_fantasy_jamais_choisi():
+    rows = [{"market": "m", "player": "A", "book": "ParlayPlay", "line": 1.5, "over": -110, "under": -110},
+            {"market": "m", "player": "A", "book": "Dabble", "line": 1.5, "over": -110, "under": -110},
+            {"market": "m", "player": "A", "book": "Pinnacle", "line": 0.5, "over": -120, "under": 100}]
+    (c,) = nhl.best_line(rows)
+    assert (c["book"], c["line"]) == ("Pinnacle", 0.5)
