@@ -10,7 +10,7 @@ from __future__ import annotations
 import pandas as pd
 
 COLONNES = ["jour", "match", "joueur", "marche", "ligne", "site_ref", "site_pari", "cote", "p_un_site", "p_moyenne", "p_autres",
-            "n_sites", "p_hist", "sites"]
+            "n_sites", "p_hist", "sites", "cote_moins", "site_moins"]
 MIN_SITES = 2          # il faut au moins 2 avis indépendants
 ECART_MAX = 0.08       # prix à plus de 8 points de la médiane (3 avis et plus) = vieux ou faux prix, ignoré
 # Pas de vraies cotes en argent : fantasy (prix fixes) et sites à jetons
@@ -18,6 +18,7 @@ FAUX_SITES = ("prizepicks", "underdog", "sleeper", "dabble", "pick6", "parlaypla
               "rebet")
 # Cotes identiques vérifiées le 22 déc. (99 à 100 % des props) : un seul vote par groupe
 COPIES = {"unibet": "ballybet", "betparx": "ballybet", "elabet": "bet99", "jazzsports": "heritagesports"}
+MOINS_ACTIF = False     # props « moins de » : False = notées seulement, jamais misées
 CLE = ["match", "joueur", "marche", "ligne"]
 
 
@@ -46,6 +47,17 @@ def _groupe(book) -> str:
     return COPIES.get(n, n)
 
 
+def deux_cotes(sites: list[dict]) -> list[dict]:
+    """Les vrais sites qui offrent le « plus de » ET le « moins de » sur la ligne."""
+    return [s for s in sites or [] if s.get("over") is not None and s.get("under") is not None
+            and s["under"] == s["under"] and vrai_site(s["book"])]
+
+
+def meilleur_moins(sites: list[dict]) -> dict:
+    s = min(sites, key=lambda x: _imp(x["under"]))
+    return {"under": int(s["under"]), "book": s["book"]}
+
+
 def comparer(sites: list[dict], site_choisi: str) -> dict:
     """Moyenne des sites, et moyenne des AUTRES sites (sans celui de l'ancienne méthode)."""
     p = {}
@@ -65,7 +77,14 @@ def tableau(cand: pd.DataFrame, jour: str) -> pd.DataFrame:
     if cand is None or cand.empty or "sites" not in cand:
         return pd.DataFrame(columns=COLONNES)
     out = []
-    for r in cand[cand["type"] == "prop"].to_dict("records"):
+    props = cand[cand["type"] == "prop"]
+    if "Sélection" in props:
+        est_moins = props["Sélection"].astype(str).str.contains(" moins de ", regex=False)
+    else:
+        est_moins = pd.Series(False, index=props.index)
+    # une ligne par prop (côté « plus de »), avec la cote de l'autre côté à part
+    moins = {(r["Match"], r["joueur"], r["Marché"], float(r["point"])): r for r in props[est_moins].to_dict("records")}
+    for r in props[~est_moins].to_dict("records"):
         sites = r["sites"] if isinstance(r["sites"], list) else []
         out.append({"jour": jour, "match": r["Match"], "joueur": r["joueur"], "marche": r["Marché"],
                     "ligne": float(r["point"]), "site_ref": r["site_ref"], "site_pari": r["Book"], "cote": int(r["Cote"]),
@@ -73,6 +92,8 @@ def tableau(cand: pd.DataFrame, jour: str) -> pd.DataFrame:
                     "p_hist": round(float(r["p_hist"]), 4),
                     "sites": ";".join(f"{s['book']}:{s['over']}/{'' if s.get('under') is None else s['under']}"
                                       for s in sites)})
+        m = moins.get((r["Match"], r["joueur"], r["Marché"], float(r["point"])))
+        out[-1].update(cote_moins=int(m["Cote"]) if m else None, site_moins=m["Book"] if m else None)
     return pd.DataFrame(out, columns=COLONNES)
 
 
@@ -85,7 +106,8 @@ def noter(cand: pd.DataFrame, jour: str, gh_lire, gh_ecrire) -> bool:
         return False
     fichier = f"compare_props_lnh_{jour}.csv"
     ancien, sha = gh_lire(fichier)
-    if ancien is not None and not ancien.empty and set(COLONNES) <= set(ancien.columns):
+    if ancien is not None and not ancien.empty and set(COLONNES[:-2]) <= set(ancien.columns):
+        ancien = ancien.reindex(columns=COLONNES)          # fichier d'avant la version 3.4 : 2 colonnes de moins
         tout = pd.concat([ancien[COLONNES], neuf], ignore_index=True)
     else:
         ancien, tout = None, neuf

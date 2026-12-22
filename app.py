@@ -702,6 +702,8 @@ def regler(r, g, box):
         pl = stats_joueur(box, str(r["joueur"]))
         if pl is None:
             return "Annulé", 0.0
+        if str(pl.get("toi", "")).strip() in ("00:00", "0:00"):     # habillé mais jamais sur la glace : bet365 rembourse
+            return "Annulé", 0.0
         stat = {"points_1plus": "points", "points_2plus": "points", "points_3plus": "points", "points": "points",
                 "goals": "goals", "goals_2plus": "goals", "goals_3plus": "goals", "assists": "assists",
                 "shots_on_goal": "sog", "power_play_points": "powerPlayPoints"}.get(r["marche"])
@@ -714,6 +716,8 @@ def regler(r, g, box):
         else:
             val = pl.get(stat, 0) or 0
         res = 1 if val > float(r["point"]) else -1
+        if " moins de " in sel:                                     # 22 déc. (3.4) : l'autre côté du pari
+            res = 0 if val == float(r["point"]) else -res
     if res == 1:
         return "Gagné", round(float(r["mise"]) * (cote_en_decimal(float(r["cote"])) - 1), 2)
     if res == 0:
@@ -1233,8 +1237,22 @@ for m in reps:
                           "p_bot": melanger(p_m, min(p_m + 0.2, 0.95, max(p_m - 0.2, 0.05, p_hist)), poids),
                           # 22 déc. : notés pour comparer plus tard, aucun effet sur les paris
                           "p_un_site": p_un, "p_hist": p_hist, "sites": pr.sites, "site_ref": pr.book})
+        # 22 déc. (3.4) : l'autre côté, « moins de », comme en NBA et en NFL. Seulement avec une ligne en .5 et au
+        # moins 2 avis indépendants qui offrent les DEUX côtés (sinon la marge enlevée n'est qu'une supposition).
+        _deux = compare_props.deux_cotes(pr.sites)
+        _cmp2 = compare_props.comparer(_deux, pr.book)
+        if _cmp2["n_sites"] < compare_props.MIN_SITES or float(pr.line) % 1 != 0.5:
+            continue
+        _under = compare_props.meilleur_moins(_deux)
+        if not -300 <= _under["under"] <= 500:
+            continue
+        p_mm, h_m = 1 - _cmp2["p_moyenne"], 1 - p_hist
+        candidats.append({**candidats[-1], "Sélection": f"{pr.player} moins de {pr.line:g}", "Cote": _under["under"],
+                          "Book": _under["book"], "p_marche": p_mm, "p_un_site": 1 - p_un, "p_hist": h_m,
+                          "p_bot": melanger(p_mm, min(p_mm + 0.2, 0.95, max(p_mm - 0.2, 0.05, h_m)), poids)})
 
 cand = pd.DataFrame(candidats)
+cand_moins = pd.DataFrame()
 top = pd.DataFrame()
 if not cand.empty:
     cand = cand[cand["Match"].isin(pas_commence)] if pas_commence else cand.iloc[0:0]
@@ -1290,7 +1308,8 @@ if not cand.empty:
             elif r["marche_brut"] == "spreads":
                 c = oddspapi.cote_ecart(_b365, n_dom, n_vis, r["sel_brut"] == dom_, r["point"])
             elif r["marche_brut"] == "prop":
-                c = oddspapi.cote_prop(_b365, n_dom, n_vis, r.get("joueur"), r["Marché"], True, r["point"])
+                c = oddspapi.cote_prop(_b365, n_dom, n_vis, r.get("joueur"), r["Marché"],
+                                        " moins de " not in str(r["Sélection"]), r["point"])
             return c if c is not None else r["Cote mon site"]
         cand["Cote mon site"] = [_c365(r) for _, r in cand.iterrows()]
     cand["Jouable"] = [jouable(c, m) for c, m in zip(cand["Cote mon site"], cand["Cote min."])]
@@ -1305,6 +1324,11 @@ if not cand.empty:
                         for e, n in zip(cand["Edge"], cand["Note"])]
     else:
         cand = cand.assign(Edge=pd.Series(dtype=float))
+    # 22 déc. : les « moins de » sont seulement NOTÉS (compare_props_lnh) tant qu'on n'a pas vu si bet365 les offre
+    # vraiment : aucun effet sur les paris, les suivis ou les compteurs.
+    if not compare_props.MOINS_ACTIF and not cand.empty:
+        _est_moins = (cand["type"] == "prop") & cand["Sélection"].astype(str).str.contains(" moins de ", regex=False)
+        cand_moins, cand = cand[_est_moins], cand[~_est_moins]
     # Match où le bot n'a pas trouvé de gardien (site LNH surchargé) : analyse incomplète, pas de pick
     sans_gardien = {abbr for abbr, (nom_, _, _) in partant.items() if not nom_}
     incomplet = cand["Match"].apply(lambda mt: any(e in sans_gardien for e in str(mt).split(" @ "))).astype(bool)
@@ -1397,7 +1421,7 @@ with tab_bankroll:
         cand["_exclu"] = (incomplet | attente).reindex(cand.index, fill_value=False).astype(bool)
     ui.noter_analyse("LNH", cand, top, gh_lire, gh_ecrire)       # 22 déc. : lignes regardées à ce passage
     try:                            # 22 déc. : note 1 site (ancienne méthode) et moyenne des sites (props LNH)
-        compare_props.noter(cand, aujourdhui.isoformat(), gh_lire, gh_ecrire)
+        compare_props.noter(pd.concat([cand, cand_moins]) if len(cand_moins) else cand, aujourdhui.isoformat(), gh_lire, gh_ecrire)
     except Exception as err:
         print(f"[compare props] pas noté : {err}", flush=True)
     _aur = ui.auraient_ete_mises(cand, top, COTE_MIN_US, COTE_MAX_US, EDGE_SUSPECT)
@@ -1515,7 +1539,7 @@ with tab_props:
         st.info("Active « Player props » en haut pour les afficher.")
     else:
         pr = pd.DataFrame([{"Match": f"{m.away.abbrev} @ {m.home.abbrev}", "Joueur": p.player, "Marché": p.market,
-                            "Ligne": p.line, "Over": p.over, "Moy. L10": p.avg_l10, "L5": p.hit_l5,
+                            "Ligne": p.line, "Over": p.over, "Under": p.under, "Moy. L10": p.avg_l10, "L5": p.hit_l5,
                             "L10": p.hit_l10, "Saison": p.hit_season, "Note": p.flag}
                            for m in reps for p in m.props])
         if pr.empty:
