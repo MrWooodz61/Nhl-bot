@@ -201,7 +201,11 @@ def _gagnants(cle: str, sport: str, periode: str, site: str = "bet365") -> list[
             jour = ""
         prix, lignes = {}, []
         for _, b in (ev.get("bookmakerOdds") or {}).items():
+            if b.get("suspended") is True:
+                continue
             for mid, mk in (b.get("markets") or {}).items():
+                if mk.get("marketActive") is False:      # 22 déc. : marché fermé chez bet365, vieux prix
+                    continue
                 info = marches.get(int(mid), {})
                 type_ = str(info.get("marketType", ""))
                 periode = str(info.get("period", ""))
@@ -212,7 +216,7 @@ def _gagnants(cle: str, sport: str, periode: str, site: str = "bet365") -> list[
                     except ValueError:
                         issue = str(oid)
                     for _, pl in (oc.get("players") or {}).items():
-                        if not pl.get("price"):
+                        if not pl.get("price") or pl.get("active") is False:   # prix retiré : on ne s'en sert pas
                             continue
                         # « 3.5/over » : la ligne et le côté sont aussi dans l'étiquette du site
                         etiq = str(pl.get("bookmakerOutcomeId") or "").lower()
@@ -426,6 +430,9 @@ _PROPS = {"player_points": ["points"], "player_rebounds": ["rebounds"], "player_
           "goalie_saves": ["saves", "goaliesaves"], "player_total_saves": ["saves", "goaliesaves"]}
 
 
+MATCH_COMPLET = ("", "result", "fulltime", "fulltime+overtime")
+
+
 def _nom_normal(nom: str) -> list[str]:
     """« Stolarz, Anthony » -> [anthony, stolarz]."""
     nom = str(nom)
@@ -452,6 +459,9 @@ def cote_prop(lst: list[dict], nom_dom: str, nom_vis: str, joueur: str, marche: 
         return None
     for l in ev["lignes"]:
         if not l["prop"] or not l["joueur"] or not _meme_joueur(l["joueur"], joueur):
+            continue
+        # 22 déc. : bet365 offre aussi des props d'un seul quart (« 10+ points » à 21,00). Match complet seulement.
+        if str(l.get("periode") or "").lower() not in MATCH_COMPLET:
             continue
         t = l["type"].replace("_", "-").lower()
         issue = str(l["issue"]).strip()
