@@ -443,6 +443,16 @@ def _csv_de(j: dict, h: dict, repo: str) -> pd.DataFrame:
     return pd.read_csv(io.StringIO(texte)) if texte.strip() else pd.DataFrame()
 
 
+_BASES: dict = {}      # sha lu -> tableau lu (les 40 derniers), pour fusionner si un autre passage écrit entre-temps
+
+
+def _retenir_base(fichier: str, sha: str, df: pd.DataFrame) -> None:
+    if fichier.startswith("bankroll"):
+        _BASES[(fichier, sha)] = df.copy()
+        for k in list(_BASES)[:-40]:
+            _BASES.pop(k, None)
+
+
 def gh_lire(fichier: str) -> tuple[pd.DataFrame, str | None]:
     """Lit un fichier. Si la lecture rate (réseau, GitHub en panne…), le fichier est bloqué en
     écriture : on n'écrase JAMAIS ton historique avec une copie vide ou incomplète."""
@@ -458,6 +468,7 @@ def gh_lire(fichier: str) -> tuple[pd.DataFrame, str | None]:
                 j = r.json()
                 df = _csv_de(j, h, repo)
                 ratees.pop(fichier, None)
+                _retenir_base(fichier, j["sha"], df)
                 return df, j["sha"]
             if r.status_code != 404:
                 raise RuntimeError(f"lecture {r.status_code}")
@@ -515,6 +526,14 @@ def _gh_ecrire(fichier: str, df: pd.DataFrame, sha: str | None) -> bool:
                          params={"ref": BRANCHE} if _branche_prete() else None, timeout=30)
         if g.status_code == 200:
             body["sha"] = g.json().get("sha")
+            if fichier.startswith("bankroll"):     # 22 déc. : ne jamais écraser ce que l'autre passage vient d'écrire
+                base = _BASES.get((fichier, sha))
+                if base is None:
+                    print(f"[github] {fichier} : conflit sans base connue, rien n'est écrit", flush=True)
+                    return False
+                df = ui.fusionner(base, _csv_de(g.json(), h, repo), df)
+                body["content"] = base64.b64encode(df.to_csv(index=False).encode()).decode()
+                print(f"[github] {fichier} : deux passages en même temps, versions fusionnées", flush=True)
             r = requests.put(f"https://api.github.com/repos/{repo}/contents/{fichier}", headers=h, json=body, timeout=30)
     if r.status_code not in (200, 201):
         print(f"[github] écriture de {fichier} refusée : {r.status_code} {r.text[:200]}", flush=True)
