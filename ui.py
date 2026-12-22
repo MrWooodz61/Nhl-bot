@@ -221,8 +221,12 @@ def heure_analyse(tz) -> None:
                "pour la version finale : c'est elle qui compte dans ta bankroll.")
 
 
-MAX_PAR_MATCH_U = 3.0     # jamais plus de 3 unités sur un même match (picks + props du match ensemble)
-MAX_OUVERT_U = 1000.0     # 20 déc. : plus de limite par jour (Jérémy veut tous les meilleurs paris)
+# 22 déc. : plafonds d'ARGENT, par sport. Un bon pari au-dessus du plafond est quand même noté et réglé (NOTE_PLAFOND),
+# sans mise : la prise de données n'est pas réduite. Règles de prudence, pas des valeurs validées.
+PLAFOND_JOUR = 0.05       # 5 % de la bankroll du sport, sur tous les matchs d'un même jour (réglés ou non)
+PLAFOND_MATCH = 0.02      # 2 % sur un même match, paris additionnés sans rabais
+BANKROLL_SPORT = 1000.0
+NOTE_PLAFOND = "bon pari, pas misé : au-dessus du plafond"
 FICHIERS_BANKROLL = ("bankroll_lnh.csv", "bankroll_nfl.csv", "bankroll_nba.csv", "bankroll_ufc.csv")
 
 
@@ -288,7 +292,6 @@ def afficher_cartes_differees(bk: pd.DataFrame, cand: pd.DataFrame | None = None
         cartes_par_type(top, mon_site, col_quand, icone)
 
 
-MAX_PICKS_JOUR = 999  # 20 déc. : pas de limite de nombre ; seulement 2 par match et 1 par joueur
 MAX_PICKS_MATCH = 2   # picks misés par match
 
 
@@ -302,44 +305,44 @@ def joueur_de(sel) -> str:
     return "".join(c for c in m[0].lower() if c.isalpha())
 
 
-def limiter_mises(bk: pd.DataFrame, ajouts: list[dict], autres_ouverts) -> list[dict]:
-    """Limite d'exposition (19 déc.) : plusieurs paris sur le même match perdent souvent ensemble.
-    Les nouveaux picks arrivent du meilleur au moins bon ; on réduit la mise (ou on saute le pick)
-    quand la limite par match ou la limite totale est atteinte."""
-    ouverts = bk[bk["statut"] == "En attente"] if len(bk) else bk
-    if len(ouverts) and "modele" in ouverts:
-        ouverts = ouverts[ouverts["modele"].astype(str) == MODELE]   # nouveau départ : l'ancien ne bloque rien
-    par_match = ouverts.groupby(ouverts["match"].astype(str))["mise"].sum().to_dict() if len(ouverts) else {}
-    # total par JOUR DE MATCH (les picks de dimanche ne bloquent pas ceux de ce soir)
-    par_jour = dict(autres_ouverts) if isinstance(autres_ouverts, dict) else {}
-    if len(ouverts) and "date" in ouverts:
-        for j, x in ouverts.groupby(ouverts["date"].astype(str))["mise"].sum().items():
-            par_jour[j] = par_jour.get(j, 0.0) + float(x)
-    # 20 déc. : trop de picks (11 en NFL). Max 5 picks par sport par jour, 2 par match, 1 par joueur.
-    n_jour = ouverts.groupby(ouverts["date"].astype(str)).size().to_dict() if len(ouverts) and "date" in ouverts else {}
-    n_match = ouverts.groupby(ouverts["match"].astype(str)).size().to_dict() if len(ouverts) else {}
-    joueurs = {(str(m), joueur_de(s)) for m, s in zip(ouverts["match"], ouverts["selection"])} if len(ouverts) else set()
-    garde = []
+def base_plafond(bk: pd.DataFrame, jour: str) -> float:
+    """La plus petite de la bankroll de départ et de celle au début du jour (paris des jours d'avant, réglés). Fixe
+    toute la journée : gagner à 19 h ne permet pas de miser plus à 21 h."""
+    b = depuis_v2(bk)
+    if b is None or b.empty or not {"date", "statut", "gain"} <= set(b.columns):
+        return BANKROLL_SPORT
+    avant = b[(b["date"].astype(str).str[:10] < str(jour)[:10]) & b["statut"].isin(["Gagné", "Perdu", "Remboursé"])]
+    return max(0.0, min(BANKROLL_SPORT, BANKROLL_SPORT + float(pd.to_numeric(avant["gain"], errors="coerce").fillna(0).sum())))
+
+
+def limiter_mises(bk: pd.DataFrame, ajouts: list[dict]) -> tuple[list[dict], list[dict]]:
+    """(paris misés, bons paris au-dessus d'une limite). Du meilleur au moins bon : la mise est réduite, puis le pari est
+    seulement suivi, quand le plafond du match ou du jour est atteint. Tout ce qui a été misé ce jour-là compte, même
+    déjà réglé."""
+    pris = bk[bk["statut"].isin(["En attente", "Gagné", "Perdu", "Remboursé"])] if len(bk) and "statut" in bk else bk.iloc[0:0]
+    if len(pris) and "modele" in pris:
+        pris = pris[pris["modele"].astype(str) == MODELE]    # nouveau départ : l'ancien ne bloque rien
+    m_jour, m_match, n_match, joueurs = {}, {}, {}, set()
+    def compter(j, m, sel, mise):
+        m_jour[j] = m_jour.get(j, 0.0) + mise
+        m_match[(j, m)] = m_match.get((j, m), 0.0) + mise
+        n_match[(j, m)] = n_match.get((j, m), 0) + 1
+        if joueur_de(sel):
+            joueurs.add((j, m, joueur_de(sel)))
+    for r in pris.to_dict("records"):
+        compter(str(r.get("date", ""))[:10], str(r["match"]), r["selection"], float(r.get("mise") or 0))
+    garde, hors, pas = [], [], UNITE_MIN * VALEUR_UNITE
     for d in ajouts:
-        m = str(d["match"])
-        j = str(d.get("date", ""))
-        jr = joueur_de(d.get("selection", ""))
-        if n_jour.get(j, 0) >= MAX_PICKS_JOUR or n_match.get(m, 0) >= MAX_PICKS_MATCH or (jr and (m, jr) in joueurs):
+        j, m, jr = str(d.get("date", ""))[:10], str(d["match"]), joueur_de(d.get("selection", ""))
+        base = base_plafond(bk, j)
+        reste = min(PLAFOND_JOUR * base - m_jour.get(j, 0.0), PLAFOND_MATCH * base - m_match.get((j, m), 0.0))
+        mise = int((min(float(d.get("mise") or 0), reste) + 1e-9) / pas) * pas      # arrondi au 0.5 u inférieur
+        if n_match.get((j, m), 0) >= MAX_PICKS_MATCH or (jr and (j, m, jr) in joueurs) or mise < pas:
+            hors.append(d)
             continue
-        reste = min(MAX_PAR_MATCH_U * VALEUR_UNITE - par_match.get(m, 0.0), MAX_OUVERT_U * VALEUR_UNITE - par_jour.get(j, 0.0))
-        mise = min(float(d.get("mise") or 0), reste)
-        mise = int(mise / (UNITE_MIN * VALEUR_UNITE)) * UNITE_MIN * VALEUR_UNITE   # arrondi au 0.5 u inférieur
-        if mise < UNITE_MIN * VALEUR_UNITE:
-            continue                       # plus de place : pas de pick (il ne compte pas)
-        d["mise"] = float(mise)
-        par_match[m] = par_match.get(m, 0.0) + mise
-        par_jour[j] = par_jour.get(j, 0.0) + mise
-        n_jour[j] = n_jour.get(j, 0) + 1
-        n_match[m] = n_match.get(m, 0) + 1
-        if jr:
-            joueurs.add((m, jr))
-        garde.append(d)
-    return garde
+        garde.append({**d, "mise": float(mise)})
+        compter(j, m, d.get("selection", ""), mise)
+    return garde, hors
 
 
 MODELE = "v3"   # 20 déc. : nouveau départ (5 picks/jour, 2/match, 5 % si cote estimée). Avant, v2 = 19 déc. : cote typique, bornes à ±20 pts du marché, totaux d'équipe ignorés
@@ -418,7 +421,7 @@ def ajouter_suivis(bk: pd.DataFrame, suivis: list[dict], encore_modifiable,
     jour = _maintenant()[:10]
     deja = {(str(m), " ".join(str(s).lower().split())) for m, s in zip(bk["match"], bk["selection"])} if len(bk) else set()
     n_jour = int((bk["statut"].astype(str).str.startswith("Suivi") & (bk.get("modele", pd.Series("", index=bk.index)).astype(str) == MODELE)
-                  & (bk.get("note", pd.Series("", index=bk.index)).astype(str) != NOTE_AURAIT)
+                  & (bk.get("note", pd.Series("", index=bk.index)).astype(str).isin([NOTE_AURAIT, NOTE_PLAFOND]) == False)  # noqa: E712
                   & (bk.get("ajoute_le", pd.Series("", index=bk.index)).astype(str).str.startswith(jour))).sum()) \
         if len(bk) else 0
     ajouts = []
@@ -570,6 +573,15 @@ def bilan_suivis(sv: pd.DataFrame) -> None:
                ("ROI", f"{g / m:+.1%}" if m else "—", None)])
         st.caption("Cotes estimées, pas de vraies cotes bet365 : la vraie cote aurait pu être différente.")
     regles = regles[~aur]
+    plaf = regles["note"].astype(str) == NOTE_PLAFOND if "note" in regles else pd.Series(False, index=regles.index)
+    p = regles[plaf]
+    if len(p):
+        g, m, n_g = p["gain"].astype(float).sum(), p["mise"].astype(float).sum(), int((p["statut"] == "Suivi · Gagné").sum())
+        st.markdown("**📏 Bons paris au-dessus du plafond (pas misés)**")
+        stats([("Fiche", f"{n_g}-{len(p) - n_g}", None),
+               ("Profit s'ils avaient été misés", f"{g / VALEUR_UNITE:+.1f} u", VERT if g > 0 else ROUGE if g < 0 else None),
+               ("ROI", f"{g / m:+.1%}" if m else "—", None)])
+    regles = regles[~plaf]
     st.markdown("**👀 Paris proches (pas misés)**")
     if regles.empty:
         st.caption("Pas encore de pari suivi réglé : le bilan apparaît après les premiers matchs.")
@@ -942,6 +954,31 @@ def sans_nouveaux_paris(avant: pd.DataFrame, apres: pd.DataFrame) -> pd.DataFram
     return apres.drop(index=bloques)
 
 
+def fusionner(base: pd.DataFrame, distant: pd.DataFrame, nous: pd.DataFrame) -> pd.DataFrame:
+    """Deux passages ont écrit en même temps. base = ce que nous avions lu, distant = ce que l'autre a écrit, nous = notre
+    version. On part de la version de l'autre et on y ajoute SEULEMENT nos changements : aucune ligne n'est perdue."""
+    def indexe(df):
+        if df is None or df.empty:
+            return {}
+        c = df[["date", "match", "selection"]].astype(str).agg("|".join, axis=1)
+        suivi = df["statut"].astype(str).str.startswith("Suivi").map({True: "|S", False: "|P"})
+        c = c + suivi
+        return dict(zip(c + "|" + c.groupby(c).cumcount().astype(str), df.to_dict("records")))
+    egal = lambda a, b: a is not None and b is not None and all(
+        str(a.get(k)) == str(b.get(k)) or (pd.isna(a.get(k)) and pd.isna(b.get(k))) for k in set(a) | set(b))
+    B, D, N = indexe(base), indexe(distant), indexe(nous)
+    ouvert = lambda r: str(r.get("statut")) in ("En attente", "Suivi")
+    out = dict(D)
+    for k, r in N.items():
+        if k not in D:
+            if k not in B:
+                out[k] = r                          # notre nouveau pari
+        elif not egal(r, B.get(k)) and (egal(D[k], B.get(k)) or (ouvert(D[k]) and not ouvert(r))):
+            out[k] = r                              # nous l'avons changé (réglé, par exemple), pas l'autre
+    cols = list(dict.fromkeys(list(distant.columns if distant is not None else []) + list(nous.columns)))
+    return pd.DataFrame(list(out.values()), columns=cols)
+
+
 def noter_refus(sport: str, gh_lire, gh_ecrire, maintenant) -> bool:
     """Journal d'observation : les candidats refusés par la pause, sans limite de nombre. Un numéro par passage."""
     top = _REFUS_PAUSE.pop((_session(), sport), None)
@@ -1045,14 +1082,15 @@ def remplacer_picks(bk: pd.DataFrame, nouveaux: list[dict], encore_modifiable,
     if mode_cotes() == "A":                            # mode strict : prix bet365 réel, daté et frais, sinon rien
         ajouts = [d for d in ajouts if prix_verifiable(d)]
     if ajouts:
-        autres = {}
-        if fichier:
-            try:
-                import memoire
-                autres = memoire.mises_ouvertes_autres(FICHIERS_BANKROLL, fichier, MODELE)
-            except Exception:
-                autres = {}
-        ajouts = limiter_mises(bk, ajouts, autres)
+        ajouts, hors = limiter_mises(bk, ajouts)
+        # au-dessus du plafond : noté et réglé comme un suivi, jamais compté dans la bankroll
+        suivis_ = {(str(d), str(m), str(x)) for d, m, x, t, o in zip(bk["date"], bk["match"], bk["selection"], bk["statut"], bk["note"])
+                   if str(t).startswith("Suivi") and o == NOTE_PLAFOND} if len(bk) else set()
+        hors = [{**d, "statut": "Suivi", "gain": 0.0, "note": NOTE_PLAFOND} for d in hors
+                if (str(d.get("date")), str(d["match"]), str(d["selection"])) not in suivis_]
+        if hors:
+            bk = pd.concat([bk, pd.DataFrame(hors)], ignore_index=True)
+            change = True
     if ajouts:
         bk = pd.concat([bk, pd.DataFrame(ajouts)], ignore_index=True)
         change = True
@@ -1293,7 +1331,7 @@ def carte_pick(r: pd.Series, mon_site: str | None, quand: str, icone: str, atten
         ligne_mise = ""
     elif u <= 0:
         ligne_mise = ('<div class="pied"><span>Mise conseillée</span>'
-                      '<span><b>0</b> · limite atteinte (max 3 u par match)</span></div>')
+                      '<span><b>0</b> · plafond atteint : suivi seulement</span></div>')
     else:
         ligne_mise = (f'<div class="pied"><span>Mise conseillée</span>'
                       f'<span><b>{fmt_u(u)}</b> ({u * VALEUR_UNITE:.0f} $)</span></div>')
