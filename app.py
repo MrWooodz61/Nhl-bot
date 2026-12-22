@@ -495,6 +495,8 @@ def _gh_ecrire(fichier: str, df: pd.DataFrame, sha: str | None) -> bool:
         return False
     if fichier.startswith("bankroll") and len(df):
         df = df.drop_duplicates()          # lignes strictement identiques : on en garde une seule (jamais tronqué)
+        if ui.PAUSE_MISES:                 # dernière barrière : comparé avec le fichier vraiment enregistré
+            df = ui.sans_nouveaux_paris(gh_lire(fichier)[0], df)
     if _lectures_ratees().get(fichier):
         print(f"[github] {fichier} pas sauvegardé : la dernière lecture a raté", flush=True)
         return False
@@ -785,6 +787,8 @@ JOURS = ["lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"
 MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre",
         "novembre", "décembre"]
 ui.entete(f"{JOURS[aujourdhui.weekday()].capitalize()} {aujourdhui.day} {MOIS[aujourdhui.month - 1]}")
+if ui.PAUSE_MISES:
+    st.warning("⏸️ **Nouveaux paris en pause.** Le bot analyse et note, mais ne mise pas. Tes paris déjà pris continuent.")
 if not _proprio:
     st.info("👀 **Mode lecture.** Tu vois les picks et les résultats du bot. Les cotes affichées sont "
             "celles de la dernière analyse de Jérémy.")
@@ -1354,6 +1358,7 @@ if not cand.empty:
     # jusqu'à 5 picks de matchs ET jusqu'à 5 props : les props ne prennent plus la place des matchs
     top = pd.concat([ok[ok["type"] == "équipe"].sort_values("Edge", ascending=False).drop_duplicates("Match").head(NB_PICKS),
                      ok[ok["type"] == "prop"].sort_values("Edge", ascending=False).drop_duplicates("joueur").head(NB_PICKS)])
+    top = ui.appliquer_pause(top, "LNH")
 
 tab_top, tab_matchs, tab_resultats, tab_suivis, tab_paris, tab_bankroll, tab_gardiens, tab_blesses, tab_props, tab_journal = st.tabs(
     ["Top picks", "📋 Matchs", "Résultats", "👀 Suivis", "Paris", "Bankroll", "Gardiens", "Blessés", "Props", "Journal"])
