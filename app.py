@@ -848,6 +848,7 @@ if sport == "📊 Bilan":
     ui.paris_en_dollars(pd.concat(morceaux, ignore_index=True) if morceaux else pd.DataFrame(),
                         aujourdhui.isoformat(), bankroll_depart=BANKROLL_DEPART if _seul_v2 else None,
                         sports=list(fichiers))
+    ui.afficher_analyses(gh_lire, aujourdhui.isoformat())
     _avance = st.expander("📈 Détails avancés (par sport, par type, suivis, historique)", expanded=False)
     _avance.__enter__()
     st.radio("Quels paris?", _VUES, horizontal=True, key="bilan_vue")
@@ -1375,6 +1376,7 @@ with tab_bankroll:
                                         maintien=ui.a_maintenir(cand, EDGE_MIN_EQUIPE))
     if not cand.empty:
         cand["_exclu"] = (incomplet | attente).reindex(cand.index, fill_value=False).astype(bool)
+    ui.noter_analyse("LNH", cand, top, gh_lire, gh_ecrire)       # 22 déc. : lignes regardées à ce passage
     _aur = ui.auraient_ete_mises(cand, top, COTE_MIN_US, COTE_MAX_US, EDGE_SUSPECT)
     bk, _ch = ui.ajouter_suivis(bk, _lignes(ui.paris_proches(cand, pd.concat([top, _aur]), EDGE_SUSPECT)), _modif,
                                 auraient=_lignes(_aur))

@@ -1291,3 +1291,80 @@ def page_resultats(bk: pd.DataFrame, icone: str, sauvegarde: bool, depart: float
         with st.expander(f"Jours précédents ({len(avant)} picks)"):
             for _, r in avant.sort_values("date", ascending=False).iterrows():
                 carte_resultat(r, icone)
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# 22 déc. : combien de lignes le bot regarde à chaque passage (demande de Jérémy). Seul le robot écrit.
+FICHIER_ANALYSES = "stats_analyse.csv"
+COLONNES_ANALYSES = ["heure", "jour", "sport", "lignes", "props", "matchs", "vraie_cote", "passent"]
+
+
+def compter_analyse(sport: str, cand: pd.DataFrame, top: pd.DataFrame, maintenant: datetime) -> dict:
+    """Une ligne de résumé : lignes regardées, dont props / paris de match, avec une vraie cote bet365, et
+    combien passent toutes les règles (= paris pris)."""
+    c = cand if cand is not None else pd.DataFrame()
+    n = len(c)
+    props = int((c["type"].astype(str) == "prop").sum()) if n and "type" in c else 0
+    vraie = int((~c["Book"].astype(str).str.contains("cote typique", regex=False)).sum()) if n and "Book" in c else 0
+    return {"heure": maintenant.strftime("%Y-%m-%d %H:%M"), "jour": maintenant.date().isoformat(), "sport": sport,
+            "lignes": n, "props": props, "matchs": n - props, "vraie_cote": vraie,
+            "passent": int(len(top)) if top is not None else 0}
+
+
+def noter_analyse(sport: str, cand: pd.DataFrame, top: pd.DataFrame, gh_lire, gh_ecrire,
+                  maintenant: datetime | None = None, garder_jours: int = 60) -> bool:
+    """Ajoute le résumé de ce passage dans stats_analyse.csv (robot seulement). Ne fait jamais planter l'app."""
+    try:
+        import parallele
+        if parallele.lecture_seule():
+            return False
+        from datetime import datetime, timedelta
+        from zoneinfo import ZoneInfo
+        maintenant = maintenant or datetime.now(ZoneInfo("America/Toronto")).replace(tzinfo=None)
+        df, sha = gh_lire(FICHIER_ANALYSES)
+        if df is None or df.empty or not set(COLONNES_ANALYSES) <= set(df.columns):
+            df = pd.DataFrame(columns=COLONNES_ANALYSES)
+        df = pd.concat([df, pd.DataFrame([compter_analyse(sport, cand, top, maintenant)])], ignore_index=True)
+        limite = (maintenant.date() - timedelta(days=garder_jours)).isoformat()
+        df = df[df["jour"].astype(str) >= limite]
+        return bool(gh_ecrire(FICHIER_ANALYSES, df[COLONNES_ANALYSES], sha))
+    except Exception as err:
+        print(f"[analyses] pas noté : {err}", flush=True)
+        return False
+
+
+def resume_analyses(df: pd.DataFrame, jour: str) -> pd.DataFrame:
+    """Tableau du jour pour le Bilan : par sport, nombre de passages, lignes regardées au dernier passage et au
+    maximum, et paris qui passent les règles au dernier passage."""
+    if df is None or df.empty or not set(COLONNES_ANALYSES) <= set(df.columns):
+        return pd.DataFrame()
+    d = df[df["jour"].astype(str) == jour].copy()
+    if d.empty:
+        return pd.DataFrame()
+    for c_ in ("lignes", "props", "matchs", "vraie_cote", "passent"):
+        d[c_] = pd.to_numeric(d[c_], errors="coerce").fillna(0).astype(int)
+    out = []
+    for sp, g in d.sort_values("heure").groupby("sport", sort=False):
+        der = g.iloc[-1]
+        out.append({"Sport": sp, "Passages": len(g), "Dernier": str(der["heure"])[-5:],
+                    "Lignes regardées": int(der["lignes"]), "dont props": int(der["props"]),
+                    "dont matchs": int(der["matchs"]), "Vraie cote bet365": int(der["vraie_cote"]),
+                    "Passent les règles": int(der["passent"]), "Max de la journée": int(g["lignes"].max())})
+    return pd.DataFrame(out)
+
+
+def afficher_analyses(gh_lire, jour: str) -> None:
+    """Section du Bilan : ce que le bot a regardé aujourd'hui."""
+    try:
+        df, _ = gh_lire(FICHIER_ANALYSES)
+    except Exception:
+        return
+    t = resume_analyses(df, jour)
+    st.subheader("🔎 Ce que le bot a regardé aujourd'hui")
+    if t.empty:
+        st.caption("Pas encore de passage du robot noté aujourd'hui.")
+        return
+    st.dataframe(t, hide_index=True, use_container_width=True)
+    st.caption("Chiffres du dernier passage de chaque sport, pour les matchs pas encore commencés. "
+               "« Lignes regardées » = chaque pari possible (un joueur + une stat + une ligne, ou un gagnant / "
+               "total / écart de match). « Passent les règles » = paris que le bot prend.")
