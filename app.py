@@ -30,7 +30,7 @@ def _recharger_modules_modifies() -> None:
     import importlib
     import os
     import sys
-    for nom in ("parallele", "memoire", "ui", "dfo", "nhl_props", "nba_props", "nfl_props", "equipes", "ufc"):
+    for nom in ("parallele", "memoire", "ui", "dfo", "an_lnh", "nhl_props", "nba_props", "nfl_props", "equipes", "ufc"):
         mod = sys.modules.get(nom)
         if mod is None or not getattr(mod, "__file__", None):
             continue
@@ -848,6 +848,7 @@ if sport == "📊 Bilan":
     ui.paris_en_dollars(pd.concat(morceaux, ignore_index=True) if morceaux else pd.DataFrame(),
                         aujourdhui.isoformat(), bankroll_depart=BANKROLL_DEPART if _seul_v2 else None,
                         sports=list(fichiers))
+    ui.afficher_analyses(gh_lire, aujourdhui.isoformat())
     _avance = st.expander("📈 Détails avancés (par sport, par type, suivis, historique)", expanded=False)
     _avance.__enter__()
     st.radio("Quels paris?", _VUES, horizontal=True, key="bilan_vue")
@@ -1023,6 +1024,26 @@ try:
 except Exception as err:   # Daily Faceoff ne doit jamais faire planter l'app
     print(f"[dailyfaceoff] erreur : {err}", flush=True)
     n_conf = 0
+# 22 déc. : part du temps d'avantage numérique de chaque joueur (testé : améliore « 1 point ou plus »).
+# Seul le robot lit les nouveaux matchs ; les visiteurs utilisent ce qui est déjà gardé dans GitHub.
+@st.cache_data(ttl=20 * 60, show_spinner=False)
+def parts_an(jour: str, equipes: tuple) -> dict:
+    import an_lnh
+    import parallele
+    try:
+        cache, sha = gh_lire(an_lnh.FICHIER)
+        if not parallele.lecture_seule():
+            sai, _ = gh_lire("cache_saison_lnh.csv")
+            cache, change = an_lnh.mettre_a_jour(cache, sai, set(equipes), get_json, en_parallele)
+            if change:
+                gh_ecrire(an_lnh.FICHIER, cache, sha)
+        return an_lnh.parts(cache)
+    except Exception as err:      # ne doit jamais faire planter l'app : on garde l'ancienne méthode
+        print(f"[avantage numérique] erreur : {err}", flush=True)
+        return {}
+
+
+_parts_an = parts_an(aujourdhui.isoformat(), tuple(sorted({t.abbrev for m in reps for t in (m.away, m.home)})))
 partant = {}
 for m in reps:
     for t in (m.away, m.home):
@@ -1182,6 +1203,11 @@ for m in reps:
         p_m = io_ / (io_ + cote_en_proba(pr.under)) if pr.under is not None else io_ / 1.08
         taux = [(w, h) for w, h in ((0.5, pr.hit_season), (0.3, pr.hit_l10), (0.2, pr.hit_l5)) if h is not None]
         p_hist = sum(w * h for w, h in taux) / sum(w for w, _ in taux)
+        if pr.market in ("points_1plus", "points") and float(pr.line) == 0.5:
+            _part = _parts_an.get(nhl.norm(pr.player))
+            if _part is not None:              # 22 déc. : historique corrigé avec la part d'avantage numérique
+                import an_lnh
+                p_hist = an_lnh.p_corrigee(p_hist, _part)
         candidats.append({"Match": f"{m.away.abbrev} @ {m.home.abbrev}", "Heure": m.start_local, "type": "prop",
                           "Marché": pr.market, "Sélection": f"{pr.player} plus de {pr.line:g}", "point": pr.line,
                           "joueur": pr.player, "Cote": int(pr.over), "Book": pr.book, "p_marche": p_m,
@@ -1350,6 +1376,7 @@ with tab_bankroll:
                                         maintien=ui.a_maintenir(cand, EDGE_MIN_EQUIPE))
     if not cand.empty:
         cand["_exclu"] = (incomplet | attente).reindex(cand.index, fill_value=False).astype(bool)
+    ui.noter_analyse("LNH", cand, top, gh_lire, gh_ecrire)       # 22 déc. : lignes regardées à ce passage
     _aur = ui.auraient_ete_mises(cand, top, COTE_MIN_US, COTE_MAX_US, EDGE_SUSPECT)
     bk, _ch = ui.ajouter_suivis(bk, _lignes(ui.paris_proches(cand, pd.concat([top, _aur]), EDGE_SUSPECT)), _modif,
                                 auraient=_lignes(_aur))

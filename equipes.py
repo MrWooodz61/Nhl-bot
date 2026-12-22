@@ -730,6 +730,7 @@ def page(cle: str, get_json, gh_lire, gh_ecrire, secret, sp: str = "NFL"):
                 bk, _c = ui.remplacer_picks(bk, nouveaux, _modif, fichier=FICHIER_BANKROLL,
                                             maintien=ui.a_maintenir(cand, EDGE_MIN))
                 change = change or _c
+            ui.noter_analyse(sp, cand, top, gh_lire, gh_ecrire)    # 22 déc. : lignes regardées à ce passage
             _aur = ui.auraient_ete_mises(cand, top, COTE_MIN_US, COTE_MAX_US, EDGE_SUSPECT)
             bk, _ch = ui.ajouter_suivis(bk, _lignes(ui.paris_proches(cand, pd.concat([top, _aur]), EDGE_SUSPECT)),
                                         _modif, auraient=_lignes(_aur))
