@@ -1297,6 +1297,7 @@ if not cand.empty:
         _b365 = oddspapi.gagnants(secret("ODDSPAPI_KEY"), "LNH") if mon_site and "bet365" in str(mon_site).lower() else []
     except Exception:
         _b365 = []
+    _lu365, _age365 = (oddspapi.lu_le(_b365), oddspapi.age_min(_b365)) if _b365 else (None, None)
     if _b365:
         _noms = {t.abbrev: t.name for m_ in reps for t in (m_.home, m_.away)}
         def _c365(r):
@@ -1319,6 +1320,7 @@ if not cand.empty:
     cand["Jouable"] = [jouable(c, m) for c, m in zip(cand["Cote mon site"], cand["Cote min."])]
     cand = ui.sur_mon_site(cand, mon_site)
     if not cand.empty:
+        cand["lu_bet365"] = _lu365
         cand["Edge"] = cand["p_bot"] * cand["Cote"].apply(cote_en_decimal) - 1
         # cote bet365 seulement estimée : on exige 2 % de plus (20 déc.)
         cand["edge_min"] = ui.seuils_edge(cand, np.where(cand["type"] == "prop", EDGE_MIN_PROP, EDGE_MIN_EQUIPE))
@@ -1353,6 +1355,8 @@ if not cand.empty:
             return False
     attente = (cand["type"] == "équipe") & cand["Match"].map(_attend_gardiens).astype(bool) if not cand.empty \
         else pd.Series(dtype=bool)
+    if not cand.empty:
+        attente = attente | ui.cote_perimee(cand, _age365)       # vieille cote bet365 : jamais de mise
     ok = cand[(cand["Cote"] >= COTE_MIN_US) & (cand["Cote"] <= COTE_MAX_US) & (cand["Edge"] >= cand["edge_min"])
               & (cand["Edge"] <= EDGE_SUSPECT) & ~incomplet & ~attente]   # « trop beau » = probablement une erreur
     # jusqu'à 5 picks de matchs ET jusqu'à 5 props : les props ne prennent plus la place des matchs
