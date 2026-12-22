@@ -1412,6 +1412,19 @@ def noter_analyse(sport: str, cand: pd.DataFrame, top: pd.DataFrame, gh_lire, gh
         return False
 
 
+HEURES_PASSAGE = (8, 11, 14, 17, 20, 23, 2)     # mêmes heures fixes que robot.py (HEURES_FIXES)
+
+
+def cle_passage(heure: str) -> str:
+    """22 déc. : à chaque heure fixe, le robot est réveillé 2 ou 3 fois (GitHub et cron-job.org) et refait
+    l'analyse. Ces réveils (minutes 0 à 24) sont UN seul passage. Les passages d'avant-match restent séparés."""
+    try:
+        h, m = int(str(heure)[11:13]), int(str(heure)[14:16])
+    except ValueError:
+        return str(heure)
+    return f"{str(heure)[:13]}h" if h in HEURES_PASSAGE and m < 25 else str(heure)
+
+
 def resume_analyses(df: pd.DataFrame, jour: str) -> pd.DataFrame:
     """Tableau du jour pour le Bilan : par sport, nombre de passages, lignes regardées au dernier passage et au
     maximum, et paris qui passent les règles au dernier passage."""
@@ -1425,7 +1438,7 @@ def resume_analyses(df: pd.DataFrame, jour: str) -> pd.DataFrame:
     out = []
     for sp, g in d.sort_values("heure").groupby("sport", sort=False):
         der = g.iloc[-1]
-        out.append({"Sport": sp, "Passages": len(g), "Dernier": str(der["heure"])[-5:],
+        out.append({"Sport": sp, "Passages": g["heure"].map(cle_passage).nunique(), "Dernier": str(der["heure"])[-5:],
                     "Lignes regardées": int(der["lignes"]), "dont props": int(der["props"]),
                     "dont matchs": int(der["matchs"]), "Vraie cote bet365": int(der["vraie_cote"]),
                     "Passent les règles": int(der["passent"]), "Max de la journée": int(g["lignes"].max())})
