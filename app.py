@@ -30,7 +30,7 @@ def _recharger_modules_modifies() -> None:
     import importlib
     import os
     import sys
-    for nom in ("parallele", "memoire", "ui", "dfo", "an_lnh", "nhl_props", "nba_props", "nfl_props", "equipes", "ufc"):
+    for nom in ("parallele", "memoire", "ui", "dfo", "an_lnh", "compare_props", "nhl_props", "nba_props", "nfl_props", "equipes", "ufc"):
         mod = sys.modules.get(nom)
         if mod is None or not getattr(mod, "__file__", None):
             continue
@@ -1224,7 +1224,9 @@ for m in reps:
                           "joueur": pr.player, "Cote": int(pr.over), "Book": pr.book, "p_marche": p_m,
                           "marche_brut": "prop", "sel_brut": None,
                           # même règle que les autres sports : 85 % marché, 15 % historique du joueur
-                          "p_bot": melanger(p_m, min(p_m + 0.2, 0.95, max(p_m - 0.2, 0.05, p_hist)), poids)})
+                          "p_bot": melanger(p_m, min(p_m + 0.2, 0.95, max(p_m - 0.2, 0.05, p_hist)), poids),
+                          # 22 déc. : notés pour comparer plus tard, aucun effet sur les paris
+                          "p_hist": p_hist, "sites": pr.sites, "site_ref": pr.book})
 
 cand = pd.DataFrame(candidats)
 top = pd.DataFrame()
@@ -1388,6 +1390,11 @@ with tab_bankroll:
     if not cand.empty:
         cand["_exclu"] = (incomplet | attente).reindex(cand.index, fill_value=False).astype(bool)
     ui.noter_analyse("LNH", cand, top, gh_lire, gh_ecrire)       # 22 déc. : lignes regardées à ce passage
+    try:                            # 22 déc. : 1 site vs moyenne des sites pour les props LNH (comparaison seulement)
+        import compare_props
+        compare_props.noter(cand, aujourdhui.isoformat(), gh_lire, gh_ecrire)
+    except Exception as err:
+        print(f"[compare props] pas noté : {err}", flush=True)
     _aur = ui.auraient_ete_mises(cand, top, COTE_MIN_US, COTE_MAX_US, EDGE_SUSPECT)
     bk, _ch = ui.ajouter_suivis(bk, _lignes(ui.paris_proches(cand, pd.concat([top, _aur]), EDGE_SUSPECT)), _modif,
                                 auraient=_lignes(_aur))
