@@ -361,7 +361,7 @@ def paris_proches(cand: pd.DataFrame, top: pd.DataFrame, edge_max: float) -> pd.
     return c.sort_values("Edge", ascending=False).drop_duplicates(["Match", "_cle"]).drop(columns="_cle").head(SUIVIS_PAR_JOUR)
 
 
-VERSION_CODE = "3.3"
+VERSION_CODE = "3.4"     # 22 déc. : cote bet365 datée (30 min max), plafonds 5 % par jour et 2 % par match
 
 
 def champs_suivi(r) -> dict:
@@ -918,7 +918,7 @@ def prix_verifiable(d: dict, maintenant=None) -> bool:
     return cote == cote and abs(cote) >= 100 and 0 <= age <= AGE_MAX_BET365
 
 
-PAUSE_MISES = True     # 22 déc. : aucun nouveau pari tant que l'âge des cotes bet365 n'est pas contrôlé
+PAUSE_MISES = False    # True = aucun nouveau pari, dans aucun sport (22 déc. : levée avec l'accord de Jérémy)
 
 
 _REFUS_PAUSE: dict = {}      # (session, sport) -> candidats refusés par la pause à ce passage

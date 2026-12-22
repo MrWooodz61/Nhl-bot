@@ -8,7 +8,7 @@ import ui, parallele
 def test_champs_vraie_cote():
     r = pd.Series({"p_marche": 0.512345, "p_bot": 0.55, "Edge": 0.0412, "Book": "bet365"})
     c = ui.champs_suivi(r)
-    assert c == {"p_marche": 0.5123, "p_bot": 0.55, "edge": 0.0412, "source_cote": "bet365", "version_code": "3.3",
+    assert c == {"p_marche": 0.5123, "p_bot": 0.55, "edge": 0.0412, "source_cote": "bet365", "version_code": "3.4",
                  "lu_bet365": None}
 
 
