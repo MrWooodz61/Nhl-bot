@@ -358,7 +358,7 @@ def paris_proches(cand: pd.DataFrame, top: pd.DataFrame, edge_max: float) -> pd.
     return c.sort_values("Edge", ascending=False).drop_duplicates(["Match", "_cle"]).drop(columns="_cle").head(SUIVIS_PAR_JOUR)
 
 
-VERSION_CODE = "3.2"
+VERSION_CODE = "3.3"
 
 
 def champs_suivi(r) -> dict:

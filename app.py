@@ -1204,6 +1204,7 @@ if not tot.empty:
                                   "p_bot": melanger(p_m, min(0.98, max(0.02, p_mod)),
                                                     min(1.0, poids + ui.BONUS_POIDS_EQUIPE))})
 
+import compare_props
 for m in reps:
     for pr in m.props:
         if pr.flag or pr.over is None or not pr.games or not -300 <= int(pr.over) <= 500:   # +500 et plus : ligne douteuse
@@ -1211,7 +1212,12 @@ for m in reps:
         io_ = cote_en_proba(pr.over)
         # un seul côté offert (ex. « 1 point ou plus ») : la marge du site y est plus grosse, ~8 % (19 déc. :
         # avec 4,5 %, ces props avaient un faux avantage d'environ 3 points et remplissaient les Top picks)
-        p_m = io_ / (io_ + cote_en_proba(pr.under)) if pr.under is not None else io_ / 1.08
+        p_un = io_ / (io_ + cote_en_proba(pr.under)) if pr.under is not None else io_ / 1.08
+        # 22 déc. (3.3) : chances du marché = moyenne des sites, comme en NBA et en NFL (avant : un seul site)
+        _cmp = compare_props.comparer(pr.sites, pr.book)
+        if _cmp["n_sites"] < compare_props.MIN_SITES:
+            continue                    # un seul avis : trop peu pour juger la cote
+        p_m = _cmp["p_moyenne"]
         taux = [(w, h) for w, h in ((0.5, pr.hit_season), (0.3, pr.hit_l10), (0.2, pr.hit_l5)) if h is not None]
         p_hist = sum(w * h for w, h in taux) / sum(w for w, _ in taux)
         if pr.market in ("points_1plus", "points") and float(pr.line) == 0.5:
@@ -1226,7 +1232,7 @@ for m in reps:
                           # même règle que les autres sports : 85 % marché, 15 % historique du joueur
                           "p_bot": melanger(p_m, min(p_m + 0.2, 0.95, max(p_m - 0.2, 0.05, p_hist)), poids),
                           # 22 déc. : notés pour comparer plus tard, aucun effet sur les paris
-                          "p_hist": p_hist, "sites": pr.sites, "site_ref": pr.book})
+                          "p_un_site": p_un, "p_hist": p_hist, "sites": pr.sites, "site_ref": pr.book})
 
 cand = pd.DataFrame(candidats)
 top = pd.DataFrame()
@@ -1390,8 +1396,7 @@ with tab_bankroll:
     if not cand.empty:
         cand["_exclu"] = (incomplet | attente).reindex(cand.index, fill_value=False).astype(bool)
     ui.noter_analyse("LNH", cand, top, gh_lire, gh_ecrire)       # 22 déc. : lignes regardées à ce passage
-    try:                            # 22 déc. : 1 site vs moyenne des sites pour les props LNH (comparaison seulement)
-        import compare_props
+    try:                            # 22 déc. : note 1 site (ancienne méthode) et moyenne des sites (props LNH)
         compare_props.noter(cand, aujourdhui.isoformat(), gh_lire, gh_ecrire)
     except Exception as err:
         print(f"[compare props] pas noté : {err}", flush=True)
