@@ -561,6 +561,7 @@ def page(cle: str, get_json, gh_lire, gh_ecrire, secret, sp: str = "NFL"):
             top = pd.concat([
                 ok[ok["type"] == "équipe"].sort_values("Edge", ascending=False).drop_duplicates("Match").head(NB_PICKS),
                 ok[ok["type"] == "prop"].sort_values("Edge", ascending=False).drop_duplicates("joueur").head(NB_PICKS)])
+            top = ui.appliquer_pause(top, sp)
         return cand, top
 
     # Aperçu rapide : les picks des matchs s'affichent pendant que les props des joueurs se chargent

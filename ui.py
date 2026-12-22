@@ -881,6 +881,63 @@ def _maintenant() -> str:
 MARGE_MAINTIEN = 0.02   # un pick déjà donné reste tant que son avantage ne tombe pas 2 points sous le minimum
 
 
+PAUSE_MISES = True     # 22 déc. : aucun nouveau pari tant que l'âge des cotes bet365 n'est pas contrôlé
+
+
+_REFUS_PAUSE: dict = {}      # (session, sport) -> candidats refusés par la pause à ce passage
+COLS_REFUS = ["passage", "sport", "heure", "match", "marche", "selection", "point", "cote", "source", "p_marche", "p_bot",
+              "edge", "raison"]
+
+
+def appliquer_pause(top: pd.DataFrame, sport: str = "") -> pd.DataFrame:
+    """Barrière 1 : en pause, aucun candidat retenu, dans aucun sport. Les refusés sont gardés pour le journal. Les
+    paris déjà pris, les suivis, les règlements et la CLV continuent normalement."""
+    if not PAUSE_MISES or top is None:
+        return top
+    _REFUS_PAUSE[(_session(), sport)] = top.copy()
+    return top.iloc[0:0]
+
+
+def sans_nouveaux_paris(avant: pd.DataFrame, apres: pd.DataFrame) -> pd.DataFrame:
+    """Barrière 3, au moment de l'écriture : enlève tout pari (autre que Suivi ou Retiré) absent du fichier déjà
+    enregistré. Un pari déjà enregistré peut être réglé, jamais bloqué."""
+    if apres is None or apres.empty or "statut" not in apres:
+        return apres
+    def cles(df):
+        a = df[~df["statut"].astype(str).str.startswith(("Suivi", "Retiré"))] if len(df) and "statut" in df else df.iloc[0:0]
+        if a.empty:
+            return pd.Series(dtype=object)
+        c = a[["date", "match", "selection"]].astype(str).agg("|".join, axis=1)
+        return c + "|" + c.groupby(c).cumcount().astype(str)       # le même pari en double compte aussi
+    connus = set(cles(avant)) if avant is not None and len(avant) else set()
+    nouveaux = cles(apres)
+    bloques = nouveaux.index[~nouveaux.isin(connus)]
+    if len(bloques):
+        print(f"[pause] {len(bloques)} nouveau(x) pari(s) bloqué(s) à l'écriture", flush=True)
+    return apres.drop(index=bloques)
+
+
+def noter_refus(sport: str, gh_lire, gh_ecrire, maintenant) -> bool:
+    """Journal d'observation : les candidats refusés par la pause, sans limite de nombre. Un numéro par passage."""
+    top = _REFUS_PAUSE.pop((_session(), sport), None)
+    if not PAUSE_MISES or top is None or top.empty:
+        return False
+    try:
+        passage = f"{maintenant:%Y%m%d-%H%M%S}-{sport}"
+        col = lambda c: top[c] if c in top else None
+        neuf = pd.DataFrame({"match": col("Match"), "marche": col("Marché"), "selection": col("Sélection"), "point": col("point"),
+                             "cote": col("Cote"), "source": col("Book"), "p_marche": col("p_marche"), "p_bot": col("p_bot"),
+                             "edge": col("Edge")}, index=top.index)
+        neuf = neuf.assign(passage=passage, sport=sport, heure=f"{maintenant:%Y-%m-%d %H:%M}", raison="pause")[COLS_REFUS]
+        fichier = f"refus_pause_{maintenant:%Y-%m-%d}.csv"
+        ancien, sha = gh_lire(fichier)
+        tout = pd.concat([ancien, neuf], ignore_index=True) if ancien is not None and len(ancien) else neuf
+        return bool(gh_ecrire(fichier, tout.drop_duplicates(["passage", "match", "selection"]), sha))
+    except Exception as err:
+        print(f"[refus] pas noté : {err}", flush=True)
+        return False
+
+
 def a_maintenir(cand: pd.DataFrame, edge_min) -> dict:
     """{(match, sélection): cote} des paris encore « assez bons » pour rester s'ils sont déjà dans ta bankroll.
     Évite qu'un pick disparaisse et revienne à chaque mise à jour des cotes (avantage qui oscille autour de 3 %)."""
@@ -958,6 +1015,8 @@ def remplacer_picks(bk: pd.DataFrame, nouveaux: list[dict], encore_modifiable,
             d["ajoute_le"] = _maintenant()             # traçabilité : quand le bot a sorti ce pick
             d["modele"] = MODELE                       # pour juger le nouveau modèle à part
             ajouts.append(d)
+    if PAUSE_MISES:
+        ajouts = []                                    # barrière 2 : ni ajout, ni notification
     if ajouts:
         autres = {}
         if fichier:
@@ -1254,6 +1313,8 @@ def cartes_par_type(df: pd.DataFrame, mon_site, col_quand: str, icone: str):
 
 
 def vide(titre: str, txt: str = ""):
+    if PAUSE_MISES and titre.startswith("Le marché est juste"):
+        titre, txt = "Nouveaux paris en pause", "Aucun pari n'est pris. Les plus proches, pour information seulement :"
     st.markdown(f'<div class="vide"><b>{html.escape(titre)}</b>{html.escape(txt)}</div>', unsafe_allow_html=True)
 
 
@@ -1432,6 +1493,7 @@ def noter_analyse(sport: str, cand: pd.DataFrame, top: pd.DataFrame, gh_lire, gh
         from datetime import datetime, timedelta
         from zoneinfo import ZoneInfo
         maintenant = maintenant or datetime.now(ZoneInfo("America/Toronto")).replace(tzinfo=None)
+        noter_refus(sport, gh_lire, gh_ecrire, maintenant)
         df, sha = gh_lire(FICHIER_ANALYSES)
         if df is None or df.empty or not set(COLONNES_ANALYSES) <= set(df.columns):
             df = pd.DataFrame(columns=COLONNES_ANALYSES)

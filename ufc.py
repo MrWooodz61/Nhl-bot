@@ -445,6 +445,7 @@ def page(cle: str, get_json, gh_lire, gh_ecrire, secret):
         ok = cand[(cand["Cote"] >= COTE_MIN_US) & (cand["Cote"] <= COTE_MAX_US) & (cand["Edge"] >= cand["edge_min"])
                   & (cand["Edge"] <= EDGE_SUSPECT)]   # « trop beau » = probablement une erreur
         top = ok.sort_values("Edge", ascending=False).drop_duplicates("Match").head(NB_PICKS)
+        top = ui.appliquer_pause(top, "UFC")
 
     t_top, t_res, t_suivis, t_combats, t_fighters, t_bank = st.tabs(
         ["Top picks", "Résultats", "👀 Suivis", "Combats", "Combattants", "Bankroll"])
