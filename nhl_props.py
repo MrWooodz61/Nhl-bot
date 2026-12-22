@@ -387,7 +387,6 @@ def match_odds_event(events: list[dict], home_name: str, away_name: str) -> dict
     return None
 
 
-PAS_DES_BOOKS = ("prizepicks", "underdog", "sleeper", "dabble", "betr")   # sites fantasy : pas de vraies cotes
 SITE_PREFERE = "bet365"   # ton site : sa ligne passe en premier (19 déc.)
 
 
@@ -396,8 +395,9 @@ def best_line(rows: list[dict]) -> list[dict]:
     par le plus de sites. Les lignes alternatives (ex. plus de 0.5 tir à -400) faussaient les avantages.
     Ta ligne bet365 passe en premier si elle est sur la ligne principale."""
     groupes: dict[tuple, list[dict]] = {}
+    from compare_props import vrai_site
     for r in rows:
-        if r.get("over") is not None:
+        if r.get("over") is not None and vrai_site(r["book"]):      # 22 déc. : sites fantasy / jetons ignorés
             groupes.setdefault((norm(r["player"]), r["market"]), []).append(r)
     choix = []
     for lst in groupes.values():
@@ -409,10 +409,9 @@ def best_line(rows: list[dict]) -> list[dict]:
         ligne = max(compte, key=lambda l: (len(compte[l]), -l))
         sur_ligne = [r for r in base if r["line"] == ligne]
         pref = [r for r in sur_ligne if SITE_PREFERE and SITE_PREFERE in norm(str(r["book"]))]
-        # 22 déc. : on garde aussi les cotes des autres sites sur la MÊME ligne (comparaison seulement : le site
-        # choisi et sa cote ne changent pas)
+        # 22 déc. : cotes de tous les vrais sites sur la MÊME ligne (leur moyenne = les chances du marché)
         sites = [{"book": str(r["book"]), "over": r["over"], "under": r.get("under")} for r in lst
-                 if r["line"] == ligne and not any(x in norm(str(r["book"])) for x in PAS_DES_BOOKS)]
+                 if r["line"] == ligne]
         choix.append({**(pref[0] if pref else sur_ligne[0]), "sites": sites})
     return choix
 

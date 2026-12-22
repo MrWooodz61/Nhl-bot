@@ -1,8 +1,9 @@
-"""compare_props.py — Props LNH : chances selon UN site (méthode actuelle) ou selon la MOYENNE des sites (22 déc.).
+"""compare_props.py — Props LNH : chances du marché = moyenne de plusieurs sites (22 déc., version 3.3).
 
-Comparaison seulement : ce fichier ne change AUCUN pari. À chaque passage du robot, il note les deux calculs pour
-chaque prop LNH dont le match n'est pas commencé. La dernière valeur avant le match reste. On jugera avec les vrais
-résultats vers le 18 janvier. Un petit fichier par jour : compare_props_lnh_AAAA-MM-JJ.csv. Aucune requête de plus.
+Avant, un seul site (surtout Bally Bet) servait de référence. Maintenant : moyenne des vrais sites, un seul vote pour
+les sites qui copient les mêmes cotes, prix aberrants ignorés, et au moins MIN_SITES avis pour juger une prop.
+À chaque passage du robot, on note l'ancienne et la nouvelle méthode dans compare_props_lnh_AAAA-MM-JJ.csv (la dernière
+valeur avant le match reste) pour les comparer avec les vrais résultats. Aucune requête de plus.
 """
 from __future__ import annotations
 
@@ -10,6 +11,13 @@ import pandas as pd
 
 COLONNES = ["jour", "match", "joueur", "marche", "ligne", "site_ref", "site_pari", "cote", "p_un_site", "p_moyenne", "p_autres",
             "n_sites", "p_hist", "sites"]
+MIN_SITES = 2          # il faut au moins 2 avis indépendants
+ECART_MAX = 0.08       # prix à plus de 8 points de la médiane (3 avis et plus) = vieux ou faux prix, ignoré
+# Pas de vraies cotes en argent : fantasy (prix fixes) et sites à jetons
+FAUX_SITES = ("prizepicks", "underdog", "sleeper", "dabble", "pick6", "parlayplay", "thrillzz", "fliff", "sportzino",
+              "rebet")
+# Cotes identiques vérifiées le 22 déc. (99 à 100 % des props) : un seul vote par groupe
+COPIES = {"unibet": "ballybet", "betparx": "ballybet", "elabet": "bet99", "jazzsports": "heritagesports"}
 CLE = ["match", "joueur", "marche", "ligne"]
 
 
@@ -28,13 +36,27 @@ def _norm(s) -> str:
     return "".join(c for c in str(s).lower() if c.isalnum())
 
 
+def vrai_site(book) -> bool:
+    n = _norm(book)
+    return n != "betr" and not any(x in n for x in FAUX_SITES)      # « betr » exact : BetRivers est un vrai site
+
+
+def _groupe(book) -> str:
+    n = _norm(book)
+    return COPIES.get(n, n)
+
+
 def comparer(sites: list[dict], site_choisi: str) -> dict:
-    """Moyenne de tous les sites, et moyenne des AUTRES sites (sans celui de la méthode actuelle)."""
+    """Moyenne des sites, et moyenne des AUTRES sites (sans celui de l'ancienne méthode)."""
     p = {}
     for s in sites or []:
-        if s.get("over") is not None:
-            p.setdefault(_norm(s["book"]), proba_site(s["over"], s.get("under")))
-    autres = [v for k, v in p.items() if k != _norm(site_choisi)]
+        if s.get("over") is not None and vrai_site(s["book"]):
+            p.setdefault(_groupe(s["book"]), proba_site(s["over"], s.get("under")))
+    if len(p) >= 3:
+        v = sorted(p.values()); k = len(v) // 2
+        med = v[k] if len(v) % 2 else (v[k - 1] + v[k]) / 2
+        p = {a: b for a, b in p.items() if abs(b - med) <= ECART_MAX}
+    autres = [v for k, v in p.items() if k != _groupe(site_choisi)]
     return {"p_moyenne": round(sum(p.values()) / len(p), 4) if p else None,
             "p_autres": round(sum(autres) / len(autres), 4) if autres else None, "n_sites": len(p)}
 
@@ -47,7 +69,7 @@ def tableau(cand: pd.DataFrame, jour: str) -> pd.DataFrame:
         sites = r["sites"] if isinstance(r["sites"], list) else []
         out.append({"jour": jour, "match": r["Match"], "joueur": r["joueur"], "marche": r["Marché"],
                     "ligne": float(r["point"]), "site_ref": r["site_ref"], "site_pari": r["Book"], "cote": int(r["Cote"]),
-                    "p_un_site": round(float(r["p_marche"]), 4), **comparer(sites, r["site_ref"]),
+                    "p_un_site": round(float(r["p_un_site"]), 4), **comparer(sites, r["site_ref"]),
                     "p_hist": round(float(r["p_hist"]), 4),
                     "sites": ";".join(f"{s['book']}:{s['over']}/{'' if s.get('under') is None else s['under']}"
                                       for s in sites)})
