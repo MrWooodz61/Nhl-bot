@@ -438,7 +438,7 @@ def page(cle: str, get_json, gh_lire, gh_ecrire, secret):
     if not cand.empty:
         cand["Edge"] = cand["p_bot"] * cand["Cote"].apply(cote_en_decimal) - 1
         cand["edge_min"] = ui.seuils_edge(cand, EDGE_MIN)
-        cand["Cote min."] = [proba_vers_us(min(0.999, p / (1 + e))) for p, e in zip(cand["p_bot"], cand["edge_min"])]
+        cand["Cote min."] = [proba_vers_us(min(0.999, p / (1 + ui.seuil_affiche(e)))) for p, e in zip(cand["p_bot"], cand["edge_min"])]
         cand["Jouable"] = [jouable(x, m) for x, m in zip(cand["Cote mon site"], cand["Cote min."])]
         cand["Note"] = ["edge trop beau, revérifier la cote" if e > EDGE_SUSPECT else "" for e in cand["Edge"]]
         cand["Sous-titre"] = cand["info"]

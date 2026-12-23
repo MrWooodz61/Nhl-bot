@@ -602,7 +602,7 @@ def proba_vers_us(p):
 
 
 def cote_min_us(p, edge_min):
-    return proba_vers_us(min(0.999, p / (1 + edge_min)))
+    return proba_vers_us(min(0.999, p / (1 + ui.seuil_affiche(edge_min))))
 
 
 def nom_court(nom: str) -> str:   # "Nick Suzuki" -> "n. suzuki" (format des boxscores LNH)
