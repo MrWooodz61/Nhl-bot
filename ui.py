@@ -638,10 +638,28 @@ def bilan_suivis(sv: pd.DataFrame) -> None:
                "et attends au moins 30 paris d'un type avant de conclure.")
 
 
+SUIVIS_MONTRES = 10      # cartes montrées d'abord dans chaque groupe ; les autres sont dans « Voir les … autres »
+
+
+def groupes_suivis(attente: pd.DataFrame) -> list[tuple[str, str, pd.DataFrame]]:
+    """[(titre, explication, paris à venir)] : les trois sortes de suivis, du plus grand avantage au plus petit."""
+    note = attente["note"].astype(str) if "note" in attente else pd.Series("", index=attente.index)
+    ordre = pd.to_numeric(attente["edge"], errors="coerce") if "edge" in attente else pd.Series(np.nan, index=attente.index)
+    att = attente.assign(_e=ordre).sort_values(["_e", "date"], ascending=[False, True], kind="stable").drop(columns="_e")
+    note = note.reindex(att.index)
+    plaf, aur = note == NOTE_PLAFOND, note == NOTE_AURAIT
+    return [("📏 Au-dessus du plafond", "Ils passent toutes les règles. Il ne restait juste plus de place dans la limite de "
+             "mise du jour ou du match.", att[plaf]),
+            ("🔒 Cote estimée", "L'avantage semblait bon, mais le bot n'avait pas la vraie cote bet365. Vérifie-la avant "
+             "de t'y fier.", att[aur]),
+            ("👀 Avantage trop petit", "Proches, mais ils ne passent pas les règles. C'est juste pour voir.",
+             att[~plaf & ~aur])]
+
+
 def page_suivis(bk: pd.DataFrame, icone: str) -> None:
-    """Onglet 👀 Suivis : les meilleurs paris que le bot n'a PAS choisis, pour voir s'ils auraient passé."""
-    bandeau("Les meilleurs paris que le bot n'a pas choisis (avantage un peu trop petit). "
-            "Pas misés, jamais comptés dans ta bankroll : c'est juste pour voir s'ils auraient passé.")
+    """Onglet 👀 Suivis (23 déc. : les paris à venir sont séparés en trois groupes, demande de Jérémy)."""
+    bandeau("Les paris que le bot n'a pas misés, en trois groupes. Ils ne comptent jamais dans ta bankroll. "
+            "Vérifie toujours la cote sur bet365.")
     if bk is None or bk.empty or "statut" not in bk:
         vide("Aucun pari suivi pour l'instant", "Ils apparaissent ici dès la prochaine analyse.")
         return
@@ -649,13 +667,23 @@ def page_suivis(bk: pd.DataFrame, icone: str) -> None:
     if sv.empty:
         vide("Aucun pari suivi pour l'instant", "Ils apparaissent ici dès la prochaine analyse.")
         return
-    bilan_suivis(sv)
     attente = sv[sv["statut"] == "Suivi"]
-    st.markdown(f"**À venir ({len(attente)})**")
+    st.markdown(f"### À venir ({len(attente)})")
     if attente.empty:
         st.caption("Aucun pour l'instant.")
-    for _, r in attente.sort_values("date").iterrows():
-        carte_resultat(r, icone)
+    for titre, explication_, d in groupes_suivis(attente) if len(attente) else []:
+        if d.empty:
+            continue
+        st.markdown(f"**{titre} ({len(d)})**")
+        st.caption(explication_)
+        for _, r in d.head(SUIVIS_MONTRES).iterrows():
+            carte_resultat(r, icone)
+        if len(d) > SUIVIS_MONTRES:
+            with st.expander(f"Voir les {len(d) - SUIVIS_MONTRES} autres"):
+                for _, r in d.iloc[SUIVIS_MONTRES:].iterrows():
+                    carte_resultat(r, icone)
+    st.markdown("### Bilan des suivis terminés")
+    bilan_suivis(sv)
     finis = sv[sv["statut"] != "Suivi"]
     if len(finis):
         st.markdown(f"**Réglés ({len(finis)})**")
@@ -1447,7 +1475,9 @@ def carte_resultat(r: pd.Series, icone: str):
         verdict = f'<span class="verdict info">↩ {e(statut.upper())} · 0 $</span>'
     elif statut.startswith("Suivi"):
         res = statut.split("·")[-1].strip() if "·" in statut else "en attente"
-        verdict = f'<span class="verdict info">👀 SUIVI (PAS MISÉ) · {e(res.upper())}</span>'
+        genre = {NOTE_PLAFOND: "📏 AU-DESSUS DU PLAFOND", NOTE_AURAIT: "🔒 COTE ESTIMÉE"}.get(
+            str(r.get("note") or ""), "👀 AVANTAGE TROP PETIT")
+        verdict = f'<span class="verdict info">{genre} · {e(res.upper())}</span>'
     elif statut == "Retiré":
         verdict = '<span class="verdict info">🚫 RETIRÉ · pas compté</span>'
     else:
@@ -1478,6 +1508,8 @@ def carte_resultat(r: pd.Series, icone: str):
         ligne_clv = (f'<div class="explic">Cote au choix {us(choix)} → finale {us(finale)} · '
                      f'<b style="color:{coul_}">CLV {v:+.1%}</b></div>')
     note_ = str(r.get("note") or "")
+    if note_ == NOTE_PLAFOND:
+        note_ = "bon pari, pas misé par le bot"
     if note_ and note_ != "nan":
         ligne_clv += f'<div class="explic">🔄 {e(note_)}</div>'
     st.markdown(f"""<div class="carte">
