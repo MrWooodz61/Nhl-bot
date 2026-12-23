@@ -27,57 +27,58 @@ def lire(chemin, **p):
         return r.json()
 
 
-def lignes_props(evts, marches, matchs, sport):
-    out = []
-    for ev in evts:
-        m = matchs.get(str(ev.get("fixtureId")), {})
-        for b in (ev.get("bookmakerOdds") or {}).values():
-            for mid, mk in (b.get("markets") or {}).items():
-                info = marches.get(str(mid), {})
-                noms = {str(o.get("outcomeId")): o.get("outcomeName") for o in info.get("outcomes", [])}
-                for oid, oc in (mk.get("outcomes") or {}).items():
-                    for pid, pl in (oc.get("players") or {}).items():
-                        if info and not (info.get("playerProp") or pl.get("playerName") or str(pid) != "0"):
-                            continue
-                        out.append({"sport": sport, "match": f"{m.get('participant2Name')} @ {m.get('participant1Name')}",
-                                    "debut": m.get("startTime"), "marche_id": mid, "type": info.get("marketType"),
-                                    "nom": info.get("marketName"), "periode": info.get("period"), "ligne": info.get("handicap"),
-                                    "prop": info.get("playerProp"), "issue": noms.get(str(oid)), "etiquette": pl.get("bookmakerOutcomeId"),
-                                    "joueur": pl.get("playerName"), "prix": pl.get("price"), "actif": pl.get("active"),
-                                    "marche_actif": mk.get("marketActive"), "suspendu": b.get("suspended"),
-                                    "change": pl.get("changedAt")})
-    return out
+HEURES = {"17h05": "17:05:00", "17h41": "17:41:08", "18h05": "18:05:23", "fin": "23:59:59"}
 
 
 def main():
     if not CLE:
         sys.exit("Secret ODDSPAPI_KEY absent")
-    sports = [s for s in os.environ.get("SPORTS_ETUDE", "NBA,LNH").split(",") if s in LIGUES]
+    et = ZoneInfo("America/Toronto")
+    t = lambda x: datetime.fromisoformat(str(x).replace("Z", "+00:00")).astimezone(et)
     marches = {str(m["marketId"]): m for m in lire("markets")}
-    tout = []
-    for sport in sports:
+    out = []
+    for sport, maxi in (("NBA", 5), ("LNH", 3)):
         sid, mot = LIGUES[sport]
         time.sleep(1.5)
-        nom = lambda t: f"{t.get('tournamentSlug', '')} {t.get('tournamentName', '')}".lower()
-        ligues = [t for t in lire("tournaments", sportId=sid)
-                  if mot in nom(t).split() or nom(t).startswith(mot) or f" {mot}" in nom(t)]      # comme dans l'app
-        if not ligues:
-            sys.exit(f"{sport} : ligue introuvable")
-        lid = ligues[0]["tournamentId"]
+        nom = lambda x: f"{x.get('tournamentSlug', '')} {x.get('tournamentName', '')}".lower()
+        lid = next(x["tournamentId"] for x in lire("tournaments", sportId=sid)
+                   if mot in nom(x).split() or nom(x).startswith(mot) or f" {mot}" in nom(x))
         time.sleep(1.5)
-        matchs = {str(f["fixtureId"]): f for f in lire("fixtures", tournamentId=lid, statusId=0)}
-        time.sleep(1.5)
-        d = lire("odds-by-tournaments", tournamentIds=lid, bookmakers="bet365")
-        tout += lignes_props(d if isinstance(d, list) else d.get("data", [d]), marches, matchs, sport)
-    lu = datetime.now(ZoneInfo("America/Toronto")).isoformat(timespec="seconds")
-    with open("etude_bet365.csv", "w", newline="", encoding="utf-8") as f:
-        w = csv.DictWriter(f, ["lu_le"] + (list(tout[0]) if tout else ["vide"]))
+        # « from » est un mot réservé en Python
+        fx = lire("fixtures", **{"tournamentId": lid, "statusId": 2, "from": "2026-12-21T12:00:00Z"})
+        fx = sorted(fx, key=lambda f: str(f.get("startTime")), reverse=True)
+        print(sport, len(fx), "matchs finis")
+        for f in fx[:maxi]:
+            time.sleep(4)
+            d = lire("historical-odds", fixtureId=f["fixtureId"], bookmakers="bet365")
+            debut = t(f["startTime"])
+            for mid, mk in (((d.get("bookmakers") or {}).get("bet365") or {}).get("markets") or {}).items():
+                info = marches.get(str(mid), {})
+                noms = {str(o.get("outcomeId")): o.get("outcomeName") for o in info.get("outcomes", [])}
+                for oid, oc in (mk.get("outcomes") or {}).items():
+                    for pid, hist in (oc.get("players") or {}).items():
+                        if info and not info.get("playerProp"):
+                            continue
+                        hist = sorted((h for h in hist if h.get("createdAt")), key=lambda h: h["createdAt"])
+                        if not hist:
+                            continue
+                        r = {"sport": sport, "match": f"{f.get('participant2Name')} @ {f.get('participant1Name')}",
+                             "debut": debut.isoformat(), "marche_id": mid, "type": info.get("marketType"), "periode": info.get("period"),
+                             "ligne": info.get("handicap"), "issue": noms.get(str(oid)), "joueur_id": pid,
+                             "premier": t(hist[0]["createdAt"]).isoformat(timespec="seconds"), "n": len(hist)}
+                        for k, h in HEURES.items():
+                            av = [x for x in hist if t(x["createdAt"]) <= datetime.fromisoformat(f"{debut.date()}T{h}").replace(tzinfo=et)]
+                            r[f"prix_{k}"] = av[-1].get("price") if av else None
+                            r[f"actif_{k}"] = av[-1].get("active") if av else None
+                            r[f"change_{k}"] = t(av[-1]["createdAt"]).isoformat(timespec="seconds") if av else None
+                        r["suite"] = " ".join(f"{t(x['createdAt']):%d-%H:%M:%S}={x.get('price')}{'' if x.get('active') is not False else 'X'}"
+                                              for x in hist[-25:]) if "3pointers" in str(info.get("marketType")) else ""
+                        out.append(r)
+    with open("etude_bet365_histo.csv", "w", newline="", encoding="utf-8") as fh:
+        w = csv.DictWriter(fh, list(out[0]) if out else ["vide"])
         w.writeheader()
-        w.writerows({"lu_le": lu, **x} for x in tout)
-    for k, n in collections.Counter((x["sport"], x["type"], x["periode"], "N+" if str(x["issue"]).endswith("+") else x["issue"])
-                                    for x in tout).most_common(80):
-        print(n, k)
-    print("requetes", N, "lignes", len(tout))
+        w.writerows(out)
+    print("requetes", N, "lignes", len(out))
 
 
 if __name__ == "__main__":
