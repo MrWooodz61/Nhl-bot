@@ -3,6 +3,7 @@
 Plan gratuit = 250 requêtes PAR MOIS. Ce module ne fait rien tout seul : il est appelé seulement
 quand tu appuies sur le bouton de test (4 requêtes la 1re fois, puis 1 par test grâce à la mémoire).
 """
+import functools
 import time
 
 import requests
@@ -433,6 +434,7 @@ _PROPS = {"player_points": ["points"], "player_rebounds": ["rebounds"], "player_
 MATCH_COMPLET = ("", "result", "fulltime", "fulltime+overtime")
 
 
+@functools.lru_cache(maxsize=20_000)      # 23 déc. : 15 matchs NBA = des millions de comparaisons des mêmes noms
 def _nom_normal(nom: str) -> list[str]:
     """« Stolarz, Anthony » -> [anthony, stolarz]."""
     nom = str(nom)
@@ -457,13 +459,17 @@ def cote_prop(lst: list[dict], nom_dom: str, nom_vis: str, joueur: str, marche: 
     ev = _match(lst, nom_dom, nom_vis, jour)
     if not mots or not ev:
         return None
+    types = {f"{debut}-{m}" for debut in ("players", "playertotals") for m in mots}
     for l in ev["lignes"]:
-        if not l["prop"] or not l["joueur"] or not _meme_joueur(l["joueur"], joueur):
+        if not l["prop"] or not l["joueur"]:
+            continue
+        t = l["type"].replace("_", "-").lower()
+        # 23 déc. : la stat d'abord (rapide), le nom du joueur ensuite (lent)
+        if t not in types or not _meme_joueur(l["joueur"], joueur):
             continue
         # 22 déc. : bet365 offre aussi des props d'un seul quart (« 10+ points » à 21,00). Match complet seulement.
         if str(l.get("periode") or "").lower() not in MATCH_COMPLET:
             continue
-        t = l["type"].replace("_", "-").lower()
         issue = str(l["issue"]).strip()
         if any(t == f"players-{m}" for m in mots):
             if issue.endswith("+") and issue[:-1].isdigit():       # « 3+ » = plus de 2.5

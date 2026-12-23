@@ -103,15 +103,18 @@ def nettoyer_cotes(df: pd.DataFrame, cles: list[str], cols=("cote",)) -> pd.Data
     """Retire les sites ignorés et les cotes aberrantes (souvent périmées) qui créent de faux « edge trop beau »."""
     if df is None or df.empty or "book" not in df:
         return df
-    df = df[~df["book"].astype(str).str.lower().apply(lambda b: any(x in b for x in SITES_IGNORES))].copy()
+    # 23 déc. : même résultat, mais calculé en bloc (15 matchs NBA = des centaines de milliers de cotes)
+    ignores = {b for b in df["book"].astype(str).unique() if any(x in b.lower() for x in SITES_IGNORES)}
+    df = df[~df["book"].astype(str).isin(ignores)].copy()
     if df.empty:
         return df
-    imp = lambda c: (-c / (-c + 100)) if c < 0 else 100 / (c + 100)
     cles = [k for k in cles if k in df]
+    groupe = df.groupby([df[k].astype(str) for k in cles], sort=False).ngroup()
     for col in cols:
-        p = df[col].apply(lambda c: imp(float(c)) if pd.notna(c) else np.nan)
-        med = p.groupby([df[k].astype(str) for k in cles]).transform("median")
-        n = p.groupby([df[k].astype(str) for k in cles]).transform("count")
+        c = pd.to_numeric(df[col]).astype(float)
+        p = pd.Series(np.where(c < 0, -c / (-c + 100), 100 / (c + 100)), index=df.index).where(c.notna())
+        g = p.groupby(groupe)
+        med, n = g.transform("median"), g.transform("count")
         df.loc[(n >= 3) & ((p - med).abs() > ECART_MAX), col] = np.nan
     return df.dropna(subset=list(cols), how="all")
 
@@ -173,6 +176,12 @@ def seuils_edge(cand: pd.DataFrame, base) -> pd.Series:
     if "type" in cand:
         estimee = estimee & (cand["type"].astype(str) == "prop")
     return b + np.where(estimee, EXTRA_ESTIMEE, 0.0)
+
+
+def seuil_affiche(edge_min: float) -> float:
+    """Avantage minimum pour la « cote minimum » de la carte. En mode strict, une cote estimée reçoit +100 % pour ne
+    jamais être misée : ce n'est pas un vrai seuil (23 déc. : la carte disait 4,13 au lieu de 2,10)."""
+    return edge_min - 1.0 if edge_min >= 1.0 else edge_min
 
 
 _CHRONO = {"t": None, "nom": None}
@@ -466,22 +475,28 @@ def ligne_principale(gm: pd.DataFrame, dom: str | None = None) -> dict:
     """{marché: ligne principale} pour un match. PropLine mélange parfois, sous « totals », le total du
     match, les totaux d'équipe et des lignes alternatives (ex. « Plus de 4.5 » à +336 en LNH).
     La ligne principale = celle offerte des deux côtés par le plus de sites ; à égalité, la plus proche de 50/50."""
+    # 23 déc. : un seul passage sur les cotes, au lieu d'un filtre pandas par site et par ligne (très lent en NBA)
+    vus: dict = {}                      # marché -> ligne -> site -> {côté: première cote}
+    for marche, pa, b, sel, c in zip(gm["marche"], cle_ligne(gm, dom), gm["book"], gm["sel"], gm["cote"]):
+        if any(pd.isna(x) for x in (marche, pa, b, sel)):
+            continue
+        d = vus.setdefault(marche, {}).setdefault(pa, {}).setdefault(b, {})
+        if sel not in d or (pd.isna(d[sel]) and not pd.isna(c)):
+            d[sel] = c
     out = {}
-    g = gm.assign(pa=cle_ligne(gm, dom))
-    for marche, gmk in g.groupby("marche"):
+    for marche in sorted(vus):
         meilleur = None
-        for pa, gp in gmk.groupby("pa"):
-            deux = gp.groupby("book")["sel"].nunique()
-            books = list(deux[deux == 2].index)
-            if not books:
-                continue
+        for pa in sorted(vus[marche]):
             ecarts = []
-            for b in books:
-                gb = gp[gp["book"] == b]
-                c = [float(x) for x in gb.groupby("sel")["cote"].first()]
-                p = [(-x / (-x + 100)) if x < 0 else 100 / (x + 100) for x in c]
+            for b in sorted(vus[marche][pa]):
+                d = vus[marche][pa][b]
+                if len(d) != 2:
+                    continue
+                p = [(-x / (-x + 100)) if x < 0 else 100 / (x + 100) for x in (float(d[k]) for k in sorted(d))]
                 ecarts.append(abs(p[0] / sum(p) - 0.5))
-            cle = (len(books), -float(np.mean(ecarts)))
+            if not ecarts:
+                continue
+            cle = (len(ecarts), -float(np.mean(ecarts)))
             if meilleur is None or cle > meilleur[0]:
                 meilleur = (cle, pa)
         if meilleur is not None:
@@ -496,16 +511,27 @@ def lignes_principales_props(cp: pd.DataFrame) -> set:
     if cp is None or cp.empty:
         return garde
     imp = lambda x: (-x / (-x + 100)) if x < 0 else 100 / (x + 100)
-    for (m, mk, j), g in cp.groupby(["match", "marche", "joueur"]):
+    vus: dict = {}                      # 23 déc. : un seul passage (même résultat, beaucoup plus rapide)
+    for m, mk, j, pt, b, a, z in zip(cp["match"], cp["marche"], cp["joueur"], cp["point"], cp["book"], cp["plus"], cp["moins"]):
+        if any(pd.isna(x) for x in (m, mk, j)):
+            continue
+        d = vus.setdefault((m, mk, j), {})
+        if pd.isna(pt):
+            continue
+        sites, sites2, ecarts = d.setdefault(pt, (set(), set(), []))
+        if not pd.isna(b):
+            sites.add(b)
+        if not pd.isna(a) and not pd.isna(z):
+            if not pd.isna(b):
+                sites2.add(b)
+            pa, pz = imp(float(a)), imp(float(z))
+            ecarts.append(abs(pa / (pa + pz) - 0.5))
+    for (m, mk, j), lignes in vus.items():
         meilleur = None
-        for pt, gp in g.groupby("point"):
-            deux = gp[gp["plus"].notna() & gp["moins"].notna()]
-            if len(deux):
-                ec = float(np.mean([abs(imp(float(a)) / (imp(float(a)) + imp(float(b))) - 0.5)
-                                    for a, b in zip(deux["plus"], deux["moins"])]))
-                cle = (1, deux["book"].nunique(), -ec)
-            else:
-                cle = (0, gp["book"].nunique(), 0.0)      # marché à un seul côté (ex. touché) : le plus offert
+        for pt in sorted(lignes):
+            sites, sites2, ecarts = lignes[pt]
+            # marché à un seul côté (ex. touché) : la ligne la plus offerte
+            cle = (1, len(sites2), -float(np.mean(ecarts))) if ecarts else (0, len(sites), 0.0)
             if meilleur is None or cle > meilleur[0]:
                 meilleur = (cle, pt)
         if meilleur is not None:
