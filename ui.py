@@ -847,10 +847,12 @@ def matchs_plat(cand: pd.DataFrame, top: pd.DataFrame, entetes: dict | None, heu
     return pd.DataFrame(rows)
 
 
-def afficher_matchs(plat: pd.DataFrame) -> None:
+def afficher_matchs(plat: pd.DataFrame, sport: str | None = None) -> None:
+    import fiches
     for m, g in plat.groupby("match", sort=False):
         h = str(g["heure"].iloc[0] or "")
-        st.markdown(f"**{m}**" + (f" · {h}" if h and h != "nan" else ""))
+        st.markdown(f"<b>{fiches.match_html(sport, m)}</b>" + (f" · {html.escape(h)}" if h and h != "nan" else ""),
+                    unsafe_allow_html=True)
         e = str(g["entete"].iloc[0] or "")
         if e and e != "nan":
             st.caption(e)
@@ -888,7 +890,7 @@ def onglet_matchs(cand: pd.DataFrame, top: pd.DataFrame, entetes: dict | None = 
     if plat.empty:
         vide("Pas de cotes de match", "Les cotes ne sont pas encore sorties, ou les matchs ont commencé.")
         return
-    afficher_matchs(plat)
+    afficher_matchs(plat, next((x for x in ("NBA", "NFL", "LNH") if x.lower() in str(fichier or "").lower()), None))
     st.caption((f"Analyse du robot de {maj}. " if maj else "") +
                "Chances du bot = mélange du marché et du modèle. Avantage = chances × cote − 1. "
                "Une cote « estimée » n'est pas une vraie cote bet365 : le bot ne mise pas dessus.")
@@ -1407,12 +1409,14 @@ def carte_pick(r: pd.Series, mon_site: str | None, quand: str, icone: str, atten
     else:
         ligne_mise = (f'<div class="pied"><span>Mise conseillée</span>'
                       f'<span><b>{fmt_u(u)}</b> ({u * VALEUR_UNITE:.0f} $)</span></div>')
+    import fiches                      # 23 déc. : logos et rôle du joueur (affichage seulement)
+    sp_ = fiches.sport_de(icone, r)
     st.markdown(f"""<div class="carte{' attenue' if attenue else ''}">
-<div class="bande"><span>{icone} <b>{e(r["Match"])}</b></span><span>{e(quand)}</span></div>
+<div class="bande"><span>{icone} <b>{fiches.match_html(sp_, r["Match"])}</b></span><span>{e(quand)}</span></div>
 <div class="corps">
 {verdict}
-<div class="pari">{e(titre)}</div>
-<div class="explic">{e(sous_titre)}</div>
+<div class="pari">{fiches.logo_pari(sp_, r)}{e(titre)}</div>
+<div class="explic">{e(sous_titre)}</div>{fiches.role_html(sp_, r)}
 <div class="cotes">
   {btn_site}
   <div class="btn"><div class="lbl">Minimum à accepter</div><div class="val">{us(r["Cote min."])}</div></div>
@@ -1512,11 +1516,14 @@ def carte_resultat(r: pd.Series, icone: str):
         note_ = "bon pari, pas misé par le bot"
     if note_ and note_ != "nan":
         ligne_clv += f'<div class="explic">🔄 {e(note_)}</div>'
+    import fiches                      # 23 déc. : logos et rôle du joueur (affichage seulement)
+    sp_ = fiches.sport_de(icone, r)
+    role = fiches.role_html(sp_, r) if statut in ("En attente", "Suivi") else ""     # le rôle d'aujourd'hui, pas d'un vieux pari
     st.markdown(f"""<div class="carte">
-<div class="bande"><span>{icone} <b>{e(r.get("match", ""))}</b></span><span>{e(r.get("date", ""))}</span></div>
+<div class="bande"><span>{icone} <b>{fiches.match_html(sp_, r.get("match", ""))}</b></span><span>{e(r.get("date", ""))}</span></div>
 <div class="corps">{verdict}
 <div class="explic"><b>{e(libelle)}</b></div>
-<div class="pari">{e(titre)}</div>
+<div class="pari">{fiches.logo_pari(sp_, r)}{e(titre)}</div>{role}
 <div class="explic">{e(sous_titre)} · cote {us(r.get("cote"))} · mise {float(r.get("mise", 0) or 0) / VALEUR_UNITE:g} u ({float(r.get("mise", 0) or 0):.0f} $)</div>
 {ligne_clv}
 </div></div>""", unsafe_allow_html=True)
