@@ -929,6 +929,9 @@ def page(cle: str, get_json, gh_lire, gh_ecrire, secret, sp: str = "NFL"):
                 if ch_bc and secret("GITHUB_TOKEN") is not None:
                     gh_ecrire(bonnes.FICHIERS[sp], bc, sha_bc)
                 bonnes.page(bc, aujourdhui.isoformat(), sp)
+                if not parallele.lecture_seule() and not a_venir.empty and secret("GITHUB_TOKEN") is not None:
+                    import formes          # 24 déc. : garde 20 matchs par équipe pour la ligne « 📊 Passé x de ses 20 derniers »
+                    formes.completer(sp, set(a_venir["dom"]) | set(a_venir["vis"]), saison, nbp, get_json, en_parallele)
             except Exception as err:
                 print(f"[bonnes chances] {type(err).__name__} : {err}", flush=True)
                 st.warning("L'onglet « Bonnes chances » a rencontré une erreur. Fais une capture et envoie-la à Claude.")

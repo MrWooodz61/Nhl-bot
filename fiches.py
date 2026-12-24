@@ -19,6 +19,7 @@ LOGO_ESPN = "https://a.espncdn.com/combiner/i?img=/i/teamlogos/{ligue}/500-dark/
 LOGO_LNH = "https://assets.nhle.com/logos/nhl/svg/{eq}_dark.svg"
 ICONES = {"🏀": "NBA", "🏈": "NFL", "🏒": "LNH"}          # UFC : pas d'équipes, donc pas de logo
 CACHES = {"NBA": "cache_joueurs_nba.csv", "NFL": "cache_joueurs_nfl.csv", "LNH": "cache_an_lnh.csv"}
+STATS = {"PTS", "REB", "AST", "3PT", "PASS_YDS", "RUSH_YDS", "REC_YDS", "REC", "TD"}
 NB_MATCHS, MIN_MATCHS = 10, 3
 _MEM: dict = {}                    # {sport: (heure, fiches)} : relu une fois par heure (5 min si la lecture a raté)
 
@@ -85,7 +86,9 @@ def calculer(sport: str, feuilles: pd.DataFrame, saison: pd.DataFrame | None = N
     out: dict = {}
     for (k, eq), h in f.sort_values("_t", kind="stable").groupby(["_cle", "equipe"], sort=False):
         # NBA : les minutes comptent tous ses derniers matchs avec CETTE équipe
-        out.setdefault(k, []).append({"equipe": str(eq), **(_role_nba(h) if sport == "NBA" else {})})
+        # 24 déc. : ses 20 derniers matchs par stat, du plus ancien au plus récent (voir formes.py)
+        vals = {} if sport == "LNH" else {c: pd.to_numeric(h[c], errors="coerce").tail(20).tolist() for c in h.columns if c in STATS}
+        out.setdefault(k, []).append({"equipe": str(eq), "vals": vals, **(_role_nba(h) if sport == "NBA" else {})})
     return out
 
 
@@ -96,7 +99,7 @@ def _fiches(sport: str) -> dict:
     try:
         import memoire
         f, _ = memoire.lire(CACHES[sport])
-        s = memoire.lire("cache_saison_nba.csv")[0] if sport == "NBA" else None
+        s = memoire.lire(f"cache_saison_{sport.lower()}.csv")[0] if sport in ("NBA", "NFL") else None
         d = calculer(sport, f, s)
     except Exception as err:           # l'affichage ne doit jamais faire planter la page
         print(f"[fiches] {sport} : {err}", flush=True)
