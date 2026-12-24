@@ -19,9 +19,9 @@ LIMITE_MOIS = 250
 
 
 def _mois() -> str:
-    from datetime import datetime
-    from zoneinfo import ZoneInfo
-    return datetime.now(ZoneInfo("America/Toronto")).strftime("%Y-%m")
+    """Mois en heure UTC : le forfait gratuit recommence le 1er du mois à minuit UTC (19 h la veille ici)."""
+    from datetime import datetime, timezone
+    return datetime.now(timezone.utc).strftime("%Y-%m")
 
 
 _CACHE_COMPTE: dict = {}
@@ -49,22 +49,82 @@ def _lire_compte() -> int:
         return 0
 
 
+def _entier(x, defaut=None):
+    try:
+        return int(float(x))
+    except (TypeError, ValueError, OverflowError):
+        return defaut
+
+
+def _ligne_du_mois(df, mois: str) -> dict:
+    if df is None or df.empty or "mois" not in df:
+        return {}
+    d = df[df["mois"].astype(str) == mois]
+    return d.iloc[0].to_dict() if len(d) else {}
+
+
+def _sauver_compte(df, sha, mois: str, total: int, base: int, reel) -> None:
+    import memoire
+    import pandas as pd
+    autres = df[df["mois"].astype(str) != mois] if not df.empty and "mois" in df else pd.DataFrame()
+    neuf = pd.concat([autres, pd.DataFrame([{"mois": mois, "requetes": int(total), "base": int(base), "reel": reel}])],
+                     ignore_index=True)
+    memoire.ecrire(FICHIER_COMPTEUR, neuf, sha)
+    _CACHE_COMPTE[mois] = (int(total), time.time())
+
+
 def _compter(n: int = 1, fixer: int | None = None) -> None:
     try:
         import memoire
-        import pandas as pd
         df, sha = memoire.lire(FICHIER_COMPTEUR)
         mois = _mois()
-        avant = 0
-        if not df.empty and "mois" in df and (df["mois"].astype(str) == mois).any():
-            avant = int(df.loc[df["mois"].astype(str) == mois, "requetes"].iloc[0])
-        autres = df[df["mois"].astype(str) != mois] if not df.empty and "mois" in df else pd.DataFrame()
-        total = fixer if fixer is not None else avant + n
-        neuf = pd.concat([autres, pd.DataFrame([{"mois": mois, "requetes": total}])], ignore_index=True)
-        memoire.ecrire(FICHIER_COMPTEUR, neuf, sha)
-        _CACHE_COMPTE[mois] = (int(total), time.time())
+        l = _ligne_du_mois(df, mois)
+        base, reel = _entier(l.get("base"), 0), _entier(l.get("reel"))
+        total = fixer if fixer is not None else _entier(l.get("requetes"), 0) + n
+        _sauver_compte(df, sha, mois, total, base, None if reel is None else reel + n)
     except Exception as err:
-        print(f"[oddspapi] compteur pas sauvegardé : {err}", flush=True)
+        print(f"[oddspapi] compteur pas sauvegardé : {type(err).__name__}", flush=True)
+
+
+_RECALE = {"t": 0.0}
+RECALER_S = 10 * 60
+
+
+def _recaler(cle: str) -> None:
+    """24 déc. : notre compteur disait 73, le vrai compte était 133. On lit donc le vrai chiffre chez OddsPapi (« account »,
+    gratuit : ne compte pas dans les 250), au plus aux 10 minutes. Si la lecture rate, on garde notre compteur.
+    « base » : si leur total ne repart pas à zéro au changement de mois, on compte à partir du total de ce moment-là."""
+    if time.time() - _RECALE["t"] < RECALER_S:
+        return
+    _RECALE["t"] = time.time()
+    try:
+        r = requests.get(f"{BASE}/account", params={"apiKey": cle}, timeout=15)
+        subs = (r.json() or {}).get("subscriptions") or [] if r.status_code == 200 else []
+        subs = [x for x in subs if x.get("is_active") is not False] or subs
+        reel = _entier(subs[0].get("request_count")) if subs else None
+        if reel is None or reel < 0:
+            print(f"[oddspapi] vrai compte illisible (réponse {r.status_code}) : on garde notre compteur", flush=True)
+            return
+        import memoire
+        df, sha = memoire.lire(FICHIER_COMPTEUR)
+        mois = _mois()
+        l = _ligne_du_mois(df, mois)
+        if _entier(l.get("reel")) is not None:
+            base = _entier(l.get("base"), 0)
+        else:                           # premier recalage du mois
+            avant = df[df["mois"].astype(str) != mois] if not df.empty and {"mois", "reel"} <= set(df.columns) else df.iloc[0:0]
+            dernier = _entier(avant["reel"].iloc[-1]) if len(avant) else None
+            base = reel if dernier is not None and reel >= dernier > 0 else 0
+        if reel < base:
+            base = 0
+        total = reel - base
+        if not l or _entier(l.get("requetes")) != total or _entier(l.get("reel")) != reel:
+            print(f"[oddspapi] compteur recalé : {_entier(l.get('requetes'), 0)} -> {total} (vrai compte)", flush=True)
+            _sauver_compte(df, sha, mois, total, base, reel)
+        else:
+            _CACHE_COMPTE[mois] = (total, time.time())
+    except Exception as err:            # jamais le texte de l'erreur : il contient l'adresse avec la clé
+        print(f"[oddspapi] vrai compte pas lu : {type(err).__name__}", flush=True)
 
 
 def _get(chemin: str, cle: str, **params):
@@ -81,7 +141,8 @@ def _get(chemin: str, cle: str, **params):
         except ValueError:
             _compter(1)
         texte = r.text[:300].lower()
-        if r.status_code in (401, 402, 403, 429) and any(m in texte for m in ("limit", "quota", "exceed", "plan")):
+        trop_vite = r.status_code == 429 and any(m in texte for m in ("rate_limit", "rate limit"))   # pas le forfait du mois
+        if r.status_code in (401, 402, 403, 429) and not trop_vite and any(m in texte for m in ("limit", "quota", "exceed", "plan")):
             _compter(fixer=LIMITE_MOIS)      # forfait du mois épuisé : on n'essaie plus avant le mois prochain
             raise RuntimeError("forfait OddsPapi du mois épuisé")
         if r.status_code == 429 and essai == 0:
@@ -310,12 +371,13 @@ def gagnants(cle: str | None, sport: str, site: str = "bet365", prochain=None) -
             return []
     except Exception:
         pass
-    if utilisees_ce_mois() >= (LIMITE_PINNACLE if site == "pinnacle" else LIMITE_MOIS - 5):
-        return []
     maintenant = _dt.now(_ZI("America/Toronto"))
     matin = lecture_du_matin(maintenant, prochain)
     if maintenant.hour < 12 and not matin:
         return []          # pas de lecture avant midi (cotes plus stables), sauf pour un match de midi ou avant
+    _recaler(cle)
+    if utilisees_ce_mois() >= (LIMITE_PINNACLE if site == "pinnacle" else LIMITE_MOIS - 5):
+        return []
     periode = f"{maintenant.date()}-matin{prochain:%H%M}" if matin else periode_lecture(maintenant, site)
     if _ECHECS.get((sport, periode, site)):
         return []

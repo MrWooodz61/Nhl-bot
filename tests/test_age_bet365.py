@@ -32,6 +32,7 @@ def api(monkeypatch):
     monkeypatch.setattr(oddspapi, "_marches", lambda c: {})
     monkeypatch.setattr(oddspapi, "_matchs", lambda *a: {"1": ("A @ B", "B", "A", "2026-12-23T00:00:00Z")})
     monkeypatch.setattr(oddspapi, "utilisees_ce_mois", lambda: 58)
+    monkeypatch.setattr(oddspapi, "_recaler", lambda cle: None)
     oddspapi._ECHECS.clear(); oddspapi._gagnants.clear()
     yield etat
     oddspapi._gagnants.clear()
