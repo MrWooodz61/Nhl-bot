@@ -273,6 +273,27 @@ def cartes_differees(top: pd.DataFrame, mon_site, col_quand: str, icone: str) ->
     _DIFFEREES[_session()] = (st.container(), top, mon_site, col_quand, icone)
 
 
+def figer(garder: pd.DataFrame, ouv: pd.DataFrame) -> pd.DataFrame:
+    """24 déc. (accord de Jérémy) : la carte d'un pari déjà pris garde les chiffres du moment où le bot a misé. Avant, elle était
+    recalculée après coup (souvent avec l'ancienne méthode) et disait « pas de mise » pour un pari pourtant bon. Affichage seulement."""
+    pris = {(str(r["match"]), str(r["selection"])): r for _, r in ouv.iterrows()}
+    out = []
+    for _, r in garder.iterrows():
+        r, b = r.copy(), pris[(str(r["Match"]), str(r["Sélection"]))]
+        notes = [n for n in str(r.get("Note") or "").split(" · ") if n and n != "nan"]
+        # « pas de mise : … » parle de MAINTENANT, pas du moment où le pari a été pris
+        r["Note"] = " · ".join(n for n in notes if not n.startswith("pas de mise"))
+        r["pris_a"], r["Cote"] = str(b.get("ajoute_le") or "")[11:16], b["cote"]
+        for col, de in (("p_bot", "p_bot"), ("p_marche", "p_marche"), ("Edge", "edge")):
+            if pd.notna(b.get(de)):
+                r[col] = float(b[de])
+        r["juge"] = "pinnacle" if str(b.get("methode") or "") in ("pinnacle", "les deux") else ""
+        seuil = seuil_affiche(float(r["edge_min"])) if pd.notna(r.get("edge_min")) else 0.03
+        r["Cote min."] = _dec_vers_us((1 + seuil) / float(r["p_bot"])) if float(r["p_bot"]) > 0 else r.get("Cote min.")
+        out.append(r)
+    return pd.DataFrame(out)
+
+
 def afficher_cartes_differees(bk: pd.DataFrame, cand: pd.DataFrame | None = None) -> None:
     d = _DIFFEREES.pop(_session(), None)
     if d is None:
@@ -289,9 +310,7 @@ def afficher_cartes_differees(bk: pd.DataFrame, cand: pd.DataFrame | None = None
         garder = cand[[(str(m), str(s)) in deja and (str(m), str(s)) not in dans_top
                        for m, s in zip(cand["Match"], cand["Sélection"])]]
         if len(garder):
-            garder = garder.assign(Note=[(str(n) + " · toujours dans ta bankroll (avantage un peu plus bas)").strip(" ·")
-                                         for n in garder.get("Note", pd.Series("", index=garder.index)).fillna("")])
-            top = pd.concat([top, garder], ignore_index=True)
+            top = pd.concat([top, figer(garder, ouv)], ignore_index=True)
     # Paris déjà pris par le robot qui ne sont pas dans l'analyse affichée (ex. cotes pas encore rechargées) :
     # on les montre quand même, pour que tu voies TOUS tes paris en cours
     restants = pd.DataFrame()
@@ -1491,7 +1510,10 @@ def carte_pick(r: pd.Series, mon_site: str | None, quand: str, icone: str, atten
     if str(r.get("Sous-titre") or "").strip() and str(r.get("Sous-titre")) != "nan":
         sous_titre = r["Sous-titre"]
     import parallele
-    if attenue:
+    pris = str(r.get("pris_a") or "") not in ("", "nan")
+    if pris:
+        verdict = f'<span class="verdict info">📌 DÉJÀ PRIS À {e(r["pris_a"]).replace(":", " H ")}</span>'
+    elif attenue:
         verdict = '<span class="verdict info">PROCHE, MAIS NON</span>'
     elif parallele.cotes_vieilles():
         verdict = '<span class="verdict info">⏳ COTES À METTRE À JOUR · ATTENDS</span>'
@@ -1521,14 +1543,19 @@ def carte_pick(r: pd.Series, mon_site: str | None, quand: str, icone: str, atten
         ligne_mise = ('<div class="pied"><span>Mise conseillée</span>'
                       '<span><b>0</b> · plafond atteint : suivi seulement</span></div>')
     else:
-        ligne_mise = (f'<div class="pied"><span>Mise conseillée</span>'
+        ligne_mise = (f'<div class="pied"><span>LBL_MISE</span>'
                       f'<span><b>{fmt_u(u)}</b> ({u * VALEUR_UNITE:.0f} $)</span></div>')
     import fiches                      # 23 déc. : logos et rôle du joueur (affichage seulement)
+    if pris:
+        btn_site = ""
+    lbl_cote = "Cote prise" if pris else f"Meilleure · {e(r['Book'])}"
+    lbl_mise = "Mise du bot" if pris else "Mise conseillée"
     import formes                      # 24 déc. : ses 10 et 20 derniers matchs (affichage seulement)
     sp_ = fiches.sport_de(icone, r)
     forme_ = formes.html_(sp_, r)
     if forme_:                         # sinon la carte dirait deux fois la même chose
         sous_titre = re.sub(r" · \d+/\d+ matchs au-dessus$", "", str(sous_titre))
+    ligne_mise = ligne_mise.replace("LBL_MISE", lbl_mise)
     st.markdown(f"""<div class="carte{' attenue' if attenue else ''}">
 <div class="bande"><span>{icone} <b>{fiches.match_html(sp_, r["Match"])}</b></span><span>{e(quand)}</span></div>
 <div class="corps">
@@ -1538,7 +1565,7 @@ def carte_pick(r: pd.Series, mon_site: str | None, quand: str, icone: str, atten
 <div class="cotes">
   {btn_site}
   <div class="btn"><div class="lbl">Minimum à accepter</div><div class="val">{us(r["Cote min."])}</div></div>
-  <div class="btn"><div class="lbl">Meilleure · {e(r["Book"])}</div><div class="val">{us(r["Cote"])}</div></div>
+  <div class="btn"><div class="lbl">{lbl_cote}</div><div class="val">{us(r["Cote"])}</div></div>
 </div>
 <div class="pied"><span>Chances : {"Pinnacle" if r.get("juge") == "pinnacle" else "bot"} {float(r["p_bot"]):.0%} · marché {float(r["p_marche"]):.0%}</span>
 <span>Avantage <b>{float(r["Edge"]):+.1%}</b></span></div>
