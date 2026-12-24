@@ -274,6 +274,35 @@ def noter_numeros(sport: str, evts: list) -> int:
         return 0
 
 
+FICHIER_MATCHS = "cache_matchs_oddspapi.csv"
+
+
+def noter_matchs(sport: str, matchs: dict) -> int:
+    """24 déc. : note le numéro OddsPapi de chaque match vu dans une lecture déjà faite (aucune requête de plus). Sert à comparer
+    chaque pari à la dernière cote de Pinnacle (cloture.py). Un match déplacé est remis à jour. Ne fait jamais planter la lecture."""
+    try:
+        import memoire
+        import pandas as pd
+        cols = ["sport", "fixture", "dom", "vis", "debut"]
+        vus = {str(i): [sport, str(i), x[1], x[2], x[3]] for i, x in (matchs or {}).items() if x and x[1] and x[2] and x[3]}
+        if not vus:
+            return 0
+        df, sha = memoire.lire(FICHIER_MATCHS)
+        if df is None or df.empty or not set(cols) <= set(df.columns):
+            if sha:                      # le fichier existe mais il est illisible : on n'écrase rien
+                return 0
+            df = pd.DataFrame(columns=cols)
+        connus = dict(zip(df["fixture"].map(memoire.texte_id), df["debut"].astype(str)))
+        neufs = {i: v for i, v in vus.items() if connus.get(i) != str(v[4])}
+        if neufs:
+            garde = df[~df["fixture"].map(memoire.texte_id).isin(set(neufs))]
+            memoire.ecrire(FICHIER_MATCHS, pd.concat([garde, pd.DataFrame(list(neufs.values()), columns=cols)], ignore_index=True), sha)
+        return len(neufs)
+    except Exception as err:
+        print(f"[oddspapi] matchs pas notés : {type(err).__name__}", flush=True)
+        return 0
+
+
 @st.cache_data(ttl=14 * 3600, show_spinner=False)
 def _gagnants(cle: str, sport: str, periode: str, site: str = "bet365") -> list[dict]:
     """Tous les marchés bet365 de tous les matchs à venir de la ligue (UNE requête).
@@ -290,6 +319,7 @@ def _gagnants(cle: str, sport: str, periode: str, site: str = "bet365") -> list[
     data = _get("odds-by-tournaments", cle, tournamentIds=ligue, bookmakers=site)
     evts = data if isinstance(data, list) else data.get("data", [data])
     noter_numeros(sport, evts)
+    noter_matchs(sport, matchs)
     out = []
     for ev in evts:
         info_m = matchs.get(str(ev.get("fixtureId")))

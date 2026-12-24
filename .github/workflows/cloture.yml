@@ -1,0 +1,42 @@
+name: cloture
+# 24 déc. : chaque matin, compare les paris de la veille à la dernière cote de Pinnacle (historical-odds : gratuit).
+# Écrit seulement cloture_pinnacle.csv et cache_marches_oddspapi.csv sur la branche donnees. Ne touche ni au bot ni aux bankrolls.
+on:
+  schedule:
+    - cron: "37 13 * * *"
+    - cron: "41 16 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: cloture
+  cancel-in-progress: false
+jobs:
+  noter:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: donnees
+          path: donnees
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests
+      - run: python cloture.py donnees
+        env:
+          ODDSPAPI_KEY: ${{ secrets.ODDSPAPI_KEY }}
+      - run: |
+          cd donnees
+          git config user.name "cloture"
+          git config user.email "cloture@users.noreply.github.com"
+          for f in cloture_pinnacle.csv cache_marches_oddspapi.csv; do if [ -f "$f" ]; then git add "$f"; fi; done
+          git diff --cached --quiet && exit 0
+          git commit -q -m "Cotes finales de Pinnacle"
+          for i in 1 2 3 4 5; do
+            git pull -q --rebase origin donnees && git push -q origin HEAD:donnees && exit 0
+            sleep 10
+          done
+          exit 1

@@ -88,6 +88,18 @@ def unites(p: float, cote_us: float) -> float:
     return float(min(plafond, max(UNITE_MIN, u)))
 
 
+MISE_FIXE_U = 1.0        # 24 déc. (accord de Jérémy) : même mise pour chaque prop choisie par Pinnacle
+
+
+def unites_de(r) -> float:
+    """Mise en unités d'un candidat. Prop choisie par Pinnacle : toujours 1 u, parce que le quart de Kelly mise plus gros là où
+    l'avantage affiché est le plus souvent exagéré (298 props rejouées : +174 $ à mise fixe, +137 $ avec le quart de Kelly).
+    Tout le reste : quart de Kelly, comme avant."""
+    if str(r.get("juge") or "") == "pinnacle":
+        return MISE_FIXE_U
+    return unites(float(r["p_bot"]), float(r["Cote"]))
+
+
 def fmt_u(u) -> str:
     u = float(u)
     return f"{u:g} unité{'s' if u > 1 else ''}"
@@ -388,7 +400,7 @@ def paris_proches(cand: pd.DataFrame, top: pd.DataFrame, edge_max: float) -> pd.
     return c.sort_values("Edge", ascending=False).drop_duplicates(["Match", "_cle"]).drop(columns="_cle").head(SUIVIS_PAR_JOUR)
 
 
-VERSION_CODE = "3.7"     # 24 déc. : Pinnacle décide des props NBA (juge.py) ; l'ancienne méthode reste en suivi
+VERSION_CODE = "3.8"     # 24 déc. : mise fixe de 1 u pour les props choisies par Pinnacle (3.7 : Pinnacle décide, juge.py)
 
 
 def champs_suivi(r) -> dict:
@@ -802,6 +814,49 @@ def bankrolls(df: pd.DataFrame, sports: list[str], depart: float) -> list[tuple[
         p = float(df.loc[(df["Sport"] == s) & df["Profit"].notna(), "Profit"].sum()) if not df.empty else 0.0
         out.append((s, depart + p, p))
     return out
+
+
+def contre_pinnacle(paris: pd.DataFrame, clo: pd.DataFrame) -> list[dict]:
+    """24 déc., le test des pros : cote prise × chances selon la DERNIÈRE cote de Pinnacle − 1. Une ligne par sport, puis le total, pour les
+    paris misés et pour les props choisies par Pinnacle (misées ou suivies). « bas / haut » : intervalle à 95 %."""
+    if paris is None or paris.empty or clo is None or clo.empty or not {"sport", "date", "match", "selection", "p_pinnacle"} <= set(clo.columns):
+        return []
+    k = lambda d, s: list(zip(s, d["date"].astype(str).str[:10], d["match"].astype(str), d["selection"].astype(str)))
+    p = pd.to_numeric(clo["p_pinnacle"], errors="coerce")
+    prix = {a: float(b) for a, b in zip(k(clo, clo["sport"].astype(str)), p) if b == b}
+    d = paris.assign(_p=[prix.get(x) for x in k(paris, paris["sport"].astype(str).str.split().str[-1])]).dropna(subset=["_p", "cote"])
+    d = d[~d["statut"].astype(str).str.startswith("Retiré")]
+    if d.empty:
+        return []
+    d = d.assign(_v=[pf * _dec(c) - 1 for pf, c in zip(d["_p"], d["cote"])], _sp=d["sport"].astype(str))
+    mise = ~d["statut"].astype(str).str.startswith("Suivi")
+    choix = d["methode"].astype(str).isin(["pinnacle", "les deux"]) if "methode" in d else pd.Series(False, index=d.index)
+    out = []
+    for groupe, g in (("Misés", d[mise]), ("Choisis par Pinnacle", d[choix])):
+        for nom, x in [(s, g[g["_sp"] == s]) for s in dict.fromkeys(g["_sp"])] + [("Tous", g)]:
+            if len(x) and not (nom == "Tous" and g["_sp"].nunique() < 2):
+                m, e = float(x["_v"].mean()), 1.96 * float(x["_v"].std(ddof=1)) / len(x) ** 0.5 if len(x) > 1 else float("nan")
+                out.append({"groupe": groupe, "sport": nom, "n": len(x), "moyenne": m, "bas": m - e, "haut": m + e, "mieux": int((x["_v"] > 0).sum())})
+    return out
+
+
+def verdict_pinnacle(r: dict) -> str:
+    if r["n"] < 100:
+        return "⏳ Trop tôt (il en faut 100)"
+    return "✅ Bon signe" if r["bas"] > 0 else "❌ Mauvais signe" if r["haut"] < 0 else "🤷 Pas clair"
+
+
+def afficher_contre_pinnacle(paris: pd.DataFrame, clo: pd.DataFrame) -> None:
+    st.markdown("### 🎯 Contre Pinnacle : le test des pros")
+    l = contre_pinnacle(paris, clo)
+    if not l:
+        st.caption("Pas encore de pari comparé. Chaque matin, les paris de la veille sont comparés à la dernière cote de Pinnacle.")
+        return
+    pc = lambda v: "—" if v != v else f"{v:+.1%}".replace(".", ",")
+    st.dataframe(pd.DataFrame([{"Paris": f"{r['groupe']} · {r['sport']}", "Avantage": pc(r["moyenne"]), "Entre": f"{pc(r['bas'])} et {pc(r['haut'])}",
+                                "Nombre": r["n"], "Verdict": verdict_pinnacle(r)} for r in l]), hide_index=True, width="stretch")
+    st.caption("Positif = le bot a pris une meilleure cote que le juste prix final de Pinnacle, le site le plus précis. C'est ce que les pros "
+               "regardent : ça répond bien plus vite que les gains et les pertes.")
 
 
 def paris_en_dollars(tout: pd.DataFrame, aujourdhui: str, bankroll_depart: float | None = None,
@@ -1450,7 +1505,7 @@ def carte_pick(r: pd.Series, mon_site: str | None, quand: str, icone: str, atten
         btn_site = (f'<div class="btn {cls}"><div class="lbl">{e(mon_site)}</div>'
                     f'<div class="val">{us(r.get("Cote mon site"))}</div></div>')
     alerte = f'<div class="alerte">⚠️ {e(r["Note"])}</div>' if str(r.get("Note") or "").strip() else ""
-    u = unites(float(r["p_bot"]), float(r["Cote"]))
+    u = unites_de(r)
     if "mise_bk" in r and pd.notna(r["mise_bk"]):
         u = float(r["mise_bk"]) / VALEUR_UNITE        # la mise enregistrée dans ta bankroll (limites comprises)
     if attenue:

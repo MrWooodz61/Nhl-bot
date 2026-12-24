@@ -151,3 +151,13 @@ def test_props_pinnacle_sans_plafond():
     bk = pd.DataFrame(garde)                                                            # passage suivant : tout ça est déjà pris
     g2, h2 = ui.limiter_mises(bk, [_p(i, methode="pinnacle", match="C @ D") for i in range(10, 25)] + [_p(1, methode="pinnacle")])
     assert len(g2) == 10 and len(h2) == 6                                               # frein de sécurité à 400 $ par jour
+
+
+def test_mise_fixe_pour_pinnacle_seulement():
+    r = {"p_bot": 0.70, "Cote": -180, "juge": "pinnacle"}
+    assert ui.unites(0.67, -180) > 1.0 and ui.unites_de({**r, "p_bot": 0.67}) == 1.0     # Kelly miserait plus : quand même 1 u
+    assert ui.unites_de({**r, "p_bot": 0.51}) == 1.0
+    for j in ("ancienne", "", None, float("nan")):
+        assert ui.unites_de({**r, "juge": j}) == ui.unites(0.70, -180)                    # ancienne méthode, matchs, autres sports : inchangé
+    assert ui.unites_de({"p_bot": 0.52, "Cote": 110}) == ui.unites(0.52, 110)
+    assert ui.unites_de(pd.Series({**r, "juge": "pinnacle"})) == 1.0
