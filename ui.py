@@ -246,7 +246,7 @@ def heure_analyse(tz) -> None:
 # sans mise : la prise de données n'est pas réduite. Règles de prudence, pas des valeurs validées.
 PLAFOND_JOUR = 0.05       # 5 % de la bankroll du sport, sur tous les matchs d'un même jour (réglés ou non)
 PLAFOND_MATCH = 0.02      # 2 % sur un même match, paris additionnés sans rabais
-PLAFOND_PINNACLE = 0.40   # 24 déc. (demande de Jérémy) : props NBA choisies par Pinnacle = pas de plafond de match ni de 5 %.
+PLAFOND_PINNACLE = 0.40   # 24 déc. (demande de Jérémy) : props NBA et NFL choisies par Pinnacle = pas de plafond de match ni de 5 %.
 #                           Juste un frein de sécurité si quelque chose brise (plus grosse journée d'oct. à déc. : 31 %)
 BANKROLL_SPORT = 1000.0
 NOTE_PLAFOND = "bon pari, pas misé : au-dessus du plafond"
@@ -338,7 +338,10 @@ def base_plafond(bk: pd.DataFrame, jour: str) -> float:
     return max(0.0, min(BANKROLL_SPORT, BANKROLL_SPORT + float(pd.to_numeric(avant["gain"], errors="coerce").fillna(0).sum())))
 
 
-def limiter_mises(bk: pd.DataFrame, ajouts: list[dict]) -> tuple[list[dict], list[dict]]:
+SPORTS_AVEC_PLAFONDS = ("bankroll_lnh.csv",)     # 24 déc. : LNH, le test n'est pas encore prouvé : les plafonds restent, même pour Pinnacle
+
+
+def limiter_mises(bk: pd.DataFrame, ajouts: list[dict], fichier: str | None = None) -> tuple[list[dict], list[dict]]:
     """(paris misés, bons paris au-dessus d'une limite). Du meilleur au moins bon : la mise est réduite, puis le pari est
     seulement suivi, quand le plafond du match ou du jour est atteint. Tout ce qui a été misé ce jour-là compte, même
     déjà réglé."""
@@ -352,7 +355,7 @@ def limiter_mises(bk: pd.DataFrame, ajouts: list[dict]) -> tuple[list[dict], lis
         n_match[(j, m)] = n_match.get((j, m), 0) + 1
         if joueur_de(sel):
             joueurs.add((j, m, joueur_de(sel)))
-    libre = lambda d: str(d.get("methode") or "") in ("pinnacle", "les deux")
+    libre = lambda d: fichier not in SPORTS_AVEC_PLAFONDS and str(d.get("methode") or "") in ("pinnacle", "les deux")
     m_libre: dict = {}
     for r in pris.to_dict("records"):
         if libre(r):                    # comptées à part : elles ne prennent pas la place des paris de match
@@ -400,7 +403,7 @@ def paris_proches(cand: pd.DataFrame, top: pd.DataFrame, edge_max: float) -> pd.
     return c.sort_values("Edge", ascending=False).drop_duplicates(["Match", "_cle"]).drop(columns="_cle").head(SUIVIS_PAR_JOUR)
 
 
-VERSION_CODE = "3.8"     # 24 déc. : mise fixe de 1 u pour les props choisies par Pinnacle (3.7 : Pinnacle décide, juge.py)
+VERSION_CODE = "3.9"     # 24 déc. : Pinnacle décide aussi des props NFL et LNH (3.8 : mise fixe de 1 u ; 3.7 : Pinnacle décide en NBA, juge.py)
 
 
 def champs_suivi(r) -> dict:
@@ -663,7 +666,7 @@ def bilan_suivis(sv: pd.DataFrame) -> None:
     q = regles[anc]
     if len(q):
         g, m, n_g = q["gain"].astype(float).sum(), q["mise"].astype(float).sum(), int((q["statut"] == "Suivi · Gagné").sum())
-        st.markdown("**🕰️ Ancienne méthode (props NBA que Pinnacle n'a pas choisies)**")
+        st.markdown("**🕰️ Ancienne méthode (props que Pinnacle n'a pas choisies)**")
         stats([("Fiche", f"{n_g}-{len(q) - n_g}", None),
                ("Profit s'ils avaient été misés", f"{g / VALEUR_UNITE:+.1f} u", VERT if g > 0 else ROUGE if g < 0 else None),
                ("ROI", f"{g / m:+.1%}" if m else "—", None)])
@@ -1263,7 +1266,7 @@ def remplacer_picks(bk: pd.DataFrame, nouveaux: list[dict], encore_modifiable,
     if mode_cotes() == "A":                            # mode strict : prix bet365 réel, daté et frais, sinon rien
         ajouts = [d for d in ajouts if prix_verifiable(d)]
     if ajouts:
-        ajouts, hors = limiter_mises(bk, ajouts)
+        ajouts, hors = limiter_mises(bk, ajouts, fichier)
         # au-dessus du plafond : noté et réglé comme un suivi, jamais compté dans la bankroll
         suivis_ = {(str(d), str(m), str(x)) for d, m, x, t, o in zip(bk["date"], bk["match"], bk["selection"], bk["statut"], bk["note"])
                    if str(t).startswith("Suivi") and o == NOTE_PLAFOND} if len(bk) else set()
@@ -1417,6 +1420,7 @@ def us(c):
 
 
 _MOTS_LNH = {"points_1plus": ("point", " (but ou passe)"), "points": ("point", " (but ou passe)"),
+             "goals": ("but", ""), "assists": ("passe", ""),
              "shots_on_goal": ("tir au but", ""), "goalie_saves": ("arrêt", ""), "total_saves": ("arrêt", "")}
 
 
@@ -1426,7 +1430,7 @@ def texte_pari(marche, selection) -> str:
     import re
     sel = str(selection)
     mot, precision = _MOTS_LNH.get(str(marche).removeprefix("player_"), (None, ""))
-    m = re.fullmatch(r"(.+?) (plus|moins) de (\d+(?:\.\d+)?)", sel)
+    m = re.fullmatch(r"(.+?) (plus|moins) de (\d+(?:\.\d+)?)(?: (?:buts|passes))?", sel)
     if not mot or not m:
         return sel
     joueur, sens, ligne = m.group(1), m.group(2), float(m.group(3))
@@ -1471,7 +1475,9 @@ def explication(marche: str, selection: str) -> tuple[str, str]:
         return selection, "Stat du joueur dans le match (prolongation comprise)"
     if m.removeprefix("player_") in _MOTS_LNH:
         sous = {"point": "Un but ou une passe compte pour 1 point (prolongation comprise)",
-                "tir au but": "Tirs cadrés du joueur, prolongation comprise",
+                "but": "Buts marqués par le joueur, prolongation comprise (pas les tirs de barrage)",
+            "passe": "Passes décisives du joueur, prolongation comprise",
+            "tir au but": "Tirs cadrés du joueur, prolongation comprise",
                 "arrêt": "Arrêts du gardien, prolongation comprise"}[_MOTS_LNH[m.removeprefix("player_")][0]]
         return texte_pari(m, selection), sous
     return selection, m.replace("_", " ")

@@ -303,6 +303,27 @@ def noter_matchs(sport: str, matchs: dict) -> int:
         return 0
 
 
+def _matchs_notes(sport: str, evts: list) -> dict | None:
+    """24 déc. : les matchs déjà notés sur la branche « donnees » (noter_matchs), si TOUS les matchs reçus y sont, avec la même heure.
+    Épargne environ une requête par sport et par jour. Un seul match inconnu ou déplacé : None, on redemande la liste."""
+    try:
+        import memoire
+        df, _ = memoire.lire(FICHIER_MATCHS)
+        if df is None or df.empty or not {"sport", "fixture", "dom", "vis", "debut"} <= set(df.columns):
+            return None
+        df = df[df["sport"] == sport]
+        notes = {memoire.texte_id(f): (f"{v} @ {d}", d, v, h) for f, d, v, h in zip(df["fixture"], df["dom"], df["vis"], df["debut"])}
+        meme = lambda a, b: _dt.fromisoformat(str(a).replace("Z", "+00:00")) == _dt.fromisoformat(str(b).replace("Z", "+00:00"))
+        for ev in evts:
+            n, h = notes.get(str(ev.get("fixtureId"))), ev.get("startTime")
+            if n is None or not h or not meme(h, n[3]):
+                return None
+        return notes if evts else None
+    except Exception as err:
+        print(f"[oddspapi] matchs notés pas lus : {type(err).__name__}", flush=True)
+        return None
+
+
 @st.cache_data(ttl=14 * 3600, show_spinner=False)
 def _gagnants(cle: str, sport: str, periode: str, site: str = "bet365") -> list[dict]:
     """Tous les marchés bet365 de tous les matchs à venir de la ligue (UNE requête).
@@ -313,13 +334,15 @@ def _gagnants(cle: str, sport: str, periode: str, site: str = "bet365") -> list[
     sport_id, mot = SPORTS[sport]
     ligue, _ = _ligue(cle, sport_id, mot)
     marches = _marches(cle)
-    matchs = _matchs(cle, ligue)
     # Noté juste AVANT l'appel réseau : l'âge peut être surestimé de quelques secondes, jamais sous-estimé.
     lu_le = _dt.now(_ZI("America/Toronto")).isoformat(timespec="seconds")
     data = _get("odds-by-tournaments", cle, tournamentIds=ligue, bookmakers=site)
     evts = data if isinstance(data, list) else data.get("data", [data])
     noter_numeros(sport, evts)
-    noter_matchs(sport, matchs)
+    matchs = _matchs_notes(sport, evts)
+    if matchs is None:
+        matchs = _matchs(cle, ligue)
+        noter_matchs(sport, matchs)
     out = []
     for ev in evts:
         info_m = matchs.get(str(ev.get("fixtureId")))
@@ -371,7 +394,6 @@ def _gagnants(cle: str, sport: str, periode: str, site: str = "bet365") -> list[
 _ECHECS: dict = {}   # (sport, jour) -> True : une erreur aujourd'hui = on ne réessaie pas avant demain
 
 
-LIMITE_PINNACLE = 180   # Pinnacle seulement si le mois a encore de la place (bet365 passe en premier)
 def lu_le(lst: list[dict]) -> str | None:
     """Heure de la vraie lecture OddsPapi (pas celle où le cache a répondu)."""
     return next((ev["lu_le"] for ev in lst or [] if ev.get("lu_le")), None)
@@ -403,16 +425,21 @@ def periode_lecture(maintenant, site: str = "bet365") -> str:
 
 MATIN_FIN = (12, 15)      # un match qui commence à 12 h 15 ou avant n'a aucun passage du robot après midi
 MATIN_MIN = 40            # la lecture se fait dans les 40 minutes avant ce match (passage d'avant-match du robot)
+NFL_TOT_MIN, NFL_TOT_HEURE = 85, 15    # 24 déc. : NFL, premier match avant 15 h = lecture de 85 à 60 min avant (l'avantage est là 1 h avant)
 
 
-def lecture_du_matin(maintenant, prochain) -> bool:
+def lecture_du_matin(maintenant, prochain, sport: str = "NBA") -> bool:
     """23 déc. (accord de Jérémy) : avant midi, une lecture de plus, SEULEMENT si un match commence bientôt et qu'il
-    serait déjà commencé à la lecture de l'après-midi (ex. NBA de Noël à midi)."""
+    serait déjà commencé à la lecture de l'après-midi (ex. NBA de Noël à midi).
+    24 déc., NFL : la lecture du premier match de la journée (13 h le dimanche) se fait environ une heure avant, et elle sert jusqu'au
+    début de ce match. Celle de l'après-midi vient ensuite, vers 14 h, pour les matchs plus tardifs."""
     try:
         attente = (prochain - maintenant).total_seconds() / 60
         p = prochain.astimezone(maintenant.tzinfo)
     except (AttributeError, TypeError, ValueError):
         return False
+    if sport == "NFL":
+        return p.hour < NFL_TOT_HEURE and 0 < attente <= NFL_TOT_MIN
     return maintenant.hour < 12 and 0 < attente <= MATIN_MIN and (p.hour, p.minute) <= MATIN_FIN
 
 
@@ -441,19 +468,19 @@ def gagnants(cle: str | None, sport: str, site: str = "bet365", prochain=None) -
     except Exception:
         pass
     maintenant = _dt.now(_ZI("America/Toronto"))
-    matin = lecture_du_matin(maintenant, prochain)
+    matin = lecture_du_matin(maintenant, prochain, sport)
     if maintenant.hour < 12 and not matin:
         return []          # pas de lecture avant midi (cotes plus stables), sauf pour un match de midi ou avant
     _recaler(cle)
-    # 24 déc. : en NBA, Pinnacle décide des props : sa lecture passe aussi longtemps que celle de bet365
-    if utilisees_ce_mois() >= (LIMITE_PINNACLE if site == "pinnacle" and sport != "NBA" else LIMITE_MOIS - 5):
+    # 24 déc. : Pinnacle décide des props dans les trois sports, sa lecture passe donc aussi longtemps que celle de bet365
+    if utilisees_ce_mois() >= LIMITE_MOIS - 5:
         return []
     periode = f"{maintenant.date()}-matin{prochain:%H%M}" if matin else periode_lecture(maintenant, site)
     if _ECHECS.get((sport, periode, site)):
         return []
     try:
         lst = _gagnants(cle, sport, periode, site)
-        return _matchs_du_matin(lst, maintenant) if matin else lst
+        return _matchs_du_matin(lst, maintenant) if matin and sport != "NFL" else lst
     except Exception as err:
         _ECHECS[(sport, periode, site)] = True
         print(f"[oddspapi] {sport} {site} : {err} (on ne réessaie pas avant la prochaine lecture)", flush=True)

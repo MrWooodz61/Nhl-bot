@@ -1368,6 +1368,27 @@ if not cand.empty:
     if not compare_props.MOINS_ACTIF and not cand.empty:
         _est_moins = (cand["type"] == "prop") & cand["Sélection"].astype(str).str.contains(" moins de ", regex=False)
         cand_moins, cand = cand[_est_moins], cand[~_est_moins]
+    # 24 déc. (accord de Jérémy) : props LNH, Pinnacle décide, avec le modèle à 0 % (voir juge.py). Les props de l'ancienne méthode
+    # (moyenne des sites + 15 % d'historique) ne sont plus misées : elles restent en suivi, pour comparer.
+    cand["juge"], cand["sans_marche"] = "", False
+    cand["p_ancien"] = np.where(cand["type"] == "prop", cand["p_bot"], np.nan) if not cand.empty else None
+    try:
+        import bonnes
+        import juge
+        _abs_lnh = {nhl.norm(x.player) for m in reps for t in (m.away, m.home) for x in t.injuries
+                    if not str(x.status).lower().startswith(("day", "quest"))}
+        _av_lnh = bonnes.matchs_lnh([m for m in reps if f"{m.away.abbrev} @ {m.home.abbrev}" in pas_commence], aujourdhui.isoformat(), TZ)
+        _connus_lnh = bonnes.noms_lnh(_pin, nhl.norm)
+        _pp = juge.props_lnh(_b365, _pin, _av_lnh, _connus_lnh, _abs_lnh, nhl.norm, heures, datetime.now(TZ))
+    except Exception as err:                 # sans Pinnacle, aucune prop misée ; le reste de la page continue
+        print(f"[juge LNH] {type(err).__name__} : {err}", flush=True)
+        _pp, _av_lnh = [], pd.DataFrame()
+    if _pp:
+        _pp = pd.DataFrame(_pp)
+        _pp["edge_min"] = 0.03
+        _pp["Cote min."] = [cote_min_us(p, 0.03) for p in _pp["p_bot"]]
+        _pp["Jouable"] = [jouable(c, mn) for c, mn in zip(_pp["Cote"], _pp["Cote min."])]
+        cand = pd.concat([cand, _pp], ignore_index=True)
     # Match où le bot n'a pas trouvé de gardien (site LNH surchargé) : analyse incomplète, pas de pick
     sans_gardien = {abbr for abbr, (nom_, _, _) in partant.items() if not nom_}
     incomplet = cand["Match"].apply(lambda mt: any(e in sans_gardien for e in str(mt).split(" @ "))).astype(bool)
@@ -1390,15 +1411,21 @@ if not cand.empty:
         else pd.Series(dtype=bool)
     if not cand.empty:
         attente = attente | ui.cote_perimee(cand, _age365)       # vieille cote bet365 : jamais de mise
+    sans_juge = (cand["type"] == "prop") & cand["juge"].ne("pinnacle")
+    cand["_sans_juge"] = sans_juge
+    cand.loc[sans_juge, "Note"] = ["pas de mise : ancienne méthode, Pinnacle décide maintenant" + (" · " + str(n) if n else "") for n in cand.loc[sans_juge, "Note"]]
+    cand["_edge_ancien"] = pd.to_numeric(cand["p_ancien"], errors="coerce") * cand["Cote"].astype(float).apply(cote_en_decimal) - 1
+    cand["_ancienne_bon"] = (sans_juge & (cand["Cote"] >= COTE_MIN_US) & (cand["Cote"] <= COTE_MAX_US) & (cand["_edge_ancien"] >= cand["edge_min"])
+                             & (cand["_edge_ancien"] <= EDGE_SUSPECT) & ~incomplet & ~attente)
     ok = cand[(cand["Cote"] >= COTE_MIN_US) & (cand["Cote"] <= COTE_MAX_US) & (cand["Edge"] >= cand["edge_min"])
-              & (cand["Edge"] <= EDGE_SUSPECT) & ~incomplet & ~attente]   # « trop beau » = probablement une erreur
+              & (cand["Edge"] <= EDGE_SUSPECT) & ~incomplet & ~attente & ~sans_juge]   # « trop beau » = probablement une erreur
     # jusqu'à 5 picks de matchs ET jusqu'à 5 props : les props ne prennent plus la place des matchs
     top = pd.concat([ok[ok["type"] == "équipe"].sort_values("Edge", ascending=False).drop_duplicates("Match").head(NB_PICKS),
                      ok[ok["type"] == "prop"].sort_values("Edge", ascending=False).drop_duplicates("joueur").head(NB_PICKS)])
     top = ui.appliquer_pause(top, "LNH")
 
-tab_top, tab_matchs, tab_resultats, tab_suivis, tab_paris, tab_bankroll, tab_gardiens, tab_blesses, tab_props, tab_journal = st.tabs(
-    ["Top picks", "📋 Matchs", "Résultats", "👀 Suivis", "Paris", "Bankroll", "Gardiens", "Blessés", "Props", "Journal"])
+tab_top, tab_bonnes, tab_matchs, tab_resultats, tab_suivis, tab_paris, tab_bankroll, tab_gardiens, tab_blesses, tab_props, tab_journal = st.tabs(
+    ["Top picks", "🎯 Bonnes chances", "📋 Matchs", "Résultats", "👀 Suivis", "Paris", "Bankroll", "Gardiens", "Blessés", "Props", "Journal"])
 
 with tab_matchs:
     _ent = {}
@@ -1422,7 +1449,8 @@ with tab_top:
         ui.cartes_differees(top, mon_site, "Heure", "🏒")   # tes picks encore en jeu, s'il y en a
         ui.vide("Le marché est juste aujourd'hui", "Aucun pari ne passe les règles. Les plus proches :")
         st.write("")
-        ui.cartes(cand[cand["Edge"] <= EDGE_SUSPECT].sort_values("Edge", ascending=False).head(3), mon_site, "Heure", "🏒", attenue=True)
+        _vus = cand[~cand["_sans_juge"]] if "_sans_juge" in cand else cand
+        ui.cartes(_vus[_vus["Edge"] <= EDGE_SUSPECT].sort_values("Edge", ascending=False).head(3), mon_site, "Heure", "🏒", attenue=True)
     else:
         ui.cartes_differees(top, mon_site, "Heure", "🏒")
         st.caption("Cote min. = la pire cote acceptable. Vérifie que les gardiens sont confirmés avant de miser.")
@@ -1450,7 +1478,7 @@ with tab_bankroll:
     def _lignes(df_):
         return [{"date": aujourdhui.isoformat(), "match": r["Match"], "type": r["type"], "marche": r["Marché"],
                  "selection": r["Sélection"], "point": r["point"], "joueur": r["joueur"], "cote": r["Cote"],
-                 "mise": ui.unites(float(r["p_bot"]), float(r["Cote"])) * ui.VALEUR_UNITE, "statut": "En attente", "gain": 0.0,
+                 "mise": ui.unites_de(r) * ui.VALEUR_UNITE, "statut": "En attente", "gain": 0.0,
                  **ui.champs_suivi(r)}
                 for _, r in df_.iterrows()] if df_ is not None and not df_.empty else []
     nouveaux = _lignes(top.sort_values("Edge", ascending=False) if len(top) else top)   # meilleurs d'abord
@@ -1460,17 +1488,21 @@ with tab_bankroll:
         bk, change = ui.remplacer_picks(bk, nouveaux, _modif, fichier="bankroll_lnh.csv",
                                         maintien=ui.a_maintenir(cand, EDGE_MIN_EQUIPE))
     if not cand.empty:
-        cand["_exclu"] = (incomplet | attente).reindex(cand.index, fill_value=False).astype(bool)
+        cand["_exclu"] = (incomplet | attente | sans_juge).reindex(cand.index, fill_value=False).astype(bool)
     ui.noter_analyse("LNH", cand, top, gh_lire, gh_ecrire)       # 22 déc. : lignes regardées à ce passage
+    _anciens = cand[cand["sans_marche"].ne(True)] if "sans_marche" in cand else cand      # sans les lignes que seul Pinnacle donne
     try:                            # 22 déc. : note 1 site (ancienne méthode) et moyenne des sites (props LNH)
-        compare_props.noter(pd.concat([cand, cand_moins]) if len(cand_moins) else cand, aujourdhui.isoformat(), gh_lire, gh_ecrire)
+        compare_props.noter(pd.concat([_anciens, cand_moins]) if len(cand_moins) else _anciens, aujourdhui.isoformat(), gh_lire, gh_ecrire)
     except Exception as err:
         print(f"[compare props] pas noté : {err}", flush=True)
     _aur = ui.auraient_ete_mises(cand, top, COTE_MIN_US, COTE_MAX_US, EDGE_SUSPECT)
-    bk, _ch = ui.ajouter_suivis(bk, _lignes(ui.paris_proches(cand, pd.concat([top, _aur]), EDGE_SUSPECT)), _modif,
-                                auraient=_lignes(_aur))
+    import equipes
+    _anc = equipes.anciens_picks(cand, top)          # 24 déc. : ce que l'ancienne méthode aurait misé, en suivi seulement
+    _juges = cand[~cand["_sans_juge"]] if "_sans_juge" in cand else cand
+    bk, _ch = ui.ajouter_suivis(bk, _lignes(ui.paris_proches(_juges, pd.concat([top, _aur, _anc]), EDGE_SUSPECT)), _modif,
+                                auraient=_lignes(_aur), anciennes=_lignes(_anc))
     change = change or _ch
-    bk, _ch = ui.noter_fermeture(bk, cand, _modif)      # 22 déc. : chances du marché avant le match (CLV)
+    bk, _ch = ui.noter_fermeture(bk, _anciens, _modif)      # 22 déc. : chances du marché avant le match (CLV)
     change = change or _ch
     for d in sorted(set(bk.loc[bk["statut"].isin(["En attente", "Suivi"]), "date"].astype(str))):
         jeux = {f"{g['awayTeam']['abbrev']} @ {g['homeTeam']['abbrev']}": g
@@ -1545,6 +1577,25 @@ with tab_resultats:
 
 with tab_suivis:
     ui.page_suivis(bk, "🏒")
+
+with tab_bonnes:                       # 24 déc. : onglet « 🎯 Bonnes chances » (rien n'est misé ici)
+    try:                               # un onglet à part : il ne doit jamais faire planter le reste de la page
+        import bonnes
+        import parallele
+        _bc, _sha_bc = gh_lire(bonnes.FICHIERS["LNH"])
+        _bc, _ch_bc = bonnes.regler_lnh(
+            _bc, lambda j: {f"{g['awayTeam']['abbrev']} @ {g['homeTeam']['abbrev']}": g["id"]
+                            for g in (get_json(f"{NHL}/score/{j}") or {}).get("games", []) if g.get("gameState") in ("FINAL", "OFF")},
+            lambda gid: get_json(f"{NHL}/gamecenter/{gid}/boxscore"))
+        if not parallele.lecture_seule() and _pin and globals().get("_b365"):
+            _bc, _aj = bonnes.ajouter(_bc, bonnes.candidats(_b365, _pin, _av_lnh, _connus_lnh, _abs_lnh, nhl, datetime.now(TZ), "LNH"))
+            _ch_bc = _ch_bc or _aj
+        if _ch_bc and secret("GITHUB_TOKEN") is not None:
+            gh_ecrire(bonnes.FICHIERS["LNH"], _bc, _sha_bc)
+        bonnes.page(_bc, aujourdhui.isoformat(), "LNH")
+    except Exception as err:
+        print(f"[bonnes chances] LNH {type(err).__name__} : {err}", flush=True)
+        st.warning("L'onglet « Bonnes chances » a rencontré une erreur. Fais une capture et envoie-la à Claude.")
 
 with tab_gardiens:
     _lu = getattr(globals().get("dfo"), "LU_A", {}).get(aujourdhui.isoformat())

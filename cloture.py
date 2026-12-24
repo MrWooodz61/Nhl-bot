@@ -172,6 +172,17 @@ def _nb(x) -> float | None:
         return None
 
 
+def sans_marge(x: float, y: float, sport: str) -> float:
+    """Chances du côté x (1 / cote), marge enlevée : proportion en NBA, « puissance » en NFL et en LNH. Même calcul que juge.py."""
+    if sport == "NBA":
+        return x / (x + y)
+    lo, hi = 0.5, 4.0
+    for _ in range(50):
+        k = (lo + hi) / 2
+        lo, hi = (k, hi) if x ** k + y ** k > 1 else (lo, k)
+    return x ** ((lo + hi) / 2)
+
+
 def chances_finales(r: dict, lg: dict, match: dict, numeros) -> tuple[float | None, str]:
     """(chances du pari selon la dernière cote de Pinnacle, marge enlevée ; état)."""
     sport, sel, marche = r["sport"], str(r.get("selection") or ""), str(r.get("marche") or "")
@@ -182,7 +193,7 @@ def chances_finales(r: dict, lg: dict, match: dict, numeros) -> tuple[float | No
         if not px or a not in px or b not in px:
             return None, "Pinnacle n'avait plus cette ligne"
         x, y = 1 / px[a], 1 / px[b]
-        return (round(x / (x + y), 4), "ok") if 1.0 <= x + y <= 1.2 else (None, "prix douteux")
+        return (round(sans_marge(x, y, sport), 4), "ok") if 1.0 <= x + y <= 1.2 else (None, "prix douteux")
 
     if marche == "Gagnant":
         eq = sel.split()[0] if sel else ""
