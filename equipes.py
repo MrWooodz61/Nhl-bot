@@ -103,6 +103,56 @@ def observer_prop(b365, a_venir, match, joueur, marche, pt, g, p_plus) -> dict |
         return None
 
 
+def props_pinnacle_seul(b365, a_venir, ch_pin, vues, sj, absents, nbp, canon, connus, quand_de, tri_de) -> list[dict]:
+    """24 déc. : props NBA que Pinnacle et bet365 offrent à la même ligne, mais que PropLine n'a pas. Mêmes règles que les autres
+    (assez de matchs, pas absent, pas de nouvelle équipe). « sans_marche » : aucune moyenne des sites, donc pas de CLV."""
+    import juge
+    import oddspapi
+    out = []
+    for _, m in a_venir.iterrows():
+        match = f"{m['vis']} @ {m['dom']}"
+        a_faire = [c for c in ch_pin if c[0] == match and c not in vues and c[2] in connus and c[2] not in absents]
+        px = juge.prix(b365, m, canon) if a_faire else {}
+        for cle in a_faire:
+            _, marche, k, ligne = cle
+            col, mot = nbp.MARCHES[marche]
+            h = sj[sj["cle"] == k].sort_values("ordre")
+            hist = h.tail(nbp.NB_MATCHS)[col].dropna()
+            if len(hist) < nbp.MIN_MATCHS:
+                continue
+            nouv = nbp.nouvelle_equipe(h, match)
+            quand, d_espn = quand_de.get(match, ("", None))
+            histo = f"moyenne {hist.mean():.1f} · {int((hist > ligne).sum())}/{len(hist)} matchs au-dessus"
+            for plus in (True, False):
+                dec = px.get((marche, k, ligne, plus))
+                cote = oddspapi._us(dec) if dec else None
+                if cote is None or not -300 <= cote <= 500:
+                    continue
+                p = ch_pin[cle] if plus else 1 - ch_pin[cle]
+                out.append({"Quand": quand, "debut_tri": tri_de.get(match, ""), "Match": match, "Marché": "Prop",
+                            "Sélection": nbp.texte(connus[k], marche, plus, ligne, mot), "point": ligne, "Cote": cote, "Book": "bet365",
+                            "p_marche": p, "p_bot": p, "date_espn": d_espn, "Cote mon site": cote,
+                            "note_qb": "nouvelle équipe : le bot ne mise pas" if nouv else "", "nouvelle": nouv, "hist": histo,
+                            "Sous-titre": f"Stat du joueur · {histo}", "type": "prop", "joueur": connus[k], "stat": marche,
+                            "juge": "pinnacle", "p_ancien": None, "sans_marche": True})
+    return out
+
+
+def anciens_picks(cand: pd.DataFrame, top: pd.DataFrame) -> pd.DataFrame:
+    """Les props NBA que l'ancienne méthode (moyenne des sites + notre modèle) aurait prises et que Pinnacle ne prend pas.
+    Avec les chances et l'avantage de l'ANCIENNE méthode, pour que la mise notée soit celle qu'elle aurait faite."""
+    if cand is None or cand.empty or "_ancienne_bon" not in cand:
+        return pd.DataFrame()
+    c = cand[cand["_ancienne_bon"]].copy()
+    if top is not None and not top.empty and len(c):
+        pris = set(zip(top["Match"].astype(str), top["Sélection"].astype(str)))
+        c = c[[(str(m), str(x)) not in pris for m, x in zip(c["Match"], c["Sélection"])]]
+    if c.empty:
+        return c
+    c["p_bot"], c["Edge"], c["juge"] = c["p_ancien"].astype(float), c["_edge_ancien"], "ancienne"
+    return c.sort_values("Edge", ascending=False).drop_duplicates("joueur")
+
+
 def poids_match(sp: str, poids: float) -> float:
     """Poids du modèle maison pour un pari de MATCH (pas les props)."""
     if sp in POIDS_MODELE_MATCH:
@@ -560,9 +610,19 @@ def page(cle: str, get_json, gh_lire, gh_ecrire, secret, sp: str = "NFL"):
             attente = attente | ui.cote_perimee(cand, oddspapi.age_min(_b365) if _b365 else None)   # jamais de mise
             # 23 déc. : joueur NBA qui vient de changer d'équipe = pas de mise, seulement un suivi (groupe à part)
             nouv = cand["nouvelle"].eq(True) if "nouvelle" in cand else pd.Series(False, index=cand.index)
-            cand["_exclu"] = attente | nouv
+            # 24 déc. : props NBA, Pinnacle décide. Sans prix Pinnacle lu en même temps que bet365 = pas de mise
+            sans_juge = (cand["type"] == "prop") & cand["juge"].ne("pinnacle") if "juge" in cand else pd.Series(False, index=cand.index)
+            cand["_sans_juge"] = sans_juge
+            cand.loc[sans_juge, "Note"] = ["pas de mise : Pinnacle n'a pas cette ligne, ou il est trop tard (le bot mise vers 14 h)" + (" · " + n if n else "")
+                                           for n in cand.loc[sans_juge, "Note"]]
+            cand["_exclu"] = attente | nouv | sans_juge
             passe = ((cand["Cote"] >= COTE_MIN_US) & (cand["Cote"] <= COTE_MAX_US) & (cand["Edge"] >= cand["edge_min"])
-                     & (cand["Edge"] <= EDGE_SUSPECT) & ~attente)   # « trop beau » = probablement une erreur
+                     & (cand["Edge"] <= EDGE_SUSPECT) & ~attente & ~sans_juge)   # « trop beau » = probablement une erreur
+            if "p_ancien" in cand:             # ce que l'ancienne méthode aurait misé : suivi à part, pour comparer
+                cand["_edge_ancien"] = pd.to_numeric(cand["p_ancien"], errors="coerce") * cand["Cote"].apply(cote_en_decimal) - 1
+                cand["_ancienne_bon"] = ((cand["type"] == "prop") & (cand["Cote"] >= COTE_MIN_US) & (cand["Cote"] <= COTE_MAX_US)
+                                         & (cand["_edge_ancien"] >= cand["edge_min"]) & (cand["_edge_ancien"] <= EDGE_SUSPECT)
+                                         & ~attente & ~nouv)
             cand["_nouvelle_bon"] = passe & nouv
             ok = cand[passe & ~nouv]
             # jusqu'à 5 picks de matchs ET jusqu'à 5 props : les props ne prennent plus la place des matchs
@@ -583,6 +643,7 @@ def page(cle: str, get_json, gh_lire, gh_ecrire, secret, sp: str = "NFL"):
 
     # ---- player props (NBA, NFL)
     lignes_props = []
+    props_lues = {}         # 24 déc. : noms ESPN des joueurs et absents, pour l'onglet « Bonnes chances »
     obs_props = []          # 22 déc. : observation (nombre d'avis, vraies cotes bet365 des deux côtés)
     if avec_props and not a_venir.empty:
         nbp = module_props(sp)
@@ -617,10 +678,22 @@ def page(cle: str, get_json, gh_lire, gh_ecrire, secret, sp: str = "NFL"):
             _sjs = {}
         if not sj.empty and not cp.empty:
             sj["cle"] = sj["joueur"].map(nbp.norm)
+            props_lues = {"connus": dict(zip(sj["cle"], sj["joueur"])), "absents": absents}
             principales = ui.lignes_principales_props(cp)
+            if sp == "NBA":            # 24 déc. : Pinnacle décide des props NBA (voir juge.py)
+                import juge
+                canon = juge.nom_commun(props_lues["connus"], nbp.norm)
+                ch_pin = juge.chances(_pin, a_venir, canon)
+                _now = datetime.now(TZ)
+                juge_pret = {f"{m['vis']} @ {m['dom']}" for _, m in a_venir.iterrows() if juge.a_temps(m["debut"], _now)} \
+                    if juge.lues_ensemble(_b365, _pin, _now) else set()          # les matchs où Pinnacle peut décider
+            vues_pin = set()
             for (match, marche, joueur, pt), g in cp.groupby(["match", "marche", "joueur", "point"]):
-                if (match, marche, joueur, pt) not in principales:
-                    continue                # ligne alternative : on ne garde que la ligne principale du joueur
+                _principale = (match, marche, joueur, pt) in principales
+                cle_pin = (match, marche, canon(joueur), float(pt)) if sp == "NBA" else None
+                p_pin = ch_pin.get(cle_pin) if sp == "NBA" else None
+                if not _principale and (p_pin is None or g.dropna(subset=["plus", "moins"]).empty):
+                    continue                # ligne alternative : on ne garde que la ligne principale du joueur (et celle de Pinnacle)
                 col, mot = nbp.MARCHES[marche]
                 if nbp.norm(joueur) in absents:
                     continue
@@ -640,7 +713,9 @@ def page(cle: str, get_json, gh_lire, gh_ecrire, secret, sp: str = "NFL"):
                     cotes_cote = [("plus", True)]
                 else:
                     continue
-                obs_props.append(observer_prop(_b365, a_venir, match, joueur, marche, pt, g, p_plus_m))
+                if _principale:
+                    obs_props.append(observer_prop(_b365, a_venir, match, joueur, marche, pt, g, p_plus_m))
+                vues_pin.add(cle_pin)
                 au_dessus = int((hist > pt).sum())
                 quand, d_espn = quand_de.get(match, ("", None))
                 for cote_col, est_plus in cotes_cote:
@@ -664,6 +739,11 @@ def page(cle: str, get_json, gh_lire, gh_ecrire, secret, sp: str = "NFL"):
                     # props : le calcul maison est trop sûr de lui (des centaines de props → les « meilleures »
                     # sont surtout du bruit). Il ne peut pas s'éloigner de plus de 20 points du marché.
                     p_bot = melanger(p_m, min(p_m + 0.2, 0.95, max(p_m - 0.2, 0.05, p_mod)), poids)
+                    _juge = {}
+                    if sp == "NBA":
+                        _juge = {"juge": "", "p_ancien": p_bot if _principale else None, "sans_marche": False}
+                        if match in juge_pret and p_pin is not None:
+                            p_bot, _juge["juge"] = (p_pin if est_plus else 1 - p_pin), "pinnacle"
                     candidats.append({"Quand": quand, "debut_tri": tri_de.get(match, ""), "Match": match, "Marché": "Prop",
                                       "Sélection": nbp.texte(joueur, marche, est_plus, pt, mot), "point": pt,
                                       "Cote": int(best[cote_col]), "Book": best["book"], "p_marche": p_m,
@@ -673,14 +753,19 @@ def page(cle: str, get_json, gh_lire, gh_ecrire, secret, sp: str = "NFL"):
                                       "note_qb": "nouvelle équipe : le bot ne mise pas" if _nouv else "", "nouvelle": _nouv,
                                       "hist": f"moyenne {moy:.1f} · {au_dessus}/{len(hist)} matchs au-dessus",
                                       "Sous-titre": f"Stat du joueur · moyenne {moy:.1f} · {au_dessus}/{len(hist)} matchs au-dessus",
-                                      "type": "prop", "joueur": joueur, "stat": marche})
+                                      "type": "prop", "joueur": joueur, "stat": marche, **_juge})
+            if sp == "NBA" and juge_pret:
+                candidats += props_pinnacle_seul(_b365, a_venir, {c: p for c, p in ch_pin.items() if c[0] in juge_pret}, vues_pin, sj, absents, nbp, canon, props_lues["connus"], quand_de, tri_de)
 
     ui.etape("calcul")
     cand, top = calculer(candidats)
     apercu.empty()
 
     noms_onglets = ["Top picks", "Résultats", "👀 Suivis", "📋 Matchs", "Bankroll", "Blessés", "Forces"] + (["Props"] if avec_props else [])
-    onglets = st.tabs(noms_onglets)
+    if sp == "NBA":                    # 24 déc. : onglet « 🎯 Bonnes chances », juste après Top picks
+        noms_onglets.insert(1, "🎯 Bonnes chances")
+    onglets = list(st.tabs(noms_onglets))
+    t_bonnes = onglets.pop(1) if sp == "NBA" else None
     t_top, t_res, t_suivis, t_matchs, t_bank, t_bless, t_forces = onglets[:7]
     cols = ["Quand", "Match", "Marché", "Sélection", "Cote", "Book", "Cote mon site", "Jouable",
             "p_marche", "p_bot", "Edge", "Cote min.", "Note"]
@@ -703,7 +788,7 @@ def page(cle: str, get_json, gh_lire, gh_ecrire, secret, sp: str = "NFL"):
             ui.cartes_differees(top, mon_site, "Quand", ico)   # tes picks encore en jeu, s'il y en a
             ui.vide("Le marché est juste", "Aucun pari ne passe les règles. Les plus proches :")
             st.write("")
-            ui.cartes(cand[cand["Edge"] <= EDGE_SUSPECT].sort_values("Edge", ascending=False).head(3),
+            ui.cartes(cand[(cand["Edge"] <= EDGE_SUSPECT) & ~cand["_sans_juge"]].sort_values("Edge", ascending=False).head(3),
                       mon_site, "Quand", ico, attenue=True)
         else:
             ui.cartes_differees(top, mon_site, "Quand", ico)
@@ -771,10 +856,14 @@ def page(cle: str, get_json, gh_lire, gh_ecrire, secret, sp: str = "NFL"):
             _aur = ui.auraient_ete_mises(cand, top, COTE_MIN_US, COTE_MAX_US, EDGE_SUSPECT)
             _nouv = (cand[cand["_nouvelle_bon"]].sort_values("Edge", ascending=False).drop_duplicates("joueur")
                      if "_nouvelle_bon" in cand else pd.DataFrame())
-            bk, _ch = ui.ajouter_suivis(bk, _lignes(ui.paris_proches(cand, pd.concat([top, _aur, _nouv]), EDGE_SUSPECT)),
-                                        _modif, auraient=_lignes(_aur), nouvelles=_lignes(_nouv))
+            _anc = anciens_picks(cand, top)          # 24 déc. : l'ancienne méthode des props NBA continue, en suivi seulement
+            _juges = cand[~cand["_sans_juge"]] if "_sans_juge" in cand else cand
+            bk, _ch = ui.ajouter_suivis(bk, _lignes(ui.paris_proches(_juges, pd.concat([top, _aur, _nouv, _anc]), EDGE_SUSPECT)),
+                                        _modif, auraient=_lignes(_aur), nouvelles=_lignes(_nouv), anciennes=_lignes(_anc))
             change = change or _ch
-            bk, _ch = ui.noter_fermeture(bk, cand, _modif)      # 22 déc. : chances du marché avant le match (CLV)
+            # 22 déc. : chances du marché avant le match (CLV). Une ligne que seul Pinnacle a n'est pas relue plus tard : pas de CLV
+            _suivies = cand[cand["sans_marche"].ne(True)] if "sans_marche" in cand else cand
+            bk, _ch = ui.noter_fermeture(bk, _suivies, _modif)
             change = change or _ch
         termines = {f"{m['vis']} @ {m['dom']}|{m['date_espn']}": m for _, m in saison.iterrows()}
         for i, r in bk[bk["statut"].isin(["En attente", "Suivi"])].iterrows():
@@ -823,6 +912,25 @@ def page(cle: str, get_json, gh_lire, gh_ecrire, secret, sp: str = "NFL"):
     with t_suivis:
         ui.page_suivis(bk, ico)
 
+    if t_bonnes is not None:
+        with t_bonnes:
+            try:                       # un onglet à part : il ne doit jamais faire planter le reste de la page
+                import bonnes
+                import parallele
+                nbp = module_props(sp)
+                bc, sha_bc = gh_lire(bonnes.FICHIER)
+                bc, ch_bc = bonnes.regler(bc, saison, lambda mid: nbp.boxscore(mid, get_json), lambda r, box: regler_prop(r, box, nbp))
+                if not parallele.lecture_seule() and _pin and props_lues:
+                    neufs = bonnes.candidats(_b365, _pin, a_venir, props_lues["connus"], props_lues["absents"], nbp, datetime.now(TZ))
+                    bc, _ch = bonnes.ajouter(bc, neufs)
+                    ch_bc = ch_bc or _ch
+                if ch_bc and secret("GITHUB_TOKEN") is not None:
+                    gh_ecrire(bonnes.FICHIER, bc, sha_bc)
+                bonnes.page(bc, aujourdhui.isoformat())
+            except Exception as err:
+                print(f"[bonnes chances] {type(err).__name__} : {err}", flush=True)
+                st.warning("L'onglet « Bonnes chances » a rencontré une erreur. Fais une capture et envoie-la à Claude.")
+
     with t_bless:
         eqs = set(a_venir["dom"]) | set(a_venir["vis"]) if not a_venir.empty else set()
         if bl.empty or not eqs:
@@ -850,5 +958,10 @@ def page(cle: str, get_json, gh_lire, gh_ecrire, secret, sp: str = "NFL"):
                 v = v.rename(columns={"p_bot": "Bot %", "hist": "Historique",
                                       "Cote mon site": f"Cote {mon_site or 'mon site'}"})
                 st.dataframe(v.style.format({"Bot %": "{:.0%}", "Edge": "{:+.1%}"}), hide_index=True, width="stretch")
-                st.caption(f"Bot % = chance estimée (moyenne des {module_props(sp).NB_MATCHS} derniers matchs du joueur + marché). "
-                           "Un pick prop demande un edge d'au moins 6 %. Vérifie que le joueur joue avant de miser.")
+                if sp == "NBA":
+                    st.caption("Bot % = les chances selon Pinnacle quand il a la même ligne, lue en même temps que bet365. Sinon, "
+                               "l'ancienne estimation, et le bot ne mise pas. Il faut un avantage d'au moins 3 %. "
+                               "Vérifie que le joueur joue avant de miser.")
+                else:
+                    st.caption(f"Bot % = chance estimée (moyenne des {module_props(sp).NB_MATCHS} derniers matchs du joueur + marché). "
+                               "Un pick prop demande un edge d'au moins 6 %. Vérifie que le joueur joue avant de miser.")

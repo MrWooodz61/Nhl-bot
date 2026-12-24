@@ -31,7 +31,7 @@ def _recharger_modules_modifies() -> None:
     import os
     import sys
     for nom in ("parallele", "memoire", "fiches", "ui", "distributions", "saison_joueurs", "moneypuck", "oddspapi", "dfo", "an_lnh",
-                "compare_props", "nhl_props", "nba_props", "nfl_props", "equipes", "ufc"):
+                "compare_props", "nhl_props", "nba_props", "nfl_props", "juge", "bonnes", "equipes", "ufc"):
         mod = sys.modules.get(nom)
         if mod is None or not getattr(mod, "__file__", None):
             continue

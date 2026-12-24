@@ -171,9 +171,9 @@ def _marches(cle: str) -> dict:
     return {int(m["marketId"]): m for m in _get("markets", cle)}
 
 
-@st.cache_data(ttl=3 * 3600, show_spinner=False)
+@st.cache_data(ttl=10 * 3600, show_spinner=False)      # 24 déc. : 3 h -> 10 h, pour épargner 1 ou 2 requêtes par sport et par jour
 def _matchs(cle: str, ligue: int) -> dict:
-    """{fixtureId: 'VIS @ DOM'} des matchs à venir. Gardé 3 h."""
+    """{fixtureId: 'VIS @ DOM'} des matchs à venir. Gardé 10 h."""
     lst = _get("fixtures", cle, tournamentId=ligue, statusId=0)
     out = {}
     for f in lst:
@@ -415,7 +415,8 @@ def gagnants(cle: str | None, sport: str, site: str = "bet365", prochain=None) -
     if maintenant.hour < 12 and not matin:
         return []          # pas de lecture avant midi (cotes plus stables), sauf pour un match de midi ou avant
     _recaler(cle)
-    if utilisees_ce_mois() >= (LIMITE_PINNACLE if site == "pinnacle" else LIMITE_MOIS - 5):
+    # 24 déc. : en NBA, Pinnacle décide des props : sa lecture passe aussi longtemps que celle de bet365
+    if utilisees_ce_mois() >= (LIMITE_PINNACLE if site == "pinnacle" and sport != "NBA" else LIMITE_MOIS - 5):
         return []
     periode = f"{maintenant.date()}-matin{prochain:%H%M}" if matin else periode_lecture(maintenant, site)
     if _ECHECS.get((sport, periode, site)):
