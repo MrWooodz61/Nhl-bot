@@ -141,3 +141,36 @@ def test_les_deux_moteurs_controlent_l_age():
     for f in ("app.py", "equipes.py"):
         t = r.joinpath(f).read_text(encoding="utf-8")
         assert t.count("ui.cote_perimee(cand, ") == 1 and t.index("ui.cote_perimee(cand, ") < t.index({"app.py": "ok = cand[(cand[\"Cote\"]", "equipes.py": "passe = ((cand[\"Cote\"]"}[f])
+
+
+# ---- 23 déc. : lecture vers 11 h 30 pour un match de midi
+def test_match_de_midi(api, monkeypatch):
+    g = lambda **k: oddspapi.gagnants("k", "NBA", prochain=H(12, 0, 25), **k)
+    monkeypatch.setattr(oddspapi, "_matchs", lambda *a: {"1": ("SA @ NY", "New York Knicks", "San Antonio Spurs", "2026-12-25T17:00:00Z"),
+                                                         "2": ("MIA @ BOS", "Boston Celtics", "Miami Heat", "2026-12-25T19:30:00Z"),
+                                                         "3": ("A @ B", "B", "A", None)})
+    vrai = oddspapi._get
+    monkeypatch.setattr(oddspapi, "_get", lambda *a, **p: (vrai(*a, **p), [{"fixtureId": i, "bookmakerOdds": {}} for i in (1, 2, 3)])[1])
+    for h, m in ((8, 0), (11, 0), (11, 15)):                                  # trop tôt : aucune requête
+        api["heure"] = H(h, m, 25); assert g() == []
+    assert _n(api, "bet365") == 0
+    api["heure"] = H(11, 26, 25); a = g()
+    assert [e["noms"][0] for e in a] == ["New York Knicks"] and _n(api, "bet365") == 1      # seulement le match de midi
+    api["heure"] = H(11, 44, 25); b = g()                                     # 2e passage : même lecture, encore fraîche
+    assert _n(api, "bet365") == 1 and oddspapi.age_min(b, H(11, 44, 25)) == 18 <= ui.AGE_MAX_BET365
+    api["heure"] = H(14, 1, 25); c = oddspapi.gagnants("k", "NBA", prochain=H(14, 30, 25))
+    assert _n(api, "bet365") == 2 and len(c) == 3 and oddspapi.age_min(c, H(14, 1, 25)) == 0      # l'après-midi reste pareille
+    api["heure"] = H(19, 30, 25); oddspapi.gagnants("k", "NBA", prochain=H(20, 0, 25))
+    assert _n(api, "bet365") == 3                                             # le soir aussi
+
+
+@pytest.mark.parametrize("maintenant, prochain, attendu", [
+    (H(11, 25), H(12), True), (H(11, 40), H(12, 15), True), (H(11, 55), H(12, 30), False),      # 12 h 30 : un passage après midi suffit
+    (H(11, 55), H(13), False), (H(12, 0), H(12, 15), False), (H(8, 55), H(9, 30), True), (H(11, 25), None, False), (H(12, 5), H(12), False)])
+def test_quand_lire_le_matin(maintenant, prochain, attendu):
+    assert oddspapi.lecture_du_matin(maintenant, prochain) is attendu
+
+
+def test_sans_match_de_midi_rien_ne_change(api):
+    api["heure"] = H(11, 26)
+    assert oddspapi.gagnants("k", "NBA") == [] and oddspapi.gagnants("k", "NBA", prochain=H(19)) == [] and api["appels"] == []
