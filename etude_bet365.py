@@ -11,7 +11,7 @@ Octobre et novembre servent à CHERCHER, décembre à VÉRIFIER, regardé une se
 3. Bonnes chances : 70 % et plus, cote d'au moins 1,20, bet365 paie au moins le juste prix.
 Joueur absent = remboursé. Un prix plus haut que celui d'une ligne plus difficile est impossible : retiré. Numéro de joueur incertain : retiré.
 Une piste ne compte que si la vérification va dans le même sens."""
-import csv, gc, os, re, sys, time
+import csv, gc, os, re, sys, threading, time
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
@@ -85,17 +85,26 @@ FL, FN = "etude_bet365_saison_boites_lnh.csv", "etude_bet365_saison_noms.csv"
 CL = ["game", "date", "dom", "vis", "equipe", "id", "nom", "pos", "toi", "g", "a", "tirs", "bloqués", "arrets", "tirs_contre", "partant"]
 
 
+CODES = {}
+
+
 def js(url):
-    for k in range(4):
+    """Une demande à la fois, environ 1 par seconde ; attend plus longtemps si le site dit « trop vite »."""
+    for k in range(6):
+        att = 5 * (k + 1)
         try:
-            r = requests.get(url, timeout=40)
+            r = requests.get(url, timeout=15, headers={"User-Agent": "Mozilla/5.0"})
+            CODES[r.status_code] = CODES.get(r.status_code, 0) + 1
             if r.status_code == 200:
+                time.sleep(0.6)
                 return r.json()
             if r.status_code == 404:
                 return {}
-        except (requests.RequestException, ValueError):
-            pass
-        time.sleep(2 + 3 * k)
+            if str(r.headers.get("Retry-After", "")).isdigit():
+                att = min(90, int(r.headers["Retry-After"]) + 1)
+        except (requests.RequestException, ValueError) as err:
+            CODES[type(err).__name__] = CODES.get(type(err).__name__, 0) + 1
+        time.sleep(att)
     return {}
 
 
@@ -117,19 +126,20 @@ def boites():
                                 "a": p.get("assists"), "tirs": p.get("sog"), "bloqués": p.get("blockedShots"), "arrets": p.get("saves"),
                                 "tirs_contre": p.get("shotsAgainst"), "partant": p.get("starter")})
         return out
-    with ThreadPoolExecutor(4) as ex:
-        n = 0
-        for g in ex.map(une, range(1, 640)):
-            if g:
-                ajouter(FL, CL, g)
-                n += 1
-    print("boites LNH", n, flush=True)
+    n = 0
+    for i in range(1, 640):
+        g = une(i)
+        if g:
+            ajouter(FL, CL, g)
+            n += 1
+        if i in (1, 5, 20) or i % 100 == 0:
+            print("boites LNH", i, n, CODES, flush=True)
     noms = []
     for eq in sorted({x["equipe"] for x in deja(FL)}):
         r = js(f"{NHL}/roster/{eq}/20262027")
         for grp in ("forwards", "defensemen", "goalies"):
             noms += [{"source": "nhl", "id": p.get("id"), "nom": f"{p['firstName']['default']} {p['lastName']['default']}", "equipe": eq} for p in r.get(grp) or []]
-    ajouter(FN, ["source", "id", "nom", "equipe"], noms)
+    ajouter(FN.replace("noms", "alignements"), ["source", "id", "nom", "equipe"], noms)
     print("alignements", len(noms), flush=True)
 
 
@@ -217,8 +227,12 @@ def cotes():
 if __name__ == "__main__":
     if not CLE:
         sys.exit("Secret ODDSPAPI_KEY absent")
-    for f in (boites, cotes):
+    def sur(f):
         try:
             f()
         except Exception as err:
             print("arret", f.__name__, type(err).__name__, "ligne", err.__traceback__.tb_lineno, flush=True)
+    fil = threading.Thread(target=sur, args=(boites,), daemon=True)      # la LNH et OddsPapi sont lus en même temps
+    fil.start()
+    sur(cotes)
+    fil.join(timeout=30 * 60)
