@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import html
+import re
 
 import numpy as np
 import pandas as pd
@@ -1523,13 +1524,17 @@ def carte_pick(r: pd.Series, mon_site: str | None, quand: str, icone: str, atten
         ligne_mise = (f'<div class="pied"><span>Mise conseillée</span>'
                       f'<span><b>{fmt_u(u)}</b> ({u * VALEUR_UNITE:.0f} $)</span></div>')
     import fiches                      # 23 déc. : logos et rôle du joueur (affichage seulement)
+    import formes                      # 24 déc. : ses 10 et 20 derniers matchs (affichage seulement)
     sp_ = fiches.sport_de(icone, r)
+    forme_ = formes.html_(sp_, r)
+    if forme_:                         # sinon la carte dirait deux fois la même chose
+        sous_titre = re.sub(r" · \d+/\d+ matchs au-dessus$", "", str(sous_titre))
     st.markdown(f"""<div class="carte{' attenue' if attenue else ''}">
 <div class="bande"><span>{icone} <b>{fiches.match_html(sp_, r["Match"])}</b></span><span>{e(quand)}</span></div>
 <div class="corps">
 {verdict}
 <div class="pari">{fiches.logo_pari(sp_, r)}{e(titre)}</div>
-<div class="explic">{e(sous_titre)}</div>{fiches.role_html(sp_, r)}
+<div class="explic">{e(sous_titre)}</div>{forme_}{fiches.role_html(sp_, r)}
 <div class="cotes">
   {btn_site}
   <div class="btn"><div class="lbl">Minimum à accepter</div><div class="val">{us(r["Cote min."])}</div></div>

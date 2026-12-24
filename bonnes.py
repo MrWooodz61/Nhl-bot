@@ -185,6 +185,7 @@ def _texte(sport: str, r) -> str:
 
 def carte(r: pd.Series, sport: str = "NBA") -> None:
     import fiches
+    import formes
     import ui
     e = lambda x: html.escape(str(x))
     p, dec, s = float(r["chances"]), ui._dec(r["cote"]), str(r["statut"])
@@ -195,7 +196,7 @@ def carte(r: pd.Series, sport: str = "NBA") -> None:
 <div class="bande"><span>{ICONES[sport]} <b>{fiches.match_html(sport, r["match"])}</b></span><span>{e(heure or r["date"])}</span></div>
 <div class="corps"><span class="verdict {couleur}">{txt}</span>
 <div class="pari">{fiches.logo_pari(sport, r)}{e(_texte(sport, r))}</div>
-{fiches.role_html(sport, r) if s == "En attente" else ""}
+{formes.html_(sport, r) + fiches.role_html(sport, r) if s == "En attente" else ""}
 <div class="cotes">
   <div class="btn"><div class="lbl">Chances</div><div class="val">{p:.0%}</div></div>
   <div class="btn"><div class="lbl">bet365</div><div class="val">{_fr(dec)}</div></div>
