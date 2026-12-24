@@ -856,11 +856,11 @@ if sport == "📊 Bilan":
         if b.empty or "statut" not in b:
             continue
         for c_ in ("date", "match", "marche", "selection", "point", "cote", "cote_matin", "cote_finale", "mise", "gain",
-                   "modele", "p_fermeture"):
+                   "modele", "p_fermeture", "methode"):
             if c_ not in b:
                 b[c_] = np.nan
         b = b.assign(sport=nom)[["date", "match", "marche", "selection", "point", "cote", "cote_matin", "cote_finale", "mise",
-                                 "statut", "gain", "sport", "modele", "p_fermeture"]]
+                                 "statut", "gain", "sport", "modele", "p_fermeture", "methode"]]
         if _seul_v2:
             b = ui.depuis_v2(b)      # 21 déc. : nouveau départ (les paris d'avant sont dans les archives)
         morceaux.append(b)
@@ -876,6 +876,7 @@ if sport == "📊 Bilan":
     ui.paris_en_dollars(pd.concat(morceaux, ignore_index=True) if morceaux else pd.DataFrame(),
                         aujourdhui.isoformat(), bankroll_depart=BANKROLL_DEPART if _seul_v2 else None,
                         sports=list(fichiers))
+    _tout_clo = pd.concat(morceaux, ignore_index=True) if morceaux else pd.DataFrame()
     if morceaux:                    # 22 déc. : CLV (prix pris vs chances du marché juste avant le match)
         _tous = pd.concat(morceaux, ignore_index=True)
         _tous = _tous[~_tous["statut"].astype(str).str.startswith(("Suivi", "Retiré"))]
@@ -887,6 +888,10 @@ if sport == "📊 Bilan":
         else:
             st.caption("📐 CLV : pas encore mesuré (les chances du marché juste avant le match sont notées "
                        "depuis le 22 déc.).")
+    try:                            # 24 déc. : chaque pari contre la dernière cote de Pinnacle (cloture.py, le matin)
+        ui.afficher_contre_pinnacle(_tout_clo, gh_lire("cloture_pinnacle.csv")[0])
+    except Exception as err:
+        print(f"[contre pinnacle] {type(err).__name__} : {err}", flush=True)
     ui.afficher_analyses(gh_lire, aujourdhui.isoformat())
     _avance = st.expander("📈 Détails avancés (par sport, par type, suivis, historique)", expanded=False)
     _avance.__enter__()
