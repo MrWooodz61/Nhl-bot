@@ -13,10 +13,10 @@ def _bk():
 def test_chaque_suivi_dans_un_seul_groupe_et_trie():
     b = _bk()
     g = ui.groupes_suivis(b)
-    assert [len(d) for _, _, d in g] == [12, 2, 2]
+    assert [len(d) for _, _, d in g] == [12, 2, 0, 2]
     assert sorted(i for _, _, d in g for i in d.index) == list(b.index)
     assert all(d["edge"].is_monotonic_decreasing for _, _, d in g)
-    assert [len(d) for _, _, d in ui.groupes_suivis(b.drop(columns=["note", "edge"]))] == [0, 0, 16]      # vieux fichiers
+    assert [len(d) for _, _, d in ui.groupes_suivis(b.drop(columns=["note", "edge"]))] == [0, 0, 0, 16]      # vieux fichiers
 
 
 def test_page_complete():
