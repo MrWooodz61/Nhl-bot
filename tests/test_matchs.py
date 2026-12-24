@@ -39,7 +39,7 @@ def test_sauvegarde_robot_et_lecture_telephone(monkeypatch):
     def ecrire(f, df, sha):
         disque[f] = df.copy(); return True
     calls = []
-    monkeypatch.setattr(ui, "afficher_matchs", lambda df: calls.append(df))
+    monkeypatch.setattr(ui, "afficher_matchs", lambda df, sport=None: calls.append(df))
     top = pd.DataFrame([{"Match": "TOR @ MTL", "Sélection": "MTL"}])
     # robot : il a les cotes -> il sauvegarde
     monkeypatch.setattr(parallele, "lecture_seule", lambda: False)
