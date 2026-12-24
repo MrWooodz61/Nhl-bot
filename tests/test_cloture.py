@@ -55,7 +55,7 @@ def test_cotes_finales(dossier):
     assert K.noter("k", d, Q) == 7
     assert [a[0] for a in appels] == ["markets", "historical-odds"] and appels[1][1] == {"fixtureId": "f1", "bookmakers": "pinnacle"}
     r = {x["selection"]: x for x in K.lire_csv(d, K.F_CLO)}
-    j = lambda a, b: pytest.approx((1 / a) / (1 / a + 1 / b), abs=1e-3)
+    j = lambda a, b: pytest.approx(K.sans_marge(1 / a, 1 / b, "LNH"), abs=1e-3)
     assert float(r["STL"]["p_pinnacle"]) == j(2.10, 1.80)                                   # le visiteur, dernière cote AVANT le match
     assert float(r["Plus de 5.5"]["p_pinnacle"]) == j(1.95, 1.91)
     assert float(r["STL +1.5"]["p_pinnacle"]) == j(1.55, 2.6)                               # ligne -1,5 du domicile = +1,5 du visiteur

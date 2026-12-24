@@ -100,11 +100,11 @@ def test_ancienne_methode_en_suivi(monkeypatch):
     assert ui.depuis_v2(bk).pipe(ui.sans_suivis).empty                                                   # jamais dans la bankroll
 
 
-def test_lecture_pinnacle_nba_prioritaire(monkeypatch):
+def test_lecture_pinnacle_jusqu_a_la_limite(monkeypatch):
     lus = []
     monkeypatch.setattr(parallele, "lecture_seule", lambda: False)
     monkeypatch.setattr(oddspapi, "_recaler", lambda c: None)
-    monkeypatch.setattr(oddspapi, "utilisees_ce_mois", lambda: 200)
+    monkeypatch.setattr(oddspapi, "utilisees_ce_mois", lambda: 220)
     monkeypatch.setattr(oddspapi, "_gagnants", lambda c, sp, p, site: lus.append((sp, site)) or [{"x": 1}])
     monkeypatch.setattr(oddspapi, "_ECHECS", {})
 
@@ -115,9 +115,9 @@ def test_lecture_pinnacle_nba_prioritaire(monkeypatch):
     monkeypatch.setattr(oddspapi, "_dt", D)
     for sp in ("NBA", "LNH", "NFL"):
         oddspapi.gagnants("k", sp, "pinnacle")
-    assert lus == [("NBA", "pinnacle")]                                   # au-dessus de 180 : NBA seulement
+    assert lus == [("NBA", "pinnacle"), ("LNH", "pinnacle"), ("NFL", "pinnacle")]      # il décide dans les trois sports
     monkeypatch.setattr(oddspapi, "utilisees_ce_mois", lambda: 245)
-    assert oddspapi.gagnants("k", "NBA", "pinnacle") == [] and len(lus) == 1
+    assert oddspapi.gagnants("k", "NBA", "pinnacle") == [] and len(lus) == 3
 
 
 def test_affichage():
