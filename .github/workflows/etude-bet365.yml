@@ -10,7 +10,7 @@ permissions:
 jobs:
   lire:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 200
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -20,9 +20,10 @@ jobs:
       - run: python etude_bet365.py
         env:
           ODDSPAPI_KEY: ${{ secrets.ODDSPAPI_KEY }}
-      - run: |
+      - if: always()
+        run: |
           git config user.name "etude"
           git config user.email "etude@users.noreply.github.com"
           git add etude_bet365*.csv
-          git commit -m "Etude : props bet365 recues"
-          git push origin HEAD:etude-sources
+          git commit -m "Etude : props bet365 recues" || exit 0
+          git pull --rebase origin etude-sources && git push origin HEAD:etude-sources
