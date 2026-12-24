@@ -1,0 +1,288 @@
+sujet,cle,valeur
+quota avant,utilisees / limite,129 / 250
+ligue,132,nba nba
+ligue,875,nba-all-star-game nba all star game
+ligue,1580,nba-g-league nba g league
+ligue,2382,nba-preseason nba preseason
+ligue,15822,nba-summer-league nba summer league
+ligue,23881,nba-rising-stars nba rising stars
+ligue,25467,nba-africa-game nba africa game
+ligue,38949,nba-draft nba draft
+ligue,40401,nba-cup nba cup
+ligue,41126,nba-g-league-tip-off-tournament nba g league tip-off tournament
+ligue,53592,nba-specials nba specials
+matchs finis,nombre,3090
+matchs finis,premier,2024-10-22T23:30:00.000Z
+matchs finis,dernier,2026-12-24T02:00:00.000Z
+matchs finis,par mois,"{'2024-10': 67, '2024-11': 222, '2024-12': 191, '2025-01': 224, '2025-02': 173, '2025-03': 245, '2025-04': 151, '2025-05': 39, '2025-06': 8, '2025-10': 75, '2025-11': 221, '2025-12': 195, '2026-01': 233, '2026-02': 168, '2026-03': 237, '2026-04': 147, '2026-05': 40, '2026-06': 5, '2026-10': 84, '202"
+noms,nombre,6950
+erreur,historical-odds,404
+erreur,historical-odds,404
+2026-02-01T00:00 Atlanta Hawks @ Indiana Pacers,taille Ko,7162
+2026-02-01T00:00 Atlanta Hawks @ Indiana Pacers,draftkings : marches d'equipe,5
+2026-02-01T00:00 Atlanta Hawks @ Indiana Pacers,draftkings : premier / dernier prix,2026-01-31T02:18:10.031Z / 2026-02-01T02:28:31.973Z
+2026-02-01T00:00 Atlanta Hawks @ Indiana Pacers,draftkings : issues de props avec un prix 30 min avant,0
+2026-02-01T00:00 Atlanta Hawks @ Indiana Pacers,draftkings : autres props,
+2026-02-01T00:00 Atlanta Hawks @ Indiana Pacers,pinnacle : marches d'equipe,5
+2026-02-01T00:00 Atlanta Hawks @ Indiana Pacers,pinnacle : premier / dernier prix,2026-01-31T02:52:37.796Z / 2026-02-01T02:18:45.766Z
+2026-02-01T00:00 Atlanta Hawks @ Indiana Pacers,pinnacle : issues de props avec un prix 30 min avant,68
+2026-02-01T00:00 Atlanta Hawks @ Indiana Pacers,pinnacle : playertotals-points,"11 joueurs, 20 lignes, 20 avec plus ET moins"
+2026-02-01T00:00 Atlanta Hawks @ Indiana Pacers,pinnacle : playertotals-rebounds,"5 joueurs, 6 lignes, 6 avec plus ET moins"
+2026-02-01T00:00 Atlanta Hawks @ Indiana Pacers,pinnacle : playertotals-assists,"3 joueurs, 5 lignes, 5 avec plus ET moins"
+2026-02-01T00:00 Atlanta Hawks @ Indiana Pacers,pinnacle : playertotals-3pointers,"3 joueurs, 6 lignes, 6 avec plus ET moins"
+2026-02-01T00:00 Atlanta Hawks @ Indiana Pacers,pinnacle : autres props,
+2026-02-01T00:00 Atlanta Hawks @ Indiana Pacers,noms de joueurs trouvés,"0 / 12 ex. [None, None, None, None]"
+2026-03-01T00:00 Toronto Raptors @ Washington Wizards,taille Ko,6584
+2026-03-01T00:00 Toronto Raptors @ Washington Wizards,draftkings : marches d'equipe,6
+2026-03-01T00:00 Toronto Raptors @ Washington Wizards,draftkings : premier / dernier prix,2026-02-28T02:15:19.180Z / 2026-03-01T02:32:12.448Z
+2026-03-01T00:00 Toronto Raptors @ Washington Wizards,draftkings : issues de props avec un prix 30 min avant,0
+2026-03-01T00:00 Toronto Raptors @ Washington Wizards,draftkings : autres props,
+2026-03-01T00:00 Toronto Raptors @ Washington Wizards,pinnacle : marches d'equipe,5
+2026-03-01T00:00 Toronto Raptors @ Washington Wizards,pinnacle : premier / dernier prix,2026-02-28T00:53:42.855Z / 2026-03-01T02:25:06.959Z
+2026-03-01T00:00 Toronto Raptors @ Washington Wizards,pinnacle : issues de props avec un prix 30 min avant,94
+2026-03-01T00:00 Toronto Raptors @ Washington Wizards,pinnacle : playertotals-points,"12 joueurs, 25 lignes, 25 avec plus ET moins"
+2026-03-01T00:00 Toronto Raptors @ Washington Wizards,pinnacle : playertotals-rebounds,"6 joueurs, 8 lignes, 8 avec plus ET moins"
+2026-03-01T00:00 Toronto Raptors @ Washington Wizards,pinnacle : playertotals-assists,"5 joueurs, 5 lignes, 5 avec plus ET moins"
+2026-03-01T00:00 Toronto Raptors @ Washington Wizards,pinnacle : playertotals-3pointers,"10 joueurs, 11 lignes, 11 avec plus ET moins"
+2026-03-01T00:00 Toronto Raptors @ Washington Wizards,pinnacle : autres props,
+2026-03-01T00:00 Toronto Raptors @ Washington Wizards,noms de joueurs trouvés,"0 / 14 ex. [None, None, None, None]"
+2026-04-01T00:00 New York Knicks @ Houston Rockets,taille Ko,7072
+2026-04-01T00:00 New York Knicks @ Houston Rockets,bet365 : marches d'equipe,3
+2026-04-01T00:00 New York Knicks @ Houston Rockets,bet365 : premier / dernier prix,2026-03-31T02:43:47.853Z / 2026-04-01T02:13:23.833Z
+2026-04-01T00:00 New York Knicks @ Houston Rockets,bet365 : issues de props avec un prix 30 min avant,0
+2026-04-01T00:00 New York Knicks @ Houston Rockets,bet365 : autres props,
+2026-04-01T00:00 New York Knicks @ Houston Rockets,draftkings : marches d'equipe,6
+2026-04-01T00:00 New York Knicks @ Houston Rockets,draftkings : premier / dernier prix,2026-03-30T22:23:18.476Z / 2026-04-01T02:27:24.561Z
+2026-04-01T00:00 New York Knicks @ Houston Rockets,draftkings : issues de props avec un prix 30 min avant,0
+2026-04-01T00:00 New York Knicks @ Houston Rockets,draftkings : autres props,
+2026-04-01T00:00 New York Knicks @ Houston Rockets,pinnacle : marches d'equipe,5
+2026-04-01T00:00 New York Knicks @ Houston Rockets,pinnacle : premier / dernier prix,2026-03-31T01:20:28.776Z / 2026-04-01T02:21:44.331Z
+2026-04-01T00:00 New York Knicks @ Houston Rockets,pinnacle : issues de props avec un prix 30 min avant,64
+2026-04-01T00:00 New York Knicks @ Houston Rockets,pinnacle : playertotals-points,"11 joueurs, 13 lignes, 13 avec plus ET moins"
+2026-04-01T00:00 New York Knicks @ Houston Rockets,pinnacle : playertotals-rebounds,"6 joueurs, 6 lignes, 6 avec plus ET moins"
+2026-04-01T00:00 New York Knicks @ Houston Rockets,pinnacle : playertotals-assists,"7 joueurs, 7 lignes, 7 avec plus ET moins"
+2026-04-01T00:00 New York Knicks @ Houston Rockets,pinnacle : playertotals-3pointers,"5 joueurs, 6 lignes, 6 avec plus ET moins"
+2026-04-01T00:00 New York Knicks @ Houston Rockets,pinnacle : autres props,
+2026-04-01T00:00 New York Knicks @ Houston Rockets,noms de joueurs trouvés,"0 / 13 ex. [None, None, None, None]"
+2026-05-01T00:00 Boston Celtics @ Philadelphia 76ers,taille Ko,23734
+2026-05-01T00:00 Boston Celtics @ Philadelphia 76ers,bet365 : marches d'equipe,3
+2026-05-01T00:00 Boston Celtics @ Philadelphia 76ers,bet365 : premier / dernier prix,2026-04-29T03:44:27.672Z / 2026-05-01T03:11:08.241Z
+2026-05-01T00:00 Boston Celtics @ Philadelphia 76ers,bet365 : issues de props avec un prix 30 min avant,0
+2026-05-01T00:00 Boston Celtics @ Philadelphia 76ers,bet365 : autres props,
+2026-05-01T00:00 Boston Celtics @ Philadelphia 76ers,draftkings : marches d'equipe,6
+2026-05-01T00:00 Boston Celtics @ Philadelphia 76ers,draftkings : premier / dernier prix,2026-04-29T02:11:13.046Z / 2026-05-01T02:29:51.358Z
+2026-05-01T00:00 Boston Celtics @ Philadelphia 76ers,draftkings : issues de props avec un prix 30 min avant,1036
+2026-05-01T00:00 Boston Celtics @ Philadelphia 76ers,draftkings : playertotals-points,"12 joueurs, 24 lignes, 24 avec plus ET moins"
+2026-05-01T00:00 Boston Celtics @ Philadelphia 76ers,draftkings : players-points,"13 joueurs, 13 lignes, 0 avec plus ET moins"
+2026-05-01T00:00 Boston Celtics @ Philadelphia 76ers,draftkings : playertotals-rebounds,"12 joueurs, 17 lignes, 17 avec plus ET moins"
+2026-05-01T00:00 Boston Celtics @ Philadelphia 76ers,draftkings : players-rebounds,"13 joueurs, 13 lignes, 0 avec plus ET moins"
+2026-05-01T00:00 Boston Celtics @ Philadelphia 76ers,draftkings : playertotals-assists,"12 joueurs, 15 lignes, 15 avec plus ET moins"
+2026-05-01T00:00 Boston Celtics @ Philadelphia 76ers,draftkings : players-assists,"12 joueurs, 12 lignes, 0 avec plus ET moins"
+2026-05-01T00:00 Boston Celtics @ Philadelphia 76ers,draftkings : playertotals-3pointers,"11 joueurs, 14 lignes, 14 avec plus ET moins"
+2026-05-01T00:00 Boston Celtics @ Philadelphia 76ers,draftkings : players-3pointers,"12 joueurs, 12 lignes, 0 avec plus ET moins"
+2026-05-01T00:00 Boston Celtics @ Philadelphia 76ers,draftkings : autres props,"players-doubledouble, players-firstpoint, players-ptsass, players-ptsassreb, players-ptsreb, players-tripletriple, playertotals-assreb, playertotals-ptsass, playertotals-ptsassreb, playertotals-ptsreb"
+2026-05-01T00:00 Boston Celtics @ Philadelphia 76ers,pinnacle : marches d'equipe,5
+2026-05-01T00:00 Boston Celtics @ Philadelphia 76ers,pinnacle : premier / dernier prix,2026-04-29T02:12:22.626Z / 2026-05-01T02:22:31.909Z
+2026-05-01T00:00 Boston Celtics @ Philadelphia 76ers,pinnacle : issues de props avec un prix 30 min avant,72
+2026-05-01T00:00 Boston Celtics @ Philadelphia 76ers,pinnacle : playertotals-points,"12 joueurs, 14 lignes, 14 avec plus ET moins"
+2026-05-01T00:00 Boston Celtics @ Philadelphia 76ers,pinnacle : playertotals-rebounds,"12 joueurs, 14 lignes, 14 avec plus ET moins"
+2026-05-01T00:00 Boston Celtics @ Philadelphia 76ers,pinnacle : playertotals-assists,"8 joueurs, 8 lignes, 8 avec plus ET moins"
+2026-05-01T00:00 Boston Celtics @ Philadelphia 76ers,pinnacle : autres props,
+2026-05-01T00:00 Boston Celtics @ Philadelphia 76ers,noms de joueurs trouvés,"0 / 13 ex. [None, None, None, None]"
+2026-06-04T00:30 New York Knicks @ San Antonio Spurs,taille Ko,30112
+2026-06-04T00:30 New York Knicks @ San Antonio Spurs,bet365 : marches d'equipe,3
+2026-06-04T00:30 New York Knicks @ San Antonio Spurs,bet365 : premier / dernier prix,2026-05-31T04:06:58.630Z / 2026-06-04T01:19:50.965Z
+2026-06-04T00:30 New York Knicks @ San Antonio Spurs,bet365 : issues de props avec un prix 30 min avant,0
+2026-06-04T00:30 New York Knicks @ San Antonio Spurs,bet365 : autres props,
+2026-06-04T00:30 New York Knicks @ San Antonio Spurs,draftkings : marches d'equipe,6
+2026-06-04T00:30 New York Knicks @ San Antonio Spurs,draftkings : premier / dernier prix,2026-05-31T03:31:30.021Z / 2026-06-04T03:14:33.076Z
+2026-06-04T00:30 New York Knicks @ San Antonio Spurs,draftkings : issues de props avec un prix 30 min avant,1277
+2026-06-04T00:30 New York Knicks @ San Antonio Spurs,draftkings : playertotals-points,"14 joueurs, 30 lignes, 30 avec plus ET moins"
+2026-06-04T00:30 New York Knicks @ San Antonio Spurs,draftkings : players-points,"19 joueurs, 19 lignes, 0 avec plus ET moins"
+2026-06-04T00:30 New York Knicks @ San Antonio Spurs,draftkings : playertotals-rebounds,"17 joueurs, 26 lignes, 26 avec plus ET moins"
+2026-06-04T00:30 New York Knicks @ San Antonio Spurs,draftkings : players-rebounds,"18 joueurs, 18 lignes, 0 avec plus ET moins"
+2026-06-04T00:30 New York Knicks @ San Antonio Spurs,draftkings : playertotals-assists,"14 joueurs, 20 lignes, 20 avec plus ET moins"
+2026-06-04T00:30 New York Knicks @ San Antonio Spurs,draftkings : players-assists,"16 joueurs, 16 lignes, 0 avec plus ET moins"
+2026-06-04T00:30 New York Knicks @ San Antonio Spurs,draftkings : playertotals-3pointers,"16 joueurs, 17 lignes, 17 avec plus ET moins"
+2026-06-04T00:30 New York Knicks @ San Antonio Spurs,draftkings : players-3pointers,"16 joueurs, 16 lignes, 0 avec plus ET moins"
+2026-06-04T00:30 New York Knicks @ San Antonio Spurs,draftkings : autres props,"players-doubledouble, players-firstpoint, players-ptsass, players-ptsassreb, players-ptsreb, players-tripletriple, playertotals-assreb, playertotals-ptsass, playertotals-ptsassreb, playertotals-ptsreb"
+2026-06-04T00:30 New York Knicks @ San Antonio Spurs,pinnacle : marches d'equipe,5
+2026-06-04T00:30 New York Knicks @ San Antonio Spurs,pinnacle : premier / dernier prix,2026-05-31T03:23:52.046Z / 2026-06-04T03:06:04.565Z
+2026-06-04T00:30 New York Knicks @ San Antonio Spurs,pinnacle : issues de props avec un prix 30 min avant,102
+2026-06-04T00:30 New York Knicks @ San Antonio Spurs,pinnacle : playertotals-points,"14 joueurs, 20 lignes, 20 avec plus ET moins"
+2026-06-04T00:30 New York Knicks @ San Antonio Spurs,pinnacle : playertotals-rebounds,"17 joueurs, 19 lignes, 19 avec plus ET moins"
+2026-06-04T00:30 New York Knicks @ San Antonio Spurs,pinnacle : playertotals-assists,"11 joueurs, 12 lignes, 12 avec plus ET moins"
+2026-06-04T00:30 New York Knicks @ San Antonio Spurs,pinnacle : autres props,
+2026-06-04T00:30 New York Knicks @ San Antonio Spurs,noms de joueurs trouvés,"0 / 19 ex. [None, None, None, None]"
+2026-10-20T19:00 Boston Celtics @ Detroit Pistons,taille Ko,121756
+2026-10-20T19:00 Boston Celtics @ Detroit Pistons,bet365 : marches d'equipe,6
+2026-10-20T19:00 Boston Celtics @ Detroit Pistons,bet365 : premier / dernier prix,2026-08-12T16:00:04.615Z / 2026-10-20T22:02:26.514Z
+2026-10-20T19:00 Boston Celtics @ Detroit Pistons,bet365 : issues de props avec un prix 30 min avant,1122
+2026-10-20T19:00 Boston Celtics @ Detroit Pistons,bet365 : playertotals-points,"19 joueurs, 49 lignes, 49 avec plus ET moins"
+2026-10-20T19:00 Boston Celtics @ Detroit Pistons,bet365 : players-points,"19 joueurs, 19 lignes, 0 avec plus ET moins"
+2026-10-20T19:00 Boston Celtics @ Detroit Pistons,bet365 : playertotals-rebounds,"19 joueurs, 25 lignes, 25 avec plus ET moins"
+2026-10-20T19:00 Boston Celtics @ Detroit Pistons,bet365 : players-rebounds,"19 joueurs, 19 lignes, 0 avec plus ET moins"
+2026-10-20T19:00 Boston Celtics @ Detroit Pistons,bet365 : playertotals-assists,"19 joueurs, 25 lignes, 25 avec plus ET moins"
+2026-10-20T19:00 Boston Celtics @ Detroit Pistons,bet365 : players-assists,"19 joueurs, 19 lignes, 0 avec plus ET moins"
+2026-10-20T19:00 Boston Celtics @ Detroit Pistons,bet365 : playertotals-3pointers,"13 joueurs, 16 lignes, 16 avec plus ET moins"
+2026-10-20T19:00 Boston Celtics @ Detroit Pistons,bet365 : players-3pointers,"14 joueurs, 14 lignes, 0 avec plus ET moins"
+2026-10-20T19:00 Boston Celtics @ Detroit Pistons,bet365 : autres props,"players-doubledouble, players-firstpoint, players-tripletriple, playertotals-assreb, playertotals-blocks, playertotals-ptsass, playertotals-ptsassreb, playertotals-ptsreb, playertotals-steals, playertotals-stlblo"
+2026-10-20T19:00 Boston Celtics @ Detroit Pistons,draftkings : marches d'equipe,6
+2026-10-20T19:00 Boston Celtics @ Detroit Pistons,draftkings : premier / dernier prix,2026-08-12T12:31:46.207Z / 2026-10-20T21:36:17.296Z
+2026-10-20T19:00 Boston Celtics @ Detroit Pistons,draftkings : issues de props avec un prix 30 min avant,1609
+2026-10-20T19:00 Boston Celtics @ Detroit Pistons,draftkings : playertotals-points,"16 joueurs, 197 lignes, 126 avec plus ET moins"
+2026-10-20T19:00 Boston Celtics @ Detroit Pistons,draftkings : players-points,"16 joueurs, 16 lignes, 0 avec plus ET moins"
+2026-10-20T19:00 Boston Celtics @ Detroit Pistons,draftkings : playertotals-rebounds,"14 joueurs, 97 lignes, 51 avec plus ET moins"
+2026-10-20T19:00 Boston Celtics @ Detroit Pistons,draftkings : players-rebounds,"14 joueurs, 14 lignes, 0 avec plus ET moins"
+2026-10-20T19:00 Boston Celtics @ Detroit Pistons,draftkings : playertotals-assists,"11 joueurs, 46 lignes, 36 avec plus ET moins"
+2026-10-20T19:00 Boston Celtics @ Detroit Pistons,draftkings : players-assists,"13 joueurs, 13 lignes, 0 avec plus ET moins"
+2026-10-20T19:00 Boston Celtics @ Detroit Pistons,draftkings : playertotals-3pointers,"10 joueurs, 30 lignes, 30 avec plus ET moins"
+2026-10-20T19:00 Boston Celtics @ Detroit Pistons,draftkings : players-3pointers,"10 joueurs, 10 lignes, 0 avec plus ET moins"
+2026-10-20T19:00 Boston Celtics @ Detroit Pistons,draftkings : autres props,"players-assreb, players-blocks, players-doubledouble, players-firstpoint, players-ptsass, players-ptsassreb, players-ptsreb, players-steals, players-tripletriple, playertotals-assreb, playertotals-blocks, playertotals-ptsass, playertotals-ptsassreb, playertotals-ptsreb, playertotals-steals, playerto"
+2026-10-20T19:00 Boston Celtics @ Detroit Pistons,pinnacle : marches d'equipe,5
+2026-10-20T19:00 Boston Celtics @ Detroit Pistons,pinnacle : premier / dernier prix,2026-09-28T01:44:36.046Z / 2026-10-20T21:35:26.382Z
+2026-10-20T19:00 Boston Celtics @ Detroit Pistons,pinnacle : issues de props avec un prix 30 min avant,166
+2026-10-20T19:00 Boston Celtics @ Detroit Pistons,pinnacle : playertotals-points,"15 joueurs, 24 lignes, 24 avec plus ET moins"
+2026-10-20T19:00 Boston Celtics @ Detroit Pistons,pinnacle : playertotals-rebounds,"14 joueurs, 19 lignes, 19 avec plus ET moins"
+2026-10-20T19:00 Boston Celtics @ Detroit Pistons,pinnacle : playertotals-assists,"11 joueurs, 12 lignes, 12 avec plus ET moins"
+2026-10-20T19:00 Boston Celtics @ Detroit Pistons,pinnacle : playertotals-3pointers,"8 joueurs, 9 lignes, 9 avec plus ET moins"
+2026-10-20T19:00 Boston Celtics @ Detroit Pistons,pinnacle : autres props,playertotals-ptsassreb
+2026-10-20T19:00 Boston Celtics @ Detroit Pistons,noms de joueurs trouvés,"0 / 19 ex. [None, None, None, None]"
+2026-11-01T00:00 Sacramento Kings @ Memphis Grizzlies,taille Ko,66891
+2026-11-01T00:00 Sacramento Kings @ Memphis Grizzlies,bet365 : marches d'equipe,6
+2026-11-01T00:00 Sacramento Kings @ Memphis Grizzlies,bet365 : premier / dernier prix,2026-10-31T03:38:57.966Z / 2026-11-01T03:00:58.698Z
+2026-11-01T00:00 Sacramento Kings @ Memphis Grizzlies,bet365 : issues de props avec un prix 30 min avant,889
+2026-11-01T00:00 Sacramento Kings @ Memphis Grizzlies,bet365 : playertotals-points,"13 joueurs, 75 lignes, 24 avec plus ET moins"
+2026-11-01T00:00 Sacramento Kings @ Memphis Grizzlies,bet365 : players-points,"13 joueurs, 13 lignes, 0 avec plus ET moins"
+2026-11-01T00:00 Sacramento Kings @ Memphis Grizzlies,bet365 : playertotals-rebounds,"13 joueurs, 56 lignes, 32 avec plus ET moins"
+2026-11-01T00:00 Sacramento Kings @ Memphis Grizzlies,bet365 : players-rebounds,"13 joueurs, 13 lignes, 0 avec plus ET moins"
+2026-11-01T00:00 Sacramento Kings @ Memphis Grizzlies,bet365 : playertotals-assists,"13 joueurs, 51 lignes, 30 avec plus ET moins"
+2026-11-01T00:00 Sacramento Kings @ Memphis Grizzlies,bet365 : players-assists,"13 joueurs, 13 lignes, 0 avec plus ET moins"
+2026-11-01T00:00 Sacramento Kings @ Memphis Grizzlies,bet365 : playertotals-3pointers,"12 joueurs, 13 lignes, 13 avec plus ET moins"
+2026-11-01T00:00 Sacramento Kings @ Memphis Grizzlies,bet365 : players-3pointers,"12 joueurs, 12 lignes, 0 avec plus ET moins"
+2026-11-01T00:00 Sacramento Kings @ Memphis Grizzlies,bet365 : autres props,"players-doubledouble, players-firstpoint, players-tripletriple, playertotals-assreb, playertotals-blocks, playertotals-ptsass, playertotals-ptsassreb, playertotals-ptsreb, playertotals-steals, playertotals-stlblo"
+2026-11-01T00:00 Sacramento Kings @ Memphis Grizzlies,draftkings : marches d'equipe,6
+2026-11-01T00:00 Sacramento Kings @ Memphis Grizzlies,draftkings : premier / dernier prix,2026-10-31T01:39:03.114Z / 2026-11-01T02:34:56.603Z
+2026-11-01T00:00 Sacramento Kings @ Memphis Grizzlies,draftkings : issues de props avec un prix 30 min avant,1129
+2026-11-01T00:00 Sacramento Kings @ Memphis Grizzlies,draftkings : playertotals-points,"14 joueurs, 210 lignes, 122 avec plus ET moins"
+2026-11-01T00:00 Sacramento Kings @ Memphis Grizzlies,draftkings : players-points,"14 joueurs, 14 lignes, 0 avec plus ET moins"
+2026-11-01T00:00 Sacramento Kings @ Memphis Grizzlies,draftkings : playertotals-rebounds,"12 joueurs, 81 lignes, 42 avec plus ET moins"
+2026-11-01T00:00 Sacramento Kings @ Memphis Grizzlies,draftkings : players-rebounds,"12 joueurs, 12 lignes, 0 avec plus ET moins"
+2026-11-01T00:00 Sacramento Kings @ Memphis Grizzlies,draftkings : playertotals-assists,"10 joueurs, 44 lignes, 29 avec plus ET moins"
+2026-11-01T00:00 Sacramento Kings @ Memphis Grizzlies,draftkings : players-assists,"11 joueurs, 11 lignes, 0 avec plus ET moins"
+2026-11-01T00:00 Sacramento Kings @ Memphis Grizzlies,draftkings : playertotals-3pointers,"11 joueurs, 27 lignes, 27 avec plus ET moins"
+2026-11-01T00:00 Sacramento Kings @ Memphis Grizzlies,draftkings : players-3pointers,"11 joueurs, 11 lignes, 0 avec plus ET moins"
+2026-11-01T00:00 Sacramento Kings @ Memphis Grizzlies,draftkings : autres props,"players-assreb, players-doubledouble, players-firstpoint, players-ptsass, players-ptsassreb, players-ptsreb, players-steals, players-tripletriple, playertotals-assreb, playertotals-ptsass, playertotals-ptsassreb, playertotals-ptsreb, playertotals-steals"
+2026-11-01T00:00 Sacramento Kings @ Memphis Grizzlies,pinnacle : marches d'equipe,5
+2026-11-01T00:00 Sacramento Kings @ Memphis Grizzlies,pinnacle : premier / dernier prix,2026-10-31T02:25:19.233Z / 2026-11-01T02:31:19.174Z
+2026-11-01T00:00 Sacramento Kings @ Memphis Grizzlies,pinnacle : issues de props avec un prix 30 min avant,88
+2026-11-01T00:00 Sacramento Kings @ Memphis Grizzlies,pinnacle : playertotals-points,"10 joueurs, 12 lignes, 12 avec plus ET moins"
+2026-11-01T00:00 Sacramento Kings @ Memphis Grizzlies,pinnacle : playertotals-rebounds,"10 joueurs, 10 lignes, 10 avec plus ET moins"
+2026-11-01T00:00 Sacramento Kings @ Memphis Grizzlies,pinnacle : playertotals-assists,"6 joueurs, 6 lignes, 6 avec plus ET moins"
+2026-11-01T00:00 Sacramento Kings @ Memphis Grizzlies,pinnacle : playertotals-3pointers,"7 joueurs, 7 lignes, 7 avec plus ET moins"
+2026-11-01T00:00 Sacramento Kings @ Memphis Grizzlies,pinnacle : autres props,playertotals-ptsassreb
+2026-11-01T00:00 Sacramento Kings @ Memphis Grizzlies,noms de joueurs trouvés,"0 / 14 ex. [None, None, None, None]"
+2026-12-01T00:00 Washington Wizards @ Charlotte Hornets,taille Ko,53665
+2026-12-01T00:00 Washington Wizards @ Charlotte Hornets,bet365 : marches d'equipe,6
+2026-12-01T00:00 Washington Wizards @ Charlotte Hornets,bet365 : premier / dernier prix,2026-11-30T11:39:05.174Z / 2026-12-01T06:02:06.072Z
+2026-12-01T00:00 Washington Wizards @ Charlotte Hornets,bet365 : issues de props avec un prix 30 min avant,826
+2026-12-01T00:00 Washington Wizards @ Charlotte Hornets,bet365 : playertotals-points,"14 joueurs, 119 lignes, 0 avec plus ET moins"
+2026-12-01T00:00 Washington Wizards @ Charlotte Hornets,bet365 : players-points,"14 joueurs, 14 lignes, 0 avec plus ET moins"
+2026-12-01T00:00 Washington Wizards @ Charlotte Hornets,bet365 : playertotals-rebounds,"14 joueurs, 76 lignes, 14 avec plus ET moins"
+2026-12-01T00:00 Washington Wizards @ Charlotte Hornets,bet365 : players-rebounds,"14 joueurs, 14 lignes, 0 avec plus ET moins"
+2026-12-01T00:00 Washington Wizards @ Charlotte Hornets,bet365 : playertotals-assists,"14 joueurs, 75 lignes, 14 avec plus ET moins"
+2026-12-01T00:00 Washington Wizards @ Charlotte Hornets,bet365 : players-assists,"14 joueurs, 14 lignes, 0 avec plus ET moins"
+2026-12-01T00:00 Washington Wizards @ Charlotte Hornets,bet365 : playertotals-3pointers,"13 joueurs, 87 lignes, 0 avec plus ET moins"
+2026-12-01T00:00 Washington Wizards @ Charlotte Hornets,bet365 : players-3pointers,"13 joueurs, 13 lignes, 0 avec plus ET moins"
+2026-12-01T00:00 Washington Wizards @ Charlotte Hornets,bet365 : autres props,"players-doubledouble, players-firstpoint, players-steals, playertotals-steals"
+2026-12-01T00:00 Washington Wizards @ Charlotte Hornets,draftkings : marches d'equipe,7
+2026-12-01T00:00 Washington Wizards @ Charlotte Hornets,draftkings : premier / dernier prix,2026-11-30T03:21:55.053Z / 2026-12-01T02:19:56.380Z
+2026-12-01T00:00 Washington Wizards @ Charlotte Hornets,draftkings : issues de props avec un prix 30 min avant,1256
+2026-12-01T00:00 Washington Wizards @ Charlotte Hornets,draftkings : playertotals-points,"14 joueurs, 187 lignes, 102 avec plus ET moins"
+2026-12-01T00:00 Washington Wizards @ Charlotte Hornets,draftkings : players-points,"14 joueurs, 14 lignes, 0 avec plus ET moins"
+2026-12-01T00:00 Washington Wizards @ Charlotte Hornets,draftkings : playertotals-rebounds,"12 joueurs, 77 lignes, 40 avec plus ET moins"
+2026-12-01T00:00 Washington Wizards @ Charlotte Hornets,draftkings : players-rebounds,"12 joueurs, 12 lignes, 0 avec plus ET moins"
+2026-12-01T00:00 Washington Wizards @ Charlotte Hornets,draftkings : playertotals-assists,"11 joueurs, 33 lignes, 29 avec plus ET moins"
+2026-12-01T00:00 Washington Wizards @ Charlotte Hornets,draftkings : players-assists,"11 joueurs, 11 lignes, 0 avec plus ET moins"
+2026-12-01T00:00 Washington Wizards @ Charlotte Hornets,draftkings : playertotals-3pointers,"12 joueurs, 29 lignes, 29 avec plus ET moins"
+2026-12-01T00:00 Washington Wizards @ Charlotte Hornets,draftkings : players-3pointers,"12 joueurs, 12 lignes, 0 avec plus ET moins"
+2026-12-01T00:00 Washington Wizards @ Charlotte Hornets,draftkings : autres props,"players-assreb, players-blocks, players-doubledouble, players-firstpoint, players-ptsass, players-ptsassreb, players-ptsreb, players-steals, players-tripletriple, playertotals-assreb, playertotals-blocks, playertotals-ptsass, playertotals-ptsassreb, playertotals-ptsreb, playertotals-steals, playerto"
+2026-12-01T00:00 Washington Wizards @ Charlotte Hornets,pinnacle : marches d'equipe,6
+2026-12-01T00:00 Washington Wizards @ Charlotte Hornets,pinnacle : premier / dernier prix,2026-11-30T03:05:19.956Z / 2026-12-01T02:12:25.051Z
+2026-12-01T00:00 Washington Wizards @ Charlotte Hornets,pinnacle : issues de props avec un prix 30 min avant,76
+2026-12-01T00:00 Washington Wizards @ Charlotte Hornets,pinnacle : playertotals-points,"11 joueurs, 12 lignes, 12 avec plus ET moins"
+2026-12-01T00:00 Washington Wizards @ Charlotte Hornets,pinnacle : playertotals-rebounds,"9 joueurs, 9 lignes, 9 avec plus ET moins"
+2026-12-01T00:00 Washington Wizards @ Charlotte Hornets,pinnacle : playertotals-assists,"5 joueurs, 5 lignes, 5 avec plus ET moins"
+2026-12-01T00:00 Washington Wizards @ Charlotte Hornets,pinnacle : playertotals-3pointers,"6 joueurs, 6 lignes, 6 avec plus ET moins"
+2026-12-01T00:00 Washington Wizards @ Charlotte Hornets,pinnacle : autres props,playertotals-ptsassreb
+2026-12-01T00:00 Washington Wizards @ Charlotte Hornets,noms de joueurs trouvés,"0 / 14 ex. [None, None, None, None]"
+2026-12-24T01:00 Oklahoma City Thunder @ New Orleans Pelicans,taille Ko,94506
+2026-12-24T01:00 Oklahoma City Thunder @ New Orleans Pelicans,bet365 : marches d'equipe,7
+2026-12-24T01:00 Oklahoma City Thunder @ New Orleans Pelicans,bet365 : premier / dernier prix,2026-12-23T05:26:34.787Z / 2026-12-24T03:26:13.384Z
+2026-12-24T01:00 Oklahoma City Thunder @ New Orleans Pelicans,bet365 : issues de props avec un prix 30 min avant,2039
+2026-12-24T01:00 Oklahoma City Thunder @ New Orleans Pelicans,bet365 : playertotals-points,"15 joueurs, 242 lignes, 150 avec plus ET moins"
+2026-12-24T01:00 Oklahoma City Thunder @ New Orleans Pelicans,bet365 : players-points,"15 joueurs, 15 lignes, 0 avec plus ET moins"
+2026-12-24T01:00 Oklahoma City Thunder @ New Orleans Pelicans,bet365 : playertotals-rebounds,"15 joueurs, 132 lignes, 77 avec plus ET moins"
+2026-12-24T01:00 Oklahoma City Thunder @ New Orleans Pelicans,bet365 : players-rebounds,"15 joueurs, 15 lignes, 0 avec plus ET moins"
+2026-12-24T01:00 Oklahoma City Thunder @ New Orleans Pelicans,bet365 : playertotals-assists,"15 joueurs, 105 lignes, 61 avec plus ET moins"
+2026-12-24T01:00 Oklahoma City Thunder @ New Orleans Pelicans,bet365 : players-assists,"15 joueurs, 15 lignes, 0 avec plus ET moins"
+2026-12-24T01:00 Oklahoma City Thunder @ New Orleans Pelicans,bet365 : playertotals-3pointers,"13 joueurs, 81 lignes, 27 avec plus ET moins"
+2026-12-24T01:00 Oklahoma City Thunder @ New Orleans Pelicans,bet365 : players-3pointers,"13 joueurs, 13 lignes, 0 avec plus ET moins"
+2026-12-24T01:00 Oklahoma City Thunder @ New Orleans Pelicans,bet365 : autres props,"players-blocks, players-doubledouble, players-firstpoint, players-steals, players-tripletriple, playertotals-assreb, playertotals-blocks, playertotals-ptsass, playertotals-ptsassreb, playertotals-ptsreb, playertotals-steals, playertotals-stlblo"
+2026-12-24T01:00 Oklahoma City Thunder @ New Orleans Pelicans,draftkings : marches d'equipe,7
+2026-12-24T01:00 Oklahoma City Thunder @ New Orleans Pelicans,draftkings : premier / dernier prix,2026-12-23T04:25:04.382Z / 2026-12-24T03:26:04.019Z
+2026-12-24T01:00 Oklahoma City Thunder @ New Orleans Pelicans,draftkings : issues de props avec un prix 30 min avant,1480
+2026-12-24T01:00 Oklahoma City Thunder @ New Orleans Pelicans,draftkings : playertotals-points,"15 joueurs, 215 lignes, 131 avec plus ET moins"
+2026-12-24T01:00 Oklahoma City Thunder @ New Orleans Pelicans,draftkings : players-points,"15 joueurs, 15 lignes, 0 avec plus ET moins"
+2026-12-24T01:00 Oklahoma City Thunder @ New Orleans Pelicans,draftkings : playertotals-rebounds,"14 joueurs, 100 lignes, 55 avec plus ET moins"
+2026-12-24T01:00 Oklahoma City Thunder @ New Orleans Pelicans,draftkings : players-rebounds,"14 joueurs, 14 lignes, 0 avec plus ET moins"
+2026-12-24T01:00 Oklahoma City Thunder @ New Orleans Pelicans,draftkings : playertotals-assists,"13 joueurs, 42 lignes, 38 avec plus ET moins"
+2026-12-24T01:00 Oklahoma City Thunder @ New Orleans Pelicans,draftkings : players-assists,"14 joueurs, 14 lignes, 0 avec plus ET moins"
+2026-12-24T01:00 Oklahoma City Thunder @ New Orleans Pelicans,draftkings : playertotals-3pointers,"12 joueurs, 27 lignes, 27 avec plus ET moins"
+2026-12-24T01:00 Oklahoma City Thunder @ New Orleans Pelicans,draftkings : players-3pointers,"13 joueurs, 13 lignes, 0 avec plus ET moins"
+2026-12-24T01:00 Oklahoma City Thunder @ New Orleans Pelicans,draftkings : autres props,"players-assreb, players-blocks, players-doubledouble, players-first3pointer, players-firstpoint, players-ptsass, players-ptsassreb, players-ptsreb, players-steals, players-tripletriple, playertotals-assreb, playertotals-blocks, playertotals-ptsass, playertotals-ptsassreb, playertotals-ptsreb, player"
+2026-12-24T01:00 Oklahoma City Thunder @ New Orleans Pelicans,pinnacle : marches d'equipe,5
+2026-12-24T01:00 Oklahoma City Thunder @ New Orleans Pelicans,pinnacle : premier / dernier prix,2026-12-23T11:44:02.918Z / 2026-12-24T03:21:24.017Z
+2026-12-24T01:00 Oklahoma City Thunder @ New Orleans Pelicans,pinnacle : issues de props avec un prix 30 min avant,70
+2026-12-24T01:00 Oklahoma City Thunder @ New Orleans Pelicans,pinnacle : playertotals-points,"12 joueurs, 17 lignes, 17 avec plus ET moins"
+2026-12-24T01:00 Oklahoma City Thunder @ New Orleans Pelicans,pinnacle : playertotals-rebounds,"8 joueurs, 10 lignes, 10 avec plus ET moins"
+2026-12-24T01:00 Oklahoma City Thunder @ New Orleans Pelicans,pinnacle : playertotals-assists,"4 joueurs, 5 lignes, 5 avec plus ET moins"
+2026-12-24T01:00 Oklahoma City Thunder @ New Orleans Pelicans,pinnacle : playertotals-3pointers,"7 joueurs, 7 lignes, 7 avec plus ET moins"
+2026-12-24T01:00 Oklahoma City Thunder @ New Orleans Pelicans,pinnacle : autres props,playertotals-ptsassreb
+2026-12-24T01:00 Oklahoma City Thunder @ New Orleans Pelicans,noms de joueurs trouvés,"0 / 15 ex. [None, None, None, None]"
+2026-12-24T02:00 Indiana Pacers @ Phoenix Suns,taille Ko,103992
+2026-12-24T02:00 Indiana Pacers @ Phoenix Suns,bet365 : marches d'equipe,7
+2026-12-24T02:00 Indiana Pacers @ Phoenix Suns,bet365 : premier / dernier prix,2026-12-23T00:36:33.432Z / 2026-12-24T04:24:11.615Z
+2026-12-24T02:00 Indiana Pacers @ Phoenix Suns,bet365 : issues de props avec un prix 30 min avant,2081
+2026-12-24T02:00 Indiana Pacers @ Phoenix Suns,bet365 : playertotals-points,"16 joueurs, 247 lignes, 162 avec plus ET moins"
+2026-12-24T02:00 Indiana Pacers @ Phoenix Suns,bet365 : players-points,"16 joueurs, 16 lignes, 0 avec plus ET moins"
+2026-12-24T02:00 Indiana Pacers @ Phoenix Suns,bet365 : playertotals-rebounds,"16 joueurs, 144 lignes, 81 avec plus ET moins"
+2026-12-24T02:00 Indiana Pacers @ Phoenix Suns,bet365 : players-rebounds,"16 joueurs, 16 lignes, 0 avec plus ET moins"
+2026-12-24T02:00 Indiana Pacers @ Phoenix Suns,bet365 : playertotals-assists,"16 joueurs, 109 lignes, 54 avec plus ET moins"
+2026-12-24T02:00 Indiana Pacers @ Phoenix Suns,bet365 : players-assists,"16 joueurs, 16 lignes, 0 avec plus ET moins"
+2026-12-24T02:00 Indiana Pacers @ Phoenix Suns,bet365 : playertotals-3pointers,"14 joueurs, 87 lignes, 28 avec plus ET moins"
+2026-12-24T02:00 Indiana Pacers @ Phoenix Suns,bet365 : players-3pointers,"14 joueurs, 14 lignes, 0 avec plus ET moins"
+2026-12-24T02:00 Indiana Pacers @ Phoenix Suns,bet365 : autres props,"players-blocks, players-doubledouble, players-firstpoint, players-steals, players-tripletriple, playertotals-assreb, playertotals-blocks, playertotals-ptsass, playertotals-ptsassreb, playertotals-ptsreb, playertotals-steals, playertotals-stlblo"
+2026-12-24T02:00 Indiana Pacers @ Phoenix Suns,draftkings : marches d'equipe,7
+2026-12-24T02:00 Indiana Pacers @ Phoenix Suns,draftkings : premier / dernier prix,2026-12-22T23:34:20.699Z / 2026-12-24T04:24:19.216Z
+2026-12-24T02:00 Indiana Pacers @ Phoenix Suns,draftkings : issues de props avec un prix 30 min avant,1544
+2026-12-24T02:00 Indiana Pacers @ Phoenix Suns,draftkings : playertotals-points,"14 joueurs, 176 lignes, 116 avec plus ET moins"
+2026-12-24T02:00 Indiana Pacers @ Phoenix Suns,draftkings : players-points,"14 joueurs, 14 lignes, 0 avec plus ET moins"
+2026-12-24T02:00 Indiana Pacers @ Phoenix Suns,draftkings : playertotals-rebounds,"14 joueurs, 96 lignes, 53 avec plus ET moins"
+2026-12-24T02:00 Indiana Pacers @ Phoenix Suns,draftkings : players-rebounds,"14 joueurs, 14 lignes, 0 avec plus ET moins"
+2026-12-24T02:00 Indiana Pacers @ Phoenix Suns,draftkings : playertotals-assists,"13 joueurs, 33 lignes, 26 avec plus ET moins"
+2026-12-24T02:00 Indiana Pacers @ Phoenix Suns,draftkings : players-assists,"14 joueurs, 14 lignes, 0 avec plus ET moins"
+2026-12-24T02:00 Indiana Pacers @ Phoenix Suns,draftkings : playertotals-3pointers,"12 joueurs, 28 lignes, 28 avec plus ET moins"
+2026-12-24T02:00 Indiana Pacers @ Phoenix Suns,draftkings : players-3pointers,"12 joueurs, 12 lignes, 0 avec plus ET moins"
+2026-12-24T02:00 Indiana Pacers @ Phoenix Suns,draftkings : autres props,"players-assreb, players-blocks, players-doubledouble, players-first3pointer, players-firstpoint, players-ptsass, players-ptsassreb, players-ptsreb, players-steals, players-tripletriple, playertotals-assreb, playertotals-ptsass, playertotals-ptsassreb, playertotals-ptsreb, playertotals-steals"
+2026-12-24T02:00 Indiana Pacers @ Phoenix Suns,pinnacle : marches d'equipe,6
+2026-12-24T02:00 Indiana Pacers @ Phoenix Suns,pinnacle : premier / dernier prix,2026-12-23T01:18:54.917Z / 2026-12-24T04:18:33.687Z
+2026-12-24T02:00 Indiana Pacers @ Phoenix Suns,pinnacle : issues de props avec un prix 30 min avant,52
+2026-12-24T02:00 Indiana Pacers @ Phoenix Suns,pinnacle : playertotals-points,"11 joueurs, 11 lignes, 11 avec plus ET moins"
+2026-12-24T02:00 Indiana Pacers @ Phoenix Suns,pinnacle : playertotals-rebounds,"8 joueurs, 8 lignes, 8 avec plus ET moins"
+2026-12-24T02:00 Indiana Pacers @ Phoenix Suns,pinnacle : playertotals-assists,"4 joueurs, 4 lignes, 4 avec plus ET moins"
+2026-12-24T02:00 Indiana Pacers @ Phoenix Suns,pinnacle : playertotals-3pointers,"7 joueurs, 7 lignes, 7 avec plus ET moins"
+2026-12-24T02:00 Indiana Pacers @ Phoenix Suns,pinnacle : autres props,playertotals-ptsassreb
+2026-12-24T02:00 Indiana Pacers @ Phoenix Suns,noms de joueurs trouvés,"0 / 16 ex. [None, None, None, None]"
+quota apres,utilisees / limite,133 / 250
+appels,total,"{'account': 2, 'tournaments': 1, 'markets': 1, 'fixtures': 1, 'participants': 1, 'historical-odds': 12}"
