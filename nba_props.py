@@ -142,5 +142,21 @@ def proba_plus(valeurs: list[float], ligne: float, marche: str = "") -> tuple[fl
     return distributions.proba_plus(v, ligne, stat), float(v.mean())
 
 
+MATCHS_NOUVELLE_EQUIPE = 3     # règle de prudence (23 déc.), pas un seuil validé
+
+
+def nouvelle_equipe(sj_joueur: pd.DataFrame, match: str) -> bool:
+    """23 déc. (accord de Jérémy) : vrai si le joueur a moins de 3 matchs avec l'équipe pour laquelle il joue ce soir.
+    Ses 10 derniers matchs viennent alors surtout d'une autre équipe (autre rôle, autres minutes) : pas de mise.
+    Son équipe actuelle = celle de son dernier match ; si elle ne joue pas ce match, il vient tout juste d'arriver."""
+    if sj_joueur is None or sj_joueur.empty or not {"equipe", "ordre"} <= set(sj_joueur.columns):
+        return False
+    h = sj_joueur.sort_values("ordre", kind="stable")
+    actuelle = str(h["equipe"].iloc[-1])
+    if actuelle not in str(match).split(" @ "):
+        return True
+    return int((h["equipe"].astype(str) == actuelle).sum()) < MATCHS_NOUVELLE_EQUIPE
+
+
 def texte(joueur: str, marche: str, plus: bool, pt: float, mot: str) -> str:
     return f"{joueur} · {'plus de' if plus else 'moins de'} {pt:g} {mot}"

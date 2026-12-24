@@ -140,4 +140,4 @@ def test_les_deux_moteurs_controlent_l_age():
     r = pathlib.Path(__file__).resolve().parent.parent
     for f in ("app.py", "equipes.py"):
         t = r.joinpath(f).read_text(encoding="utf-8")
-        assert t.count("ui.cote_perimee(cand, ") == 1 and t.index("ui.cote_perimee(cand, ") < t.index("ok = cand[(cand[\"Cote\"]")
+        assert t.count("ui.cote_perimee(cand, ") == 1 and t.index("ui.cote_perimee(cand, ") < t.index({"app.py": "ok = cand[(cand[\"Cote\"]", "equipes.py": "passe = ((cand[\"Cote\"]"}[f])

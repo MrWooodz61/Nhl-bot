@@ -556,9 +556,13 @@ def page(cle: str, get_json, gh_lire, gh_ecrire, secret, sp: str = "NFL"):
             attente = cand.apply(_attend, axis=1).astype(bool)
             cand["lu_bet365"] = oddspapi.lu_le(_b365) if _b365 else None
             attente = attente | ui.cote_perimee(cand, oddspapi.age_min(_b365) if _b365 else None)   # jamais de mise
-            cand["_exclu"] = attente
-            ok = cand[(cand["Cote"] >= COTE_MIN_US) & (cand["Cote"] <= COTE_MAX_US) & (cand["Edge"] >= cand["edge_min"])
-                      & (cand["Edge"] <= EDGE_SUSPECT) & ~attente]   # « trop beau » = probablement une erreur
+            # 23 déc. : joueur NBA qui vient de changer d'équipe = pas de mise, seulement un suivi (groupe à part)
+            nouv = cand["nouvelle"].eq(True) if "nouvelle" in cand else pd.Series(False, index=cand.index)
+            cand["_exclu"] = attente | nouv
+            passe = ((cand["Cote"] >= COTE_MIN_US) & (cand["Cote"] <= COTE_MAX_US) & (cand["Edge"] >= cand["edge_min"])
+                     & (cand["Edge"] <= EDGE_SUSPECT) & ~attente)   # « trop beau » = probablement une erreur
+            cand["_nouvelle_bon"] = passe & nouv
+            ok = cand[passe & ~nouv]
             # jusqu'à 5 picks de matchs ET jusqu'à 5 props : les props ne prennent plus la place des matchs
             top = pd.concat([
                 ok[ok["type"] == "équipe"].sort_values("Edge", ascending=False).drop_duplicates("Match").head(NB_PICKS),
@@ -621,6 +625,7 @@ def page(cle: str, get_json, gh_lire, gh_ecrire, secret, sp: str = "NFL"):
                 hist = sj[sj["cle"] == nbp.norm(joueur)].sort_values("ordre").tail(nbp.NB_MATCHS)[col].dropna()
                 if len(hist) < nbp.MIN_MATCHS:
                     continue
+                _nouv = sp == "NBA" and nbp.nouvelle_equipe(sj[sj["cle"] == nbp.norm(joueur)], match)
                 _vals = saison_joueurs.valeurs(sp, _sjs, joueur, col, list(hist)) if _sjs else list(hist)
                 p_plus_mod, moy = nbp.proba_plus(_vals, pt, marche)
                 deux = g.dropna(subset=["plus", "moins"])
@@ -663,7 +668,8 @@ def page(cle: str, get_json, gh_lire, gh_ecrire, secret, sp: str = "NFL"):
                                       "p_bot": p_bot, "date_espn": d_espn,
                                       "Cote mon site": _c_op if _c_op is not None else (
                                           int(chez_moi[cote_col].iloc[0]) if not chez_moi.empty else None),
-                                      "note_qb": "", "hist": f"moyenne {moy:.1f} · {au_dessus}/{len(hist)} matchs au-dessus",
+                                      "note_qb": "nouvelle équipe : le bot ne mise pas" if _nouv else "", "nouvelle": _nouv,
+                                      "hist": f"moyenne {moy:.1f} · {au_dessus}/{len(hist)} matchs au-dessus",
                                       "Sous-titre": f"Stat du joueur · moyenne {moy:.1f} · {au_dessus}/{len(hist)} matchs au-dessus",
                                       "type": "prop", "joueur": joueur, "stat": marche})
 
@@ -761,8 +767,10 @@ def page(cle: str, get_json, gh_lire, gh_ecrire, secret, sp: str = "NFL"):
             compare_props.noter_observation(sp, [o for o in obs_props if o], aujourdhui.isoformat(),
                                             datetime.now(TZ).strftime("%H:%M"), gh_lire, gh_ecrire)
             _aur = ui.auraient_ete_mises(cand, top, COTE_MIN_US, COTE_MAX_US, EDGE_SUSPECT)
-            bk, _ch = ui.ajouter_suivis(bk, _lignes(ui.paris_proches(cand, pd.concat([top, _aur]), EDGE_SUSPECT)),
-                                        _modif, auraient=_lignes(_aur))
+            _nouv = (cand[cand["_nouvelle_bon"]].sort_values("Edge", ascending=False).drop_duplicates("joueur")
+                     if "_nouvelle_bon" in cand else pd.DataFrame())
+            bk, _ch = ui.ajouter_suivis(bk, _lignes(ui.paris_proches(cand, pd.concat([top, _aur, _nouv]), EDGE_SUSPECT)),
+                                        _modif, auraient=_lignes(_aur), nouvelles=_lignes(_nouv))
             change = change or _ch
             bk, _ch = ui.noter_fermeture(bk, cand, _modif)      # 22 déc. : chances du marché avant le match (CLV)
             change = change or _ch
