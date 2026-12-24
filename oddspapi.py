@@ -236,6 +236,44 @@ def _n(s) -> str:
     return "".join(c for c in s if c.isalnum() or c == " ").strip()
 
 
+FICHIER_NUMEROS = "cache_numeros_joueurs.csv"
+
+
+def noter_numeros(sport: str, evts: list) -> int:
+    """24 déc. (demande de Jérémy) : note le numéro OddsPapi et le nom de chaque joueur vu dans une lecture déjà faite
+    (aucune requête de plus). Sert aux études sur les anciennes cotes, qui donnent seulement les numéros. Ne change ni les
+    chances, ni les mises, et ne fait jamais planter la lecture. Renvoie le nombre de nouveaux joueurs."""
+    try:
+        import memoire
+        import pandas as pd
+        vus = {}
+        for ev in evts or []:
+            for b in ((ev or {}).get("bookmakerOdds") or {}).values():
+                for mk in (b.get("markets") or {}).values():
+                    for oc in (mk.get("outcomes") or {}).values():
+                        for pid, pl in (oc.get("players") or {}).items():
+                            nom = " ".join(str((pl or {}).get("playerName") or "").split())
+                            if nom and str(pid).isdigit() and int(pid) > 0:
+                                vus[str(int(pid))] = nom
+        if not vus:
+            return 0
+        df, sha = memoire.lire(FICHIER_NUMEROS)
+        if df is None or df.empty or not {"sport", "numero", "nom"} <= set(df.columns):
+            if sha:                      # le fichier existe mais il est illisible : on n'écrase rien
+                return 0
+            df = pd.DataFrame(columns=["sport", "numero", "nom", "vu_le"])
+        connus = {(str(a), memoire.texte_id(n)) for a, n in zip(df["sport"], df["numero"])}
+        jour = _dt.now(_ZI("America/Toronto")).date().isoformat()
+        neufs = [{"sport": sport, "numero": n, "nom": x, "vu_le": jour} for n, x in sorted(vus.items()) if (sport, n) not in connus]
+        if neufs:
+            memoire.ecrire(FICHIER_NUMEROS, pd.concat([df, pd.DataFrame(neufs)], ignore_index=True), sha)
+            print(f"[oddspapi] {sport} : {len(neufs)} nouveaux numéros de joueurs notés", flush=True)
+        return len(neufs)
+    except Exception as err:
+        print(f"[oddspapi] numéros pas notés : {type(err).__name__}", flush=True)
+        return 0
+
+
 @st.cache_data(ttl=14 * 3600, show_spinner=False)
 def _gagnants(cle: str, sport: str, periode: str, site: str = "bet365") -> list[dict]:
     """Tous les marchés bet365 de tous les matchs à venir de la ligue (UNE requête).
@@ -251,6 +289,7 @@ def _gagnants(cle: str, sport: str, periode: str, site: str = "bet365") -> list[
     lu_le = _dt.now(_ZI("America/Toronto")).isoformat(timespec="seconds")
     data = _get("odds-by-tournaments", cle, tournamentIds=ligue, bookmakers=site)
     evts = data if isinstance(data, list) else data.get("data", [data])
+    noter_numeros(sport, evts)
     out = []
     for ev in evts:
         info_m = matchs.get(str(ev.get("fixtureId")))
