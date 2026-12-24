@@ -1098,10 +1098,18 @@ with reglages:
     mon_site = choisir_mon_site(list(cotes["book"] if not cotes.empty else []) + list(tot["book"] if not tot.empty else []),
                                 "site_lnh")
 mes_sites = set()
+_prochain = None                       # 23 déc. : prochain match (un match de midi = lecture bet365 vers 11 h 30)
+for m_ in reps:
+    try:
+        _h = datetime.combine(aujourdhui, datetime.strptime(str(m_.start_local)[:5], "%H:%M").time(), tzinfo=TZ)
+    except ValueError:
+        continue                       # heure illisible : ce match ne compte pas, le reste continue
+    if _h > datetime.now(TZ) and (_prochain is None or _h < _prochain):
+        _prochain = _h
 # Cotes Pinnacle (le site le plus précis, via OddsPapi) : pour mieux estimer la vraie probabilité du marché
 try:
     import oddspapi as _opp
-    _pin = _opp.gagnants(secret("ODDSPAPI_KEY"), "LNH", "pinnacle") \
+    _pin = _opp.gagnants(secret("ODDSPAPI_KEY"), "LNH", "pinnacle", prochain=_prochain) \
         if mon_site and "bet365" in str(mon_site).lower() else []
 except Exception:
     _pin = []
@@ -1314,7 +1322,7 @@ if not cand.empty:
     # Vraie cote bet365 (OddsPapi) pour « gagnant du match », si la clé est là
     try:
         import oddspapi
-        _b365 = oddspapi.gagnants(secret("ODDSPAPI_KEY"), "LNH") if mon_site and "bet365" in str(mon_site).lower() else []
+        _b365 = oddspapi.gagnants(secret("ODDSPAPI_KEY"), "LNH", prochain=_prochain) if mon_site and "bet365" in str(mon_site).lower() else []
     except Exception:
         _b365 = []
     _lu365, _age365 = (oddspapi.lu_le(_b365), oddspapi.age_min(_b365)) if _b365 else (None, None)

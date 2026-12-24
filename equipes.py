@@ -442,13 +442,15 @@ def page(cle: str, get_json, gh_lire, gh_ecrire, secret, sp: str = "NFL"):
     # Vraies cotes bet365 « gagnant du match » (OddsPapi), si la clé est dans les Secrets
     try:
         import oddspapi
-        _b365 = oddspapi.gagnants(secret("ODDSPAPI_KEY"), sp) \
+        _futurs = [d for d in a_venir["debut"] if d > datetime.now(TZ)] if not a_venir.empty else []
+        _prochain = min(_futurs) if _futurs else None        # 23 déc. : match de midi = lecture vers 11 h 30
+        _b365 = oddspapi.gagnants(secret("ODDSPAPI_KEY"), sp, prochain=_prochain) \
             if mon_site and "bet365" in str(mon_site).lower() and not a_venir.empty else []
     except Exception:
         _b365 = []
     # Cotes Pinnacle (le site le plus précis) : servent à mieux estimer la vraie probabilité du marché
     try:
-        _pin = oddspapi.gagnants(secret("ODDSPAPI_KEY"), sp, "pinnacle") if _b365 else []
+        _pin = oddspapi.gagnants(secret("ODDSPAPI_KEY"), sp, "pinnacle", prochain=_prochain) if _b365 else []
     except Exception:
         _pin = []
     candidats, lignes_matchs = [], []
