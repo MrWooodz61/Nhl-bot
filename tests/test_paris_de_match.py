@@ -47,3 +47,11 @@ def test_groupe_a_part():
     b = pd.DataFrame({"statut": "Suivi", "date": "2026-12-25", "note": [ui.NOTE_MATCH, ui.NOTE_ANCIENNE], "edge": [0.05, 0.04]})
     g = {t: len(d) for t, _, d in ui.groupes_suivis(b)}
     assert g["🏟️ Paris de match"] == 1 and g["👀 Avantage trop petit"] == 0
+
+
+def test_aucun_pari_proche_ne_plante_pas():
+    """25 déc. : rien de proche, mais un suivi à part (ancienne méthode) : la page plantait (« Sélection »)."""
+    c = _cand().assign(Edge=-0.2)
+    p = ui.paris_proches(c, _cand().iloc[[2]], 0.12)
+    assert p.empty and "Sélection" in p.columns
+    assert len(ui.paris_proches(_cand(), _cand().iloc[[2]], 0.12)) == 3

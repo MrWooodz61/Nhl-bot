@@ -2,7 +2,8 @@
 
 Lancé toutes les 10 minutes par GitHub Actions (.github/workflows/robot.yml), mais il n'ouvre l'app QUE :
 - quelques minutes avant un match (15 à 35 min avant, donc 2 passages) : pour confirmer les picks avec les dernières cotes ;
-- NFL, matchs avant 15 h : aussi environ une heure avant, pour lire bet365 et Pinnacle et miser ;
+- NFL, matchs avant 15 h, et premier match NBA ou LNH du jour s'il commence à 15 h 10 ou avant : aussi environ une heure
+  avant, pour lire bet365 et Pinnacle et miser ;
 - et à quelques heures fixes (8 h, 11 h, 14 h, 17 h, 20 h, 23 h, 2 h) : premiers picks et résultats des matchs finis.
 Le reste du temps, il ne fait rien (rien à installer, ça prend quelques secondes). À chaque passage, l'app :
 choisit ou refait les picks, règle les paris terminés, note la cote finale (CLV) et sauvegarde.
@@ -25,6 +26,7 @@ SPORTS = os.environ.get("SPORTS", "LNH,NBA,NFL,UFC").split(",")
 ESPN = {"LNH": "hockey/nhl", "NBA": "basketball/nba", "NFL": "football/nfl", "UFC": "mma/ufc"}
 HEURES_FIXES = (8, 11, 14, 17, 20, 23, 2)     # heure de l'Est ; 8 h = cotes du matin (plus d'erreurs à saisir)
 NFL_MIN, NFL_MAX, NFL_AVANT = 62, 85, 15       # 24 déc. : NFL, match avant 15 h = un passage environ une heure avant (c'est là qu'on mise)
+TOT_FIN = (15, 10)                             # 25 déc. : NBA et LNH, même chose pour le premier match du jour (une lecture sert à tous ces matchs)
 AVANT_MIN, AVANT_MAX = 15, 35                  # minutes avant le match : 2 passages (réveil aux 10 min), pas plus, pour ménager les crédits
 TZ = ZoneInfo("America/Toronto")
 
@@ -65,6 +67,10 @@ def a_ouvrir(maintenant: datetime | None = None) -> list[str]:
         if sp == "NFL" and not bientot:
             bientot = [x for x in d if timedelta(minutes=NFL_MIN) < x - maintenant <= timedelta(minutes=NFL_MAX)
                        and x.astimezone(TZ).hour < NFL_AVANT]
+        if sp in ("NBA", "LNH") and not bientot:
+            bientot = [x for x in sorted(x for x in d if x.astimezone(TZ).date() == local.date())[:1]
+                       if timedelta(minutes=NFL_MIN) < x - maintenant <= timedelta(minutes=NFL_MAX)
+                       and (x.astimezone(TZ).hour, x.astimezone(TZ).minute) <= TOT_FIN]
         if bientot:
             print(f"{sp} : match à {min(bientot).astimezone(TZ):%H:%M} -> on confirme les picks", flush=True)
             choisis.append(sp)

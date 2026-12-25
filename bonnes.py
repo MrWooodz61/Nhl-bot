@@ -17,9 +17,9 @@ import juge
 FICHIER = "bonnes_chances_nba.csv"
 FICHIERS = {"NBA": FICHIER, "NFL": "bonnes_chances_nfl.csv", "LNH": "bonnes_chances_lnh.csv"}
 ICONES = {"NBA": "🏀", "NFL": "🏈", "LNH": "🏒"}
-NOTES = {"NBA": "Ils sortent vers 14 h les jours de match (vers 11 h 30 pour un match de midi).",
+NOTES = {"NBA": "Ils sortent vers 14 h les jours de match (environ 1 h 15 avant le premier match, s'il commence à 15 h ou avant).",
          "NFL": "Ils sortent le jour du match : vers 12 h pour les matchs de 13 h, vers 14 h pour ceux de l'après-midi et du soir.",
-         "LNH": "Ils sortent vers 14 h les jours de match."}
+         "LNH": "Ils sortent vers 14 h les jours de match (environ 1 h 15 avant le premier match, s'il commence à 15 h ou avant)."}
 CHANCES_MIN = 0.70          # choisi avec Jérémy le 24 déc. : ne pas baisser
 COTE_MIN = 1.20
 AVANTAGE_MAX = 0.12         # au-dessus : presque toujours une erreur de prix

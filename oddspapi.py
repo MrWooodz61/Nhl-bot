@@ -415,7 +415,7 @@ HEURE_2E_LECTURE = 18   # 21 déc. : 2e lecture bet365 à partir de 18 h, pour l
 
 
 def periode_lecture(maintenant, site: str = "bet365") -> str:
-    """Clé de la lecture en mémoire : bet365 = 2 lectures par jour (+ 1 si un match commence à midi : lecture_du_matin) (midi-18 h, puis 18 h et +) pour que le prix des
+    """Clé de la lecture en mémoire : bet365 = 2 lectures par jour (+ 1 si un match commence à 15 h 10 ou avant : lecture_du_matin) (midi-18 h, puis 18 h et +) pour que le prix des
     paris d'avant-match soit frais. Pinnacle = 1 seule par jour (il sert à la probabilité, pas au prix)."""
     jour = str(maintenant.date())
     if site != "bet365":
@@ -423,14 +423,17 @@ def periode_lecture(maintenant, site: str = "bet365") -> str:
     return f"{jour}-soir" if maintenant.hour >= HEURE_2E_LECTURE else f"{jour}-aprem"
 
 
-MATIN_FIN = (12, 15)      # un match qui commence à 12 h 15 ou avant n'a aucun passage du robot après midi
-MATIN_MIN = 40            # la lecture se fait dans les 40 minutes avant ce match (passage d'avant-match du robot)
+# 25 déc. : NBA et LNH. Le bot mise au moins 1 h avant le match, donc un match de 15 h 10 ou avant n'a rien à la lecture de 14 h, et celle de
+# 11 h 30 était trop tard pour midi (SA @ NY, Noël). Une lecture de 85 à 60 min avant le PREMIER match sert à tous les matchs de l'après-midi.
+MATIN_FIN = (15, 10)
+MATIN_MIN = 85
+MATIN_AVANT = 14          # à partir de 14 h : la lecture de l'après-midi, comme avant (pour les matchs du soir)
 NFL_TOT_MIN, NFL_TOT_HEURE = 85, 15    # 24 déc. : NFL, premier match avant 15 h = lecture de 85 à 60 min avant (l'avantage est là 1 h avant)
 
 
 def lecture_du_matin(maintenant, prochain, sport: str = "NBA") -> bool:
-    """23 déc. (accord de Jérémy) : avant midi, une lecture de plus, SEULEMENT si un match commence bientôt et qu'il
-    serait déjà commencé à la lecture de l'après-midi (ex. NBA de Noël à midi).
+    """23 et 25 déc. (accord de Jérémy) : avant 14 h, une lecture de plus, SEULEMENT si un match commence bientôt et qu'il serait
+    trop tard pour miser dessus à la lecture de 14 h (ex. NBA de Noël à midi, LNH du samedi à 13 h).
     24 déc., NFL : la lecture du premier match de la journée (13 h le dimanche) se fait environ une heure avant, et elle sert jusqu'au
     début de ce match. Celle de l'après-midi vient ensuite, vers 14 h, pour les matchs plus tardifs."""
     try:
@@ -440,11 +443,11 @@ def lecture_du_matin(maintenant, prochain, sport: str = "NBA") -> bool:
         return False
     if sport == "NFL":
         return p.hour < NFL_TOT_HEURE and 0 < attente <= NFL_TOT_MIN
-    return maintenant.hour < 12 and 0 < attente <= MATIN_MIN and (p.hour, p.minute) <= MATIN_FIN
+    return maintenant.hour < MATIN_AVANT and 0 < attente <= MATIN_MIN and (p.hour, p.minute) <= MATIN_FIN
 
 
 def _matchs_du_matin(lst: list[dict], maintenant) -> list[dict]:
-    """Seulement les matchs qui commencent à 12 h 15 ou avant : les autres attendent la lecture de l'après-midi."""
+    """Seulement les matchs qui commencent à 15 h 10 ou avant : les autres attendent la lecture de l'après-midi."""
     out = []
     for ev in lst or []:
         try:
@@ -475,7 +478,8 @@ def gagnants(cle: str | None, sport: str, site: str = "bet365", prochain=None) -
     # 24 déc. : Pinnacle décide des props dans les trois sports, sa lecture passe donc aussi longtemps que celle de bet365
     if utilisees_ce_mois() >= LIMITE_MOIS - 5:
         return []
-    periode = f"{maintenant.date()}-matin{prochain:%H%M}" if matin else periode_lecture(maintenant, site)
+    # NBA et LNH : une seule lecture tôt par jour (la clé ne dépend pas du match) ; NFL : inchangé
+    periode = f"{maintenant.date()}-matin{f'{prochain:%H%M}' if sport == 'NFL' else ''}" if matin else periode_lecture(maintenant, site)
     if _ECHECS.get((sport, periode, site)):
         return []
     try:

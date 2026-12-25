@@ -116,7 +116,7 @@ def test_lecture_nfl():
     f, H = oddspapi.lecture_du_matin, lambda h, m, j=27: datetime(2026, 12, j, h, m, tzinfo=TZ)
     assert f(H(11, 42), H(13, 0), "NFL") and f(H(12, 25), H(13, 0), "NFL")                       # la même lecture sert jusqu'au match
     assert not f(H(11, 2), H(13, 0), "NFL") and not f(H(14, 1), H(16, 5), "NFL") and not f(H(12, 0, 26), H(13, 0), "NFL")
-    assert not f(H(11, 42), H(13, 0)) and f(H(11, 25), H(12, 0))                                  # NBA : inchangé
+    assert f(H(11, 42), H(13, 0)) and f(H(10, 41), H(12, 0)) and not f(H(14, 1), H(15, 0))         # NBA et LNH : 25 déc.
 
 
 def test_robot_nfl(monkeypatch):
@@ -126,7 +126,7 @@ def test_robot_nfl(monkeypatch):
               "NBA": [datetime(2026, 12, 27, 18, 0, tzinfo=timezone.utc)]}
     monkeypatch.setattr(robot, "debuts", lambda sp, m: matchs[sp])
     a = lambda h, m: robot.a_ouvrir(datetime(2026, 12, 27, h, m, tzinfo=TZ).astimezone(timezone.utc))
-    assert a(11, 40) == ["NFL"] == a(11, 51) and a(11, 30) == [] == a(12, 5) and a(12, 30) == ["NBA", "NFL"]
+    assert a(11, 40) == ["NBA", "NFL"] == a(11, 51) and a(11, 30) == [] == a(12, 5) and a(12, 30) == ["NBA", "NFL"]
     assert a(15, 0) == [] and a(15, 40) == ["NFL"]                                                 # 16 h 05 : déjà misé à 14 h
 
 
