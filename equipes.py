@@ -494,7 +494,7 @@ def page(cle: str, get_json, gh_lire, gh_ecrire, secret, sp: str = "NFL"):
     try:
         import oddspapi
         _futurs = [d for d in a_venir["debut"] if d > datetime.now(TZ)] if not a_venir.empty else []
-        _prochain = min(_futurs) if _futurs else None        # 23 déc. : match de midi = lecture vers 11 h 30
+        _prochain = min(_futurs) if _futurs else None        # match de 15 h 10 ou avant = lecture environ 1 h 15 avant
         _b365 = oddspapi.gagnants(secret("ODDSPAPI_KEY"), sp, prochain=_prochain) \
             if mon_site and "bet365" in str(mon_site).lower() and not a_venir.empty else []
     except Exception:

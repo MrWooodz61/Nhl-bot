@@ -1103,7 +1103,7 @@ with reglages:
     mon_site = choisir_mon_site(list(cotes["book"] if not cotes.empty else []) + list(tot["book"] if not tot.empty else []),
                                 "site_lnh")
 mes_sites = set()
-_prochain = None                       # 23 déc. : prochain match (un match de midi = lecture bet365 vers 11 h 30)
+_prochain = None                       # 23 déc. : prochain match (un match de 15 h 10 ou avant = lecture bet365 environ 1 h 15 avant)
 for m_ in reps:
     try:
         _h = datetime.combine(aujourdhui, datetime.strptime(str(m_.start_local)[:5], "%H:%M").time(), tzinfo=TZ)

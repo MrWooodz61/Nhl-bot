@@ -418,12 +418,13 @@ def paris_proches(cand: pd.DataFrame, top: pd.DataFrame, edge_max: float) -> pd.
     c = cand[(cand["Edge"] > -0.03) & (cand["Edge"] <= edge_max)]
     if top is not None and not top.empty:
         pris = set(zip(top["Match"].astype(str), top["Sélection"].astype(str)))
-        c = c[[(str(m), str(s)) not in pris for m, s in zip(c["Match"], c["Sélection"])]]
+        # 25 déc. : tableau de vrai/faux (une liste vide faisait perdre toutes les colonnes quand aucun pari n'est proche)
+        c = c[np.array([(str(m), str(s)) not in pris for m, s in zip(c["Match"], c["Sélection"])], dtype=bool)]
     c = c.assign(_cle=c["Sélection"].astype(str).str.lower().str.split().str.join(" "))
     return c.sort_values("Edge", ascending=False).drop_duplicates(["Match", "_cle"]).drop(columns="_cle").head(SUIVIS_PAR_JOUR)
 
 
-VERSION_CODE = "4.0"     # 25 déc. : paris de match suivis, jamais misés, modèle à 0 %. 3.9 (24 déc.) : Pinnacle décide aussi des props NFL et LNH (3.8 : mise fixe de 1 u ; 3.7 : Pinnacle décide en NBA, juge.py)
+VERSION_CODE = "4.1"     # 25 déc. : lecture 1 h 15 avant les matchs NBA et LNH de l'après-midi. 4.0 (25 déc.) : paris de match suivis, jamais misés, modèle à 0 %. 3.9 (24 déc.) : Pinnacle décide aussi des props NFL et LNH (3.8 : mise fixe de 1 u ; 3.7 : Pinnacle décide en NBA, juge.py)
 
 
 def champs_suivi(r) -> dict:
