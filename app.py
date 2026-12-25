@@ -977,7 +977,7 @@ if sport != "🏒 LNH":
 reglages = st.expander("⚙️ Réglages")
 with reglages:
     poids = st.slider("Poids de ton modèle", 0.0, 1.0, 0.15, 0.05,
-                      help="0 = 100 % marché, 1 = 100 % ton modèle. Le journal te dira la bonne valeur.")
+                      help="Sert seulement à l'ancienne méthode des props (suivi). Paris de match : 100 % marché.")
     avec_props = st.toggle("Player props", value=True, help="Activé par défaut. Désactive-le si tes requêtes PropLine baissent trop.",
                            disabled=not _proprio) and _proprio
 with reglages:
@@ -1121,6 +1121,7 @@ except Exception:
 _nom_eq = {t.abbrev: t.name for m_ in reps for t in (m_.home, m_.away)}
 
 # --- calcul des paris
+import equipes
 lignes_journal, paris = [], []
 for m in reps:
     vis, dom = m.away.abbrev, m.home.abbrev
@@ -1139,7 +1140,7 @@ for m in reps:
         continue
     p_mod_dom = proba(forces[dom] - forces[vis] + adv + K_GARDIEN * (partant[dom][1] - partant[vis][1])
                       - fat(dom) + fat(vis), sigma)
-    p_dom = melanger(pm_dom, p_mod_dom, min(1.0, poids + ui.BONUS_POIDS_EQUIPE))
+    p_dom = melanger(pm_dom, p_mod_dom, equipes.poids_match("LNH", poids))
     for eq, p, p_m in ((dom, p_dom, pm_dom), (vis, 1 - p_dom, 1 - pm_dom)):
         cote = float(meilleure[eq]["cote"])
         paris.append({"Heure": m.start_local, "Match": match, "Pari": eq, "Gardien": partant[eq][0],
@@ -1243,7 +1244,7 @@ if not tot.empty:
                                   "marche_brut": marche, "sel_brut": x,
                                   "Cote": int(best["cote"]), "Book": best["book"], "p_marche": p_m,
                                   "p_bot": melanger(p_m, min(0.98, max(0.02, p_mod)),
-                                                    min(1.0, poids + ui.BONUS_POIDS_EQUIPE))})
+                                                    equipes.poids_match("LNH", poids))})
 
 import compare_props
 for m in reps:
@@ -1409,8 +1410,9 @@ if not cand.empty:
             return False
     attente = (cand["type"] == "équipe") & cand["Match"].map(_attend_gardiens).astype(bool) if not cand.empty \
         else pd.Series(dtype=bool)
+    _vieille = ui.cote_perimee(cand, _age365) if not cand.empty else pd.Series(False, index=cand.index)
     if not cand.empty:
-        attente = attente | ui.cote_perimee(cand, _age365)       # vieille cote bet365 : jamais de mise
+        attente = attente | _vieille       # vieille cote bet365 : jamais de mise
     sans_juge = (cand["type"] == "prop") & cand["juge"].ne("pinnacle")
     cand["_sans_juge"] = sans_juge
     cand.loc[sans_juge, "Note"] = ["pas de mise : ancienne méthode, Pinnacle décide maintenant" + (" · " + str(n) if n else "") for n in cand.loc[sans_juge, "Note"]]
@@ -1419,9 +1421,10 @@ if not cand.empty:
                              & (cand["_edge_ancien"] <= EDGE_SUSPECT) & ~incomplet & ~attente)
     ok = cand[(cand["Cote"] >= COTE_MIN_US) & (cand["Cote"] <= COTE_MAX_US) & (cand["Edge"] >= cand["edge_min"])
               & (cand["Edge"] <= EDGE_SUSPECT) & ~incomplet & ~attente & ~sans_juge]   # « trop beau » = probablement une erreur
-    # jusqu'à 5 picks de matchs ET jusqu'à 5 props : les props ne prennent plus la place des matchs
-    top = pd.concat([ok[ok["type"] == "équipe"].sort_values("Edge", ascending=False).drop_duplicates("Match").head(NB_PICKS),
-                     ok[ok["type"] == "prop"].sort_values("Edge", ascending=False).drop_duplicates("joueur").head(NB_PICKS)])
+    # 25 déc. : les paris de match sont suivis, jamais misés ; sans mise, pas besoin d'attendre les gardiens
+    ok = ui.separer_matchs(cand, ok, cand[(cand["Cote"] >= COTE_MIN_US) & (cand["Cote"] <= COTE_MAX_US) & (cand["Edge"] >= cand["edge_min"])
+                                          & (cand["Edge"] <= EDGE_SUSPECT) & ~incomplet & ~_vieille])
+    top = ok.sort_values("Edge", ascending=False).drop_duplicates("joueur").head(NB_PICKS)
     top = ui.appliquer_pause(top, "LNH")
 
 tab_top, tab_bonnes, tab_matchs, tab_resultats, tab_suivis, tab_paris, tab_bankroll, tab_gardiens, tab_blesses, tab_props, tab_journal = st.tabs(
@@ -1496,11 +1499,11 @@ with tab_bankroll:
     except Exception as err:
         print(f"[compare props] pas noté : {err}", flush=True)
     _aur = ui.auraient_ete_mises(cand, top, COTE_MIN_US, COTE_MAX_US, EDGE_SUSPECT)
-    import equipes
+    _mat = ui.matchs_suivis(cand)                    # 25 déc. : paris de match, en suivi seulement
     _anc = equipes.anciens_picks(cand, top)          # 24 déc. : ce que l'ancienne méthode aurait misé, en suivi seulement
     _juges = cand[~cand["_sans_juge"]] if "_sans_juge" in cand else cand
-    bk, _ch = ui.ajouter_suivis(bk, _lignes(ui.paris_proches(_juges, pd.concat([top, _aur, _anc]), EDGE_SUSPECT)), _modif,
-                                auraient=_lignes(_aur), anciennes=_lignes(_anc))
+    bk, _ch = ui.ajouter_suivis(bk, _lignes(ui.paris_proches(_juges, pd.concat([top, _aur, _anc, _mat]), EDGE_SUSPECT)), _modif,
+                                auraient=_lignes(_aur), anciennes=_lignes(_anc), matchs=_lignes(_mat))
     change = change or _ch
     bk, _ch = ui.noter_fermeture(bk, _anciens, _modif)      # 22 déc. : chances du marché avant le match (CLV)
     change = change or _ch
@@ -1558,14 +1561,13 @@ with tab_paris:
                              "Plus de 6.5": _bp["Plus de 6.5"], "Gardiens (vis. / dom.)": _bp["Gardiens (vis. / dom.)"]})
         st.dataframe(_vue.style.format({"Total prévu": "{:.1f}", "Plus de 5.5": "{:.0%}", "Plus de 6.5": "{:.0%}"}),
                      hide_index=True, width="stretch")
-        st.caption("Modèle seul (stats, buts attendus MoneyPuck, gardiens, fatigue). Le bot mise seulement si la "
-                   "cote bet365 donne un avantage d'au moins 3 % après mélange avec le marché.")
+        st.caption("Modèle seul (stats, buts attendus MoneyPuck, gardiens, fatigue), pour information : "
+                   "le bot ne mise pas sur les paris de match.")
     if not paris:
         st.info("Pas encore de cotes pour les matchs d'aujourd'hui (ou les matchs ont commencé).")
     else:
         df = pd.DataFrame(paris).sort_values("Valeur espérée", ascending=False)
-        st.caption(f"Mélange : {round((1 - poids) * 100)} % marché + {round(poids * 100)} % ton modèle. "
-                   "Un écart réaliste, c'est 2 à 5 points. Vérifie que le gardien est confirmé avant de miser.")
+        st.caption("100 % marché : ton modèle ne compte plus dans les paris de match. Le bot les suit, sans miser.")
         st.dataframe(
             df.style.format({"Marché": "{:.1%}", "Bot": "{:.1%}", "Écart": "{:+.1%}", "Valeur espérée": "{:+.1%}"})
               .map(lambda v: "color: #1a7f37; font-weight: 600" if isinstance(v, float) and v > 0 else "",

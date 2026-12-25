@@ -79,7 +79,8 @@ def proba_vers_us(p):
 # Audit A3 (20 déc.), confirmé par la revue externe : paris de MATCH NFL (vainqueur, écart, total) à 100 % marché,
 # temporairement. 2012-2026 : poids du modèle 10/15/25 % = pire que le marché seul sur les 3 marchés
 # (validation/audit_a3_nfl_marche.py sur la branche v3.1-corrections). Props NFL et autres sports : inchangés.
-POIDS_MODELE_MATCH = {"NFL": 0.0}
+# 25 déc. : NBA et LNH aussi. 2 062 matchs, 13 janv. au 23 déc. 2026 : 0 % prévoit mieux que 5, 10, 15 et 25 %, dans les deux périodes.
+POIDS_MODELE_MATCH = {"NFL": 0.0, "NBA": 0.0, "LNH": 0.0}
 
 
 def observer_prop(b365, a_venir, match, joueur, marche, pt, g, p_plus) -> dict | None:
@@ -418,7 +419,7 @@ def page(cle: str, get_json, gh_lire, gh_ecrire, secret, sp: str = "NFL"):
     reglages = st.expander("⚙️ Réglages")
     with reglages:
         poids = st.slider(f"Poids de ton modèle ({sp})", 0.0, 1.0, 0.15, 0.05, key=f"poids_{sp}",
-                          help="0 = 100 % marché, 1 = 100 % ton modèle.")
+                          help="Sert seulement à l'ancienne méthode des props (suivi). Paris de match : 100 % marché.")
         avec_props = sp in ("NBA", "NFL") and st.toggle(f"Player props ({module_props(sp).LIBELLE})", value=True,
                                                         key=f"props_{sp}", help="Utilise plus de requêtes PropLine.")
         st.caption("Les cotes se mettent à jour toutes seules aux 15 minutes.")
@@ -607,7 +608,8 @@ def page(cle: str, get_json, gh_lire, gh_ecrire, secret, sp: str = "NFL"):
                     return False
             attente = cand.apply(_attend, axis=1).astype(bool)
             cand["lu_bet365"] = oddspapi.lu_le(_b365) if _b365 else None
-            attente = attente | ui.cote_perimee(cand, oddspapi.age_min(_b365) if _b365 else None)   # jamais de mise
+            _vieille = ui.cote_perimee(cand, oddspapi.age_min(_b365) if _b365 else None)   # jamais de mise
+            attente = attente | _vieille
             # 23 déc. : joueur NBA qui vient de changer d'équipe = pas de mise, seulement un suivi (groupe à part)
             nouv = cand["nouvelle"].eq(True) if "nouvelle" in cand else pd.Series(False, index=cand.index)
             # 24 déc. : props NBA et NFL, Pinnacle décide. Sans prix Pinnacle lu en même temps que bet365 = pas de mise
@@ -626,10 +628,10 @@ def page(cle: str, get_json, gh_lire, gh_ecrire, secret, sp: str = "NFL"):
                                          & ~attente & ~nouv)
             cand["_nouvelle_bon"] = passe & nouv
             ok = cand[passe & ~nouv]
-            # jusqu'à 5 picks de matchs ET jusqu'à 5 props : les props ne prennent plus la place des matchs
-            top = pd.concat([
-                ok[ok["type"] == "équipe"].sort_values("Edge", ascending=False).drop_duplicates("Match").head(NB_PICKS),
-                ok[ok["type"] == "prop"].sort_values("Edge", ascending=False).drop_duplicates("joueur").head(NB_PICKS)])
+            # 25 déc. : les paris de match sont suivis, jamais misés ; sans mise, pas besoin d'attendre le rapport de blessures
+            ok = ui.separer_matchs(cand, ok, cand[(cand["Cote"] >= COTE_MIN_US) & (cand["Cote"] <= COTE_MAX_US) & (cand["Edge"] >= cand["edge_min"])
+                                                  & (cand["Edge"] <= EDGE_SUSPECT) & ~_vieille])
+            top = ok.sort_values("Edge", ascending=False).drop_duplicates("joueur").head(NB_PICKS)
             top = ui.appliquer_pause(top, sp)
         return cand, top
 
@@ -638,7 +640,7 @@ def page(cle: str, get_json, gh_lire, gh_ecrire, secret, sp: str = "NFL"):
     if avec_props and not a_venir.empty:
         _, top0 = calculer(candidats)
         with apercu.container():
-            st.caption("⏳ Picks des matchs prêts. Props des joueurs en chargement…")
+            st.caption("⏳ Props des joueurs en chargement…")
             if not top0.empty:
                 ui.cartes(top0, mon_site, "Quand", ico)
 
@@ -859,9 +861,11 @@ def page(cle: str, get_json, gh_lire, gh_ecrire, secret, sp: str = "NFL"):
             _nouv = (cand[cand["_nouvelle_bon"]].sort_values("Edge", ascending=False).drop_duplicates("joueur")
                      if "_nouvelle_bon" in cand else pd.DataFrame())
             _anc = anciens_picks(cand, top)          # 24 déc. : l'ancienne méthode des props continue, en suivi seulement
+            _mat = ui.matchs_suivis(cand)            # 25 déc. : paris de match, en suivi seulement
             _juges = cand[~cand["_sans_juge"]] if "_sans_juge" in cand else cand
-            bk, _ch = ui.ajouter_suivis(bk, _lignes(ui.paris_proches(_juges, pd.concat([top, _aur, _nouv, _anc]), EDGE_SUSPECT)),
-                                        _modif, auraient=_lignes(_aur), nouvelles=_lignes(_nouv), anciennes=_lignes(_anc))
+            bk, _ch = ui.ajouter_suivis(bk, _lignes(ui.paris_proches(_juges, pd.concat([top, _aur, _nouv, _anc, _mat]), EDGE_SUSPECT)),
+                                        _modif, auraient=_lignes(_aur), nouvelles=_lignes(_nouv), anciennes=_lignes(_anc),
+                                        matchs=_lignes(_mat))
             change = change or _ch
             # 22 déc. : chances du marché avant le match (CLV). Une ligne que seul Pinnacle a n'est pas relue plus tard : pas de CLV
             _suivies = cand[cand["sans_marche"].ne(True)] if "sans_marche" in cand else cand
