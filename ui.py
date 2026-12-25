@@ -423,7 +423,7 @@ def paris_proches(cand: pd.DataFrame, top: pd.DataFrame, edge_max: float) -> pd.
     return c.sort_values("Edge", ascending=False).drop_duplicates(["Match", "_cle"]).drop(columns="_cle").head(SUIVIS_PAR_JOUR)
 
 
-VERSION_CODE = "3.9"     # 24 déc. : Pinnacle décide aussi des props NFL et LNH (3.8 : mise fixe de 1 u ; 3.7 : Pinnacle décide en NBA, juge.py)
+VERSION_CODE = "4.0"     # 25 déc. : paris de match suivis, jamais misés, modèle à 0 %. 3.9 (24 déc.) : Pinnacle décide aussi des props NFL et LNH (3.8 : mise fixe de 1 u ; 3.7 : Pinnacle décide en NBA, juge.py)
 
 
 def champs_suivi(r) -> dict:
@@ -452,6 +452,24 @@ def _methode(r) -> dict:
 NOTE_AURAIT = "aurait été misé (cote estimée)"
 NOTE_NOUVELLE = "pas misé : nouvelle équipe (moins de 3 matchs)"
 NOTE_ANCIENNE = "pas misé : choix de l'ancienne méthode"
+# 25 déc. (demande de Jérémy) : les paris de MATCH (gagnant, écart, total) NBA, NFL et LNH sont suivis, jamais misés.
+# Test, janvier à décembre 2026 (NBA et LNH) : avantage de 3 % et plus = 114 paris, 46 % passés, -9 % ; poids du modèle 0 % = le meilleur.
+NOTE_MATCH = "pas misé : pari de match, en suivi seulement"
+
+
+def separer_matchs(cand: pd.DataFrame, ok: pd.DataFrame, a_suivre: pd.DataFrame | None = None) -> pd.DataFrame:
+    """Retire les paris de match des paris à miser et marque dans cand (« _match_bon ») le meilleur de chaque match, pour le suivre."""
+    m = ok if a_suivre is None else a_suivre
+    m = m[m["type"] == "équipe"].sort_values("Edge", ascending=False).drop_duplicates("Match")
+    cand["_match_bon"] = cand.index.isin(m.index)
+    if "Note" in cand:
+        cand["Note"] = [("pari de match : suivi seulement, le bot ne mise pas" + (" · " + str(n) if n else "")) if b else n
+                        for n, b in zip(cand["Note"], cand["_match_bon"])]
+    return ok[ok["type"] != "équipe"]
+
+
+def matchs_suivis(cand: pd.DataFrame) -> pd.DataFrame:
+    return cand[cand["_match_bon"]].sort_values("Edge", ascending=False) if cand is not None and "_match_bon" in cand else pd.DataFrame()
 
 
 def auraient_ete_mises(cand: pd.DataFrame, top: pd.DataFrame, cote_min: float, cote_max: float,
@@ -485,21 +503,21 @@ def auraient_ete_mises(cand: pd.DataFrame, top: pd.DataFrame, cote_min: float, c
 
 def ajouter_suivis(bk: pd.DataFrame, suivis: list[dict], encore_modifiable,
                    auraient: list[dict] | None = None, nouvelles: list[dict] | None = None,
-                   anciennes: list[dict] | None = None) -> tuple[pd.DataFrame, bool]:
+                   anciennes: list[dict] | None = None, matchs: list[dict] | None = None) -> tuple[pd.DataFrame, bool]:
     """Ajoute les paris proches avec le statut « Suivi » : 1 u fictive, comptée NULLE PART dans ta bankroll.
     Ils sont réglés comme les autres, pour voir s'ils auraient passé."""
     import parallele
-    if parallele.lecture_seule() or parallele.cotes_vieilles() or not (suivis or auraient or nouvelles or anciennes):
+    if parallele.lecture_seule() or parallele.cotes_vieilles() or not (suivis or auraient or nouvelles or anciennes or matchs):
         return bk, False
     jour = _maintenant()[:10]
     deja = {(str(m), " ".join(str(s).lower().split())) for m, s in zip(bk["match"], bk["selection"])} if len(bk) else set()
     n_jour = int((bk["statut"].astype(str).str.startswith("Suivi") & (bk.get("modele", pd.Series("", index=bk.index)).astype(str) == MODELE)
-                  & (bk.get("note", pd.Series("", index=bk.index)).astype(str).isin([NOTE_AURAIT, NOTE_PLAFOND, NOTE_NOUVELLE, NOTE_ANCIENNE]) == False)  # noqa: E712
+                  & (bk.get("note", pd.Series("", index=bk.index)).astype(str).isin([NOTE_AURAIT, NOTE_PLAFOND, NOTE_NOUVELLE, NOTE_ANCIENNE, NOTE_MATCH]) == False)  # noqa: E712
                   & (bk.get("ajoute_le", pd.Series("", index=bk.index)).astype(str).str.startswith(jour))).sum()) \
         if len(bk) else 0
     ajouts = []
     for d, note_ in [(x, NOTE_AURAIT) for x in (auraient or [])] + [(x, NOTE_NOUVELLE) for x in (nouvelles or [])] \
-            + [(x, NOTE_ANCIENNE) for x in (anciennes or [])]:   # sans limite par jour ; mise = celle que le bot aurait prise
+            + [(x, NOTE_ANCIENNE) for x in (anciennes or [])] + [(dict(x, mise=float(VALEUR_UNITE)), NOTE_MATCH) for x in (matchs or [])]:   # sans limite par jour ; mise = celle que le bot aurait prise
         cle = (str(d["match"]), " ".join(str(d["selection"]).lower().split()))
         if cle in deja or not encore_modifiable(pd.Series(d)):
             continue
@@ -691,6 +709,15 @@ def bilan_suivis(sv: pd.DataFrame) -> None:
                ("Profit s'ils avaient été misés", f"{g / VALEUR_UNITE:+.1f} u", VERT if g > 0 else ROUGE if g < 0 else None),
                ("ROI", f"{g / m:+.1%}" if m else "—", None)])
     regles = regles[~anc]
+    mat = regles["note"].astype(str) == NOTE_MATCH if "note" in regles else pd.Series(False, index=regles.index)
+    q = regles[mat]
+    if len(q):
+        g, m, n_g = q["gain"].astype(float).sum(), q["mise"].astype(float).sum(), int((q["statut"] == "Suivi · Gagné").sum())
+        st.markdown("**🏟️ Paris de match (3 % d'avantage et plus, pas misés)**")
+        stats([("Fiche", f"{n_g}-{len(q) - n_g}", None),
+               ("Profit s'ils avaient été misés", f"{g / VALEUR_UNITE:+.1f} u", VERT if g > 0 else ROUGE if g < 0 else None),
+               ("ROI", f"{g / m:+.1%}" if m else "—", None)])
+    regles = regles[~mat]
     st.markdown("**👀 Paris proches (pas misés)**")
     if regles.empty:
         st.caption("Pas encore de pari suivi réglé : le bilan apparaît après les premiers matchs.")
@@ -731,6 +758,7 @@ def groupes_suivis(attente: pd.DataFrame) -> list[tuple[str, str, pd.DataFrame]]
     att = attente.assign(_e=ordre).sort_values(["_e", "date"], ascending=[False, True], kind="stable").drop(columns="_e")
     note = note.reindex(att.index)
     plaf, aur, nouv, anc = note == NOTE_PLAFOND, note == NOTE_AURAIT, note == NOTE_NOUVELLE, note == NOTE_ANCIENNE
+    mat = note == NOTE_MATCH
     return [("📏 Au-dessus du plafond", "Ils passent toutes les règles. Il ne restait juste plus de place dans la limite de "
              "mise du jour ou du match.", att[plaf]),
             ("🔒 Cote estimée", "L'avantage semblait bon, mais le bot n'avait pas la vraie cote bet365. Vérifie-la avant "
@@ -739,8 +767,10 @@ def groupes_suivis(attente: pd.DataFrame) -> list[tuple[str, str, pd.DataFrame]]
              "l'ancienne, donc le bot ne mise pas.", att[nouv]),
             ("🕰️ Ancienne méthode", "Le bot les aurait pris avant le 24 décembre. Maintenant Pinnacle décide : il n'est pas "
              "d'accord, il n'a pas cette ligne, ou il est trop tard. On les garde pour comparer les deux méthodes.", att[anc]),
+            ("🏟️ Paris de match", "Gagnant, écart ou total avec 3 % d'avantage et plus. Dans nos tests, ils ne gagnent pas assez : "
+             "le bot les suit pour voir, mais il mise seulement sur les joueurs.", att[mat]),
             ("👀 Avantage trop petit", "Proches, mais ils ne passent pas les règles. C'est juste pour voir.",
-             att[~plaf & ~aur & ~nouv & ~anc])]
+             att[~plaf & ~aur & ~nouv & ~anc & ~mat])]
 
 
 def page_suivis(bk: pd.DataFrame, icone: str) -> None:
@@ -952,6 +982,8 @@ def tableau_matchs(cand: pd.DataFrame, top: pd.DataFrame) -> dict:
             est = "cote typique" in str(r.get("Book", ""))
             if (str(r["Match"]), str(r["Sélection"])) in pris:
                 etat = "✅ misé"
+            elif r.get("_match_bon") in (True, 1):
+                etat = "🏟️ suivi"
             elif e is not None and e >= 0.01:
                 etat = "👀 proche"
             else:
@@ -997,7 +1029,7 @@ def onglet_matchs(cand: pd.DataFrame, top: pd.DataFrame, entetes: dict | None = 
     """Onglet « 📋 Matchs ». Le robot sauvegarde le tableau à chaque passage (fichier sur la branche donnees) :
     en mode lecture (téléphone), l'app n'a pas de cotes et affiche donc la dernière version sauvegardée."""
     bandeau("Toutes les cotes des paris de match (vainqueur, total, écart), même quand le bot ne mise pas. "
-            "✅ = misé (avantage de 3 % ou plus) · 👀 = proche (1 à 3 %).")
+            "🏟️ = 3 % d'avantage ou plus, suivi mais pas misé · 👀 = proche (1 à 3 %).")
     import parallele
     plat = matchs_plat(cand, top, entetes, heures, jour)
     maj = None
@@ -1022,7 +1054,7 @@ def onglet_matchs(cand: pd.DataFrame, top: pd.DataFrame, entetes: dict | None = 
         return
     afficher_matchs(plat, next((x for x in ("NBA", "NFL", "LNH") if x.lower() in str(fichier or "").lower()), None))
     st.caption((f"Analyse du robot de {maj}. " if maj else "") +
-               "Chances du bot = mélange du marché et du modèle. Avantage = chances × cote − 1. "
+               "Chances du bot = les chances du marché (moyenne des sites et Pinnacle). Avantage = chances × cote − 1. "
                "Une cote « estimée » n'est pas une vraie cote bet365 : le bot ne mise pas dessus.")
 
 
@@ -1625,7 +1657,8 @@ def carte_resultat(r: pd.Series, icone: str):
     elif statut.startswith("Suivi"):
         res = statut.split("·")[-1].strip() if "·" in statut else "en attente"
         genre = {NOTE_PLAFOND: "📏 AU-DESSUS DU PLAFOND", NOTE_AURAIT: "🔒 COTE ESTIMÉE",
-                 NOTE_NOUVELLE: "🔀 NOUVELLE ÉQUIPE", NOTE_ANCIENNE: "🕰️ ANCIENNE MÉTHODE"}.get(
+                 NOTE_NOUVELLE: "🔀 NOUVELLE ÉQUIPE", NOTE_ANCIENNE: "🕰️ ANCIENNE MÉTHODE",
+                 NOTE_MATCH: "🏟️ PARI DE MATCH"}.get(
             str(r.get("note") or ""), "👀 AVANTAGE TROP PETIT")
         verdict = f'<span class="verdict info">{genre} · {e(res.upper())}</span>'
     elif statut == "Retiré":

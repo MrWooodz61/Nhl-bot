@@ -10,9 +10,8 @@ def test_nfl_match_100_pourcent_marche():
     assert abs(p - 0.55) < 1e-9
 
 
-def test_autres_sports_inchanges():
-    assert equipes.poids_match("NBA", 0.15) == min(1.0, 0.15 + ui.BONUS_POIDS_EQUIPE)
-    assert set(equipes.POIDS_MODELE_MATCH) == {"NFL"}
+def test_modele_a_zero_dans_les_trois_sports():       # 25 déc.
+    assert all(equipes.poids_match(sp, 0.15) == 0.0 for sp in ("NFL", "NBA", "LNH"))
 
 
 def test_props_nfl_inchanges():
