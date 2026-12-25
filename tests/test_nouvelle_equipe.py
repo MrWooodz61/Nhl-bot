@@ -36,7 +36,7 @@ def test_suivi_a_part_et_hors_limite_du_jour(monkeypatch):
     bk2, ch2 = ui.ajouter_suivis(bk, proches, lambda r: True, nouvelles=[_d("N")])
     assert not ch2 and len(bk2) == len(bk)                                 # pas de doublon au passage suivant
     g = {t: len(d) for t, _, d in ui.groupes_suivis(bk)}
-    assert g == {"📏 Au-dessus du plafond": 0, "🔒 Cote estimée": 1, "🔀 Nouvelle équipe": 1, "🕰️ Ancienne méthode": 0, "👀 Avantage trop petit": ui.SUIVIS_PAR_JOUR}
+    assert g == {"📏 Au-dessus du plafond": 0, "🔒 Cote estimée": 1, "🔀 Nouvelle équipe": 1, "🕰️ Ancienne méthode": 0, "🏟️ Paris de match": 0, "👀 Avantage trop petit": ui.SUIVIS_PAR_JOUR}
 
 
 def test_affichage():
