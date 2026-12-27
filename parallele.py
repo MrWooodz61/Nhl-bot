@@ -111,6 +111,7 @@ def lecture_seule() -> bool:
 _EN_COURS: set = set()
 _VERROU = threading.Lock()
 _AGES: dict = {}           # session -> [(âge en s, ttl)] des cotes montrées pendant cette analyse
+ATTENTE_ROBOT = 90        # secondes : le robot attend au plus ça pour chaque groupe de cotes trop vieilles (sa page a 6 min)
 VIEILLE_MIN = 30 * 60      # des cotes de plus de 30 min (et de plus de 1,5 × leur ttl) sont « vieilles »
 
 
@@ -121,6 +122,15 @@ def _session() -> str | None:
         return ctx.session_id if ctx else None
     except Exception:
         return None
+
+
+def est_robot() -> bool:
+    """Vrai seulement pour la page ouverte par le robot (robot=1), jamais pour un visiteur ni pour Jérémy."""
+    try:
+        import streamlit as st
+        return _session() is not None and not lecture_seule() and str(st.query_params.get("robot") or "") == "1"
+    except Exception:
+        return False
 
 
 def nouvelle_page() -> None:
@@ -201,16 +211,24 @@ def en_arriere_plan(ttl: float, texte: str = "Chargement des cotes…"):
                 _MAGASIN[cle] = (_time.time(), valeur)
                 _noter_age(0.0, ttl)
                 return valeur
-            _noter_age(_time.time() - v[0], ttl)
+            age_ = _time.time() - v[0]
             n = restantes()
             economie = n is not None and n < 150      # forfait presque vide : on garde les cotes qu'on a
-            if _time.time() - v[0] > ttl * (4 if economie else 1):
+            if age_ > ttl * (4 if economie else 1):
                 with _VERROU:
                     deja = cle in _EN_COURS
                     if not deja:
                         _EN_COURS.add(cle)
                 if not deja:
                     lancer(cle, args, kwargs)
+                # 27 déc. : le robot ne recharge pas la page. Avec de vieilles cotes, il ne notait donc rien (26 déc., 14 h 11 :
+                # 3 paris LNH trouvés, aucun enregistré). Il attend maintenant les nouvelles. Si elles n'arrivent pas : rien n'est noté.
+                if est_robot() and age_ > max(VIEILLE_MIN, 1.5 * ttl):
+                    limite = _time.monotonic() + ATTENTE_ROBOT
+                    while cle in _EN_COURS and _time.monotonic() < limite:
+                        _time.sleep(0.2)
+                    v = _MAGASIN.get(cle) or v
+            _noter_age(_time.time() - v[0], ttl)
             return v[1]
 
         def clear():

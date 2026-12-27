@@ -265,6 +265,9 @@ def _session() -> str:
         return "?"
 
 
+_VIDES: dict = {}      # session -> place du message « Le marché est juste »
+
+
 def cartes_differees(top: pd.DataFrame, mon_site, col_quand: str, icone: str) -> None:
     """Réserve la place des cartes. Elles sont dessinées après la bankroll, pour afficher
     la mise vraiment enregistrée (après les limites par match et totale)."""
@@ -320,6 +323,8 @@ def afficher_cartes_differees(bk: pd.DataFrame, cand: pd.DataFrame | None = None
             ouv = ouv[ouv["modele"].astype(str) == MODELE]
         montres = set(zip(top["Match"].astype(str), top["Sélection"].astype(str))) if not top.empty else set()
         restants = ouv[[(str(m), str(s)) not in montres for m, s in zip(ouv["match"], ouv["selection"])]]
+    if len(restants) or not top.empty:
+        aucun_autre_pari()
     if len(restants):
         with zone:
             st.markdown(f"**📌 Tes paris en cours ({len(restants)})** · pris par le robot, gardés à leur cote")
@@ -424,7 +429,7 @@ def paris_proches(cand: pd.DataFrame, top: pd.DataFrame, edge_max: float) -> pd.
     return c.sort_values("Edge", ascending=False).drop_duplicates(["Match", "_cle"]).drop(columns="_cle").head(SUIVIS_PAR_JOUR)
 
 
-VERSION_CODE = "4.1"     # 25 déc. : lecture 1 h 15 avant les matchs NBA et LNH de l'après-midi. 4.0 (25 déc.) : paris de match suivis, jamais misés, modèle à 0 %. 3.9 (24 déc.) : Pinnacle décide aussi des props NFL et LNH (3.8 : mise fixe de 1 u ; 3.7 : Pinnacle décide en NBA, juge.py)
+VERSION_CODE = "4.2"     # 27 déc. : le robot attend les nouvelles cotes au lieu de ne rien noter. 4.1 (25 déc.) : lecture 1 h 15 avant les matchs NBA et LNH de l'après-midi. 4.0 (25 déc.) : paris de match suivis, jamais misés, modèle à 0 %. 3.9 (24 déc.) : Pinnacle décide aussi des props NFL et LNH (3.8 : mise fixe de 1 u ; 3.7 : Pinnacle décide en NBA, juge.py)
 
 
 def champs_suivi(r) -> dict:
@@ -1634,7 +1639,18 @@ def cartes_par_type(df: pd.DataFrame, mon_site, col_quand: str, icone: str):
 def vide(titre: str, txt: str = ""):
     if PAUSE_MISES and titre.startswith("Le marché est juste"):
         titre, txt = "Nouveaux paris en pause", "Aucun pari n'est pris. Les plus proches, pour information seulement :"
-    st.markdown(f'<div class="vide"><b>{html.escape(titre)}</b>{html.escape(txt)}</div>', unsafe_allow_html=True)
+    place = st.empty()
+    place.markdown(f'<div class="vide"><b>{html.escape(titre)}</b>{html.escape(txt)}</div>', unsafe_allow_html=True)
+    if titre.startswith("Le marché est juste"):
+        _VIDES[_session()] = place         # corrigé plus bas s'il y a déjà des paris en cours
+
+
+def aucun_autre_pari() -> None:
+    """27 déc. : « Aucun pari ne passe les règles » sous des paris déjà pris portait à confusion. Texte seulement."""
+    place = _VIDES.pop(_session(), None)
+    if place is not None:
+        place.markdown('<div class="vide"><b>Aucun autre pari pour l\'instant</b>Tes paris en cours sont plus haut. '
+                       'Les plus proches des règles :</div>', unsafe_allow_html=True)
 
 
 def stats(items: list[tuple[str, str, str | None]]):
