@@ -176,3 +176,95 @@ NFL,2026-12-25,BUF @ DEN,Dawson Knox · plus de 1.5 attrapés,0.4206,ok,2026-12-
 NFL,2026-12-25,GB @ CHI,D'Andre Swift · plus de 2.5 attrapés,0.4829,ok,2026-12-26T09:08-05:00
 NFL,2026-12-25,GB @ CHI,Sam Roush · plus de 1.5 attrapés,0.3171,ok,2026-12-26T09:08-05:00
 NFL,2026-12-25,GB @ CHI,Josh Jacobs · moins de 2.5 attrapés,0.4627,ok,2026-12-26T09:08-05:00
+LNH,2026-12-22,STL @ TBL,STL,,match pas trouvé,2026-12-27T09:11-05:00
+LNH,2026-12-22,STL @ TBL,STL +1.5,,match pas trouvé,2026-12-27T09:11-05:00
+LNH,2026-12-22,STL @ TBL,Sam O'Reilly plus de 0.5,,match pas trouvé,2026-12-27T09:11-05:00
+LNH,2026-12-22,VGK @ ANA,VGK,,match pas trouvé,2026-12-27T09:11-05:00
+LNH,2026-12-22,CGY @ DAL,Aydar Suniev plus de 1.5,,match pas trouvé,2026-12-27T09:11-05:00
+LNH,2026-12-22,CGY @ DAL,Simon Nemec plus de 0.5,,match pas trouvé,2026-12-27T09:11-05:00
+LNH,2026-12-22,NJD @ NYR,Will Cuylle plus de 1.5,,match pas trouvé,2026-12-27T09:11-05:00
+LNH,2026-12-22,BUF @ PIT,Bryan Rust plus de 0.5,,match pas trouvé,2026-12-27T09:11-05:00
+LNH,2026-12-22,LAK @ MIN,Quinton Byfield plus de 2.5,,match pas trouvé,2026-12-27T09:11-05:00
+NBA,2026-12-26,POR @ WSH,Trae Young · plus de 17.5 points,,Pinnacle n'avait plus cette ligne,2026-12-27T09:11-05:00
+NBA,2026-12-26,POR @ WSH,Trae Young · plus de 2.5 rebonds,0.5,ok,2026-12-27T09:11-05:00
+NBA,2026-12-26,POR @ WSH,Toumani Camara · plus de 4.5 rebonds,0.5653,ok,2026-12-27T09:11-05:00
+NBA,2026-12-26,POR @ WSH,Alex Sarr · plus de 5.5 rebonds,,Pinnacle n'avait plus cette ligne,2026-12-27T09:11-05:00
+NBA,2026-12-26,POR @ WSH,Jrue Holiday · plus de 12.5 points,0.4898,ok,2026-12-27T09:11-05:00
+NBA,2026-12-26,PHX @ DAL,Cooper Flagg · moins de 1.5 tirs de 3,0.474,ok,2026-12-27T09:11-05:00
+NBA,2026-12-26,PHX @ DAL,Santi Aldama · plus de 9.5 points,0.4425,ok,2026-12-27T09:11-05:00
+NBA,2026-12-26,PHX @ DAL,Ryan Dunn · plus de 4.5 points,,joueur absent chez Pinnacle,2026-12-27T09:11-05:00
+NBA,2026-12-26,PHX @ DAL,Santi Aldama · plus de 2.5 passes,,joueur absent chez Pinnacle,2026-12-27T09:11-05:00
+NBA,2026-12-26,PHX @ DAL,Caleb Martin · moins de 3.5 rebonds,0.4677,ok,2026-12-27T09:11-05:00
+NBA,2026-12-26,PHX @ DAL,Zaccharie Risacher · plus de 4.5 rebonds,0.4609,ok,2026-12-27T09:11-05:00
+NBA,2026-12-26,PHX @ DAL,Daniel Gafford · moins de 7.5 rebonds,0.5232,ok,2026-12-27T09:11-05:00
+NBA,2026-12-26,DET @ CHI,Ausar Thompson · moins de 8.5 rebonds,0.5752,ok,2026-12-27T09:11-05:00
+NBA,2026-12-26,DET @ CHI,Josh Giddey · plus de 1.5 tirs de 3,0.4063,ok,2026-12-27T09:11-05:00
+NBA,2026-12-26,DET @ CHI,Daniss Jenkins · plus de 2.5 tirs de 3,0.3799,ok,2026-12-27T09:11-05:00
+NBA,2026-12-26,DET @ CHI,Isaac Okoro · moins de 2.5 rebonds,,joueur absent chez Pinnacle,2026-12-27T09:11-05:00
+NBA,2026-12-26,DET @ CHI,Kevin Huerter · plus de 3.5 passes,,joueur absent chez Pinnacle,2026-12-27T09:11-05:00
+NBA,2026-12-26,DET @ CHI,Tre Jones · plus de 10.5 points,,joueur absent chez Pinnacle,2026-12-27T09:11-05:00
+NBA,2026-12-26,DET @ CHI,Nic Claxton · plus de 8.5 points,0.506,ok,2026-12-27T09:11-05:00
+NBA,2026-12-26,MEM @ LAC,Brook Lopez · plus de 1.5 tirs de 3,0.4748,ok,2026-12-27T09:11-05:00
+NBA,2026-12-26,MEM @ LAC,Cam Spencer · moins de 2.5 tirs de 3,0.5446,ok,2026-12-27T09:11-05:00
+NBA,2026-12-26,MEM @ LAC,Brandon Ingram · plus de 1.5 tirs de 3,0.4621,ok,2026-12-27T09:11-05:00
+NBA,2026-12-26,MEM @ LAC,Kris Murray · moins de 4.5 rebonds,0.6305,ok,2026-12-27T09:11-05:00
+NBA,2026-12-26,MEM @ LAC,Cedric Coward · plus de 2.5 tirs de 3,0.504,ok,2026-12-27T09:11-05:00
+NBA,2026-12-26,NO @ BKN,Egor Demin · moins de 10.5 points,0.4657,ok,2026-12-27T09:11-05:00
+NBA,2026-12-26,NO @ BKN,Jeremiah Fears · moins de 5.5 passes,0.5504,ok,2026-12-27T09:11-05:00
+NBA,2026-12-26,NO @ BKN,Jalen Green · moins de 4.5 passes,,Pinnacle n'avait plus cette ligne,2026-12-27T09:11-05:00
+NBA,2026-12-26,NO @ BKN,Saddiq Bey · plus de 10.5 points,0.5,ok,2026-12-27T09:11-05:00
+NBA,2026-12-26,NO @ BKN,Julius Randle · plus de 4.5 passes,0.4347,ok,2026-12-27T09:11-05:00
+NBA,2026-12-26,NO @ BKN,Zion Williamson · plus de 5.5 rebonds,0.4347,ok,2026-12-27T09:11-05:00
+NBA,2026-12-26,TOR @ ORL,Nikola Vucevic · plus de 10.5 points,0.506,ok,2026-12-27T09:11-05:00
+NBA,2026-12-26,TOR @ ORL,Tristan da Silva · plus de 1.5 passes,,joueur absent chez Pinnacle,2026-12-27T09:11-05:00
+NBA,2026-12-26,TOR @ ORL,Desmond Bane · plus de 3.5 tirs de 3,0.4768,ok,2026-12-27T09:11-05:00
+NBA,2026-12-26,TOR @ ORL,Jamal Shead · moins de 1.5 tirs de 3,0.659,ok,2026-12-27T09:11-05:00
+NBA,2026-12-26,TOR @ ORL,RJ Barrett · moins de 19.5 points,,Pinnacle n'avait plus cette ligne,2026-12-27T09:11-05:00
+NBA,2026-12-26,TOR @ ORL,Jalen Suggs · plus de 4.5 rebonds,0.5792,ok,2026-12-27T09:11-05:00
+NBA,2026-12-26,TOR @ ORL,Ja'Kobe Walter · plus de 3.5 rebonds,,joueur absent chez Pinnacle,2026-12-27T09:11-05:00
+NBA,2026-12-26,TOR @ ORL,RJ Barrett · moins de 1.5 tirs de 3,0.5,ok,2026-12-27T09:11-05:00
+NBA,2026-12-26,TOR @ ORL,Anthony Black · plus de 4.5 rebonds,0.4542,ok,2026-12-27T09:11-05:00
+NBA,2026-12-26,TOR @ ORL,Jalen Suggs · plus de 5.5 passes,0.5809,ok,2026-12-27T09:11-05:00
+NBA,2026-12-26,TOR @ ORL,Tristan da Silva · moins de 2.5 tirs de 3,0.4719,ok,2026-12-27T09:11-05:00
+NBA,2026-12-26,CHA @ ATL,Dennis Schroder · moins de 4.5 passes,0.4281,ok,2026-12-27T09:11-05:00
+NBA,2026-12-26,CHA @ ATL,Grant Williams · moins de 3.5 rebonds,,joueur absent chez Pinnacle,2026-12-27T09:11-05:00
+NBA,2026-12-26,CHA @ ATL,Luguentz Dort · moins de 3.5 rebonds,,joueur absent chez Pinnacle,2026-12-27T09:11-05:00
+NBA,2026-12-26,IND @ UTAH,Andrew Nembhard · moins de 1.5 tirs de 3,0.458,ok,2026-12-27T09:11-05:00
+NBA,2026-12-26,IND @ UTAH,Aaron Nesmith · plus de 3.5 rebonds,0.5736,ok,2026-12-27T09:11-05:00
+NBA,2026-12-26,IND @ UTAH,Pascal Siakam · moins de 3.5 passes,0.5736,ok,2026-12-27T09:11-05:00
+NBA,2026-12-26,IND @ UTAH,Kelly Oubre Jr. · moins de 1.5 tirs de 3,0.4809,ok,2026-12-27T09:11-05:00
+LNH,2026-12-26,TOR @ MTL,Kirill Marchenko plus de 0.5 passes,0.3775,ok,2026-12-27T09:11-05:00
+LNH,2026-12-26,TOR @ MTL,Auston Matthews plus de 0.5 passes,0.4472,ok,2026-12-27T09:11-05:00
+LNH,2026-12-26,TOR @ MTL,Juraj Slafkovsky plus de 0.5 passes,0.4391,ok,2026-12-27T09:11-05:00
+LNH,2026-12-26,DET @ NSH,Moritz Seider plus de 0.5 passes,0.4642,ok,2026-12-27T09:11-05:00
+LNH,2026-12-26,DET @ NSH,Simon Edvinsson plus de 0.5,0.3021,ok,2026-12-27T09:11-05:00
+LNH,2026-12-26,DET @ NSH,Ryan O'Reilly plus de 0.5 passes,0.4956,ok,2026-12-27T09:11-05:00
+LNH,2026-12-26,NJD @ BUF,Josh Doan plus de 0.5 passes,0.3438,ok,2026-12-27T09:11-05:00
+LNH,2026-12-26,NJD @ BUF,Jesper Bratt plus de 0.5 passes,0.4323,ok,2026-12-27T09:11-05:00
+LNH,2026-12-26,NJD @ BUF,Zach Benson plus de 2.5,0.4259,ok,2026-12-27T09:11-05:00
+LNH,2026-12-26,VGK @ SJS,Luca Cagnoni plus de 0.5,0.3647,ok,2026-12-27T09:11-05:00
+LNH,2026-12-26,NYI @ BOS,Matias Maccelli plus de 0.5,0.4167,ok,2026-12-27T09:11-05:00
+LNH,2026-12-26,NYI @ BOS,David Pastrnak plus de 0.5 passes,0.5312,ok,2026-12-27T09:11-05:00
+LNH,2026-12-26,NYI @ BOS,Simon Holmstrom plus de 0.5,0.5289,ok,2026-12-27T09:11-05:00
+LNH,2026-12-26,WPG @ MIN,Kirill Kaprizov plus de 1.5,0.4104,ok,2026-12-27T09:11-05:00
+LNH,2026-12-26,WPG @ MIN,Blake Coleman plus de 2.5,0.3731,ok,2026-12-27T09:11-05:00
+LNH,2026-12-26,WPG @ MIN,Brock Faber plus de 2.5,0.3688,ok,2026-12-27T09:11-05:00
+LNH,2026-12-26,PIT @ CAR,Bryan Rust plus de 0.5,0.4765,ok,2026-12-27T09:11-05:00
+LNH,2026-12-26,PIT @ CAR,Kris Letang plus de 0.5,0.3095,ok,2026-12-27T09:11-05:00
+LNH,2026-12-26,PIT @ CAR,William Carrier plus de 1.5,,joueur absent chez Pinnacle,2026-12-27T09:11-05:00
+LNH,2026-12-26,PIT @ CAR,Ville Koivunen plus de 0.5,,joueur absent chez Pinnacle,2026-12-27T09:11-05:00
+LNH,2026-12-26,PIT @ CAR,Sidney Crosby plus de 0.5,0.538,ok,2026-12-27T09:11-05:00
+LNH,2026-12-26,UTA @ LAK,Erik Gustafsson plus de 0.5 passes,0.3292,ok,2026-12-27T09:11-05:00
+LNH,2026-12-26,VAN @ CGY,Mikael Backlund plus de 2.5,0.402,ok,2026-12-27T09:11-05:00
+LNH,2026-12-26,VAN @ CGY,Joel Farabee plus de 0.5,0.5998,ok,2026-12-27T09:11-05:00
+LNH,2026-12-26,CBJ @ WSH,Alex Tuch plus de 2.5,0.5112,ok,2026-12-27T09:11-05:00
+NFL,2026-12-26,WSH @ MIN,Kirk Cousins · plus de 0.5 verges par la course,,joueur absent chez Pinnacle,2026-12-27T09:11-05:00
+NFL,2026-12-26,WSH @ MIN,Rachaad White · plus de 4.5 verges par la course,,joueur absent chez Pinnacle,2026-12-27T09:11-05:00
+NFL,2026-12-26,WSH @ MIN,Moins de 42.5,0.5316,ok,2026-12-27T09:11-05:00
+NFL,2026-12-26,WSH @ MIN,Rachaad White · plus de 1.5 attrapés,0.3759,ok,2026-12-27T09:11-05:00
+NFL,2026-12-26,WSH @ MIN,Cody White · plus de 0.5 attrapés,,joueur absent chez Pinnacle,2026-12-27T09:11-05:00
+NFL,2026-12-26,CIN @ IND,Ja'Marr Chase · plus de 7.5 attrapés,,Pinnacle n'avait plus cette ligne,2026-12-27T09:11-05:00
+NFL,2026-12-26,CIN @ IND,Jack Endries · moins de 1.5 attrapés,0.5534,ok,2026-12-27T09:11-05:00
+NFL,2026-12-26,CIN @ IND,Tee Higgins · moins de 4.5 attrapés,0.4437,ok,2026-12-27T09:11-05:00
+NFL,2026-12-26,CIN @ IND,Deion Burks · plus de 0.5 attrapés,0.5563,ok,2026-12-27T09:11-05:00
+NFL,2026-12-26,CIN @ IND,Chase Brown · moins de 3.5 attrapés,,joueur absent chez Pinnacle,2026-12-27T09:11-05:00
