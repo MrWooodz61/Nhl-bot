@@ -429,7 +429,7 @@ def paris_proches(cand: pd.DataFrame, top: pd.DataFrame, edge_max: float) -> pd.
     return c.sort_values("Edge", ascending=False).drop_duplicates(["Match", "_cle"]).drop(columns="_cle").head(SUIVIS_PAR_JOUR)
 
 
-VERSION_CODE = "4.2"     # 27 déc. : le robot attend les nouvelles cotes au lieu de ne rien noter. 4.1 (25 déc.) : lecture 1 h 15 avant les matchs NBA et LNH de l'après-midi. 4.0 (25 déc.) : paris de match suivis, jamais misés, modèle à 0 %. 3.9 (24 déc.) : Pinnacle décide aussi des props NFL et LNH (3.8 : mise fixe de 1 u ; 3.7 : Pinnacle décide en NBA, juge.py)
+VERSION_CODE = "4.3"     # 27 déc. : le robot attend les nouvelles cotes au lieu de ne rien noter. 4.1 (25 déc.) : lecture 1 h 15 avant les matchs NBA et LNH de l'après-midi. 4.0 (25 déc.) : paris de match suivis, jamais misés, modèle à 0 %. 3.9 (24 déc.) : Pinnacle décide aussi des props NFL et LNH (3.8 : mise fixe de 1 u ; 3.7 : Pinnacle décide en NBA, juge.py)
 
 
 def champs_suivi(r) -> dict:
