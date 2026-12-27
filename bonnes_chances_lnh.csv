@@ -1,8 +1,8 @@
 liste,date,date_espn,debut,match,marche,selection,point,cote,mise,statut,gain,joueur,stat,chances,edge_pin,source,lu_bet365
-prix,2026-12-26,2026-12-26,2026-12-26T19:00:00-05:00,NJD @ BUF,assists,Jesper Bratt plus de 0.5 passes,0.5,150,10.0,En attente,0.0,Jesper Bratt,assists,0.4323,0.0807,même ligne,2026-12-26T14:11:36-05:00
+prix,2026-12-26,2026-12-26,2026-12-26T19:00:00-05:00,NJD @ BUF,assists,Jesper Bratt plus de 0.5 passes,0.5,150,10.0,Gagné,15.0,Jesper Bratt,assists,0.4323,0.0807,même ligne,2026-12-26T14:11:36-05:00
 prix,2026-12-26,2026-12-26,2026-12-26T19:00:00-05:00,TOR @ MTL,assists,Kirill Marchenko plus de 0.5 passes,0.5,177,10.0,En attente,0.0,Kirill Marchenko,assists,0.3775,0.0456,même ligne,2026-12-26T14:11:36-05:00
 prix,2026-12-26,2026-12-26,2026-12-26T19:00:00-05:00,DET @ NSH,assists,Moritz Seider plus de 0.5 passes,0.5,125,10.0,En attente,0.0,Moritz Seider,assists,0.4642,0.0445,même ligne,2026-12-26T14:11:36-05:00
-prix,2026-12-26,2026-12-26,2026-12-26T19:00:00-05:00,NJD @ BUF,assists,Josh Doan plus de 0.5 passes,0.5,200,10.0,En attente,0.0,Josh Doan,assists,0.3438,0.0315,même ligne,2026-12-26T14:11:36-05:00
+prix,2026-12-26,2026-12-26,2026-12-26T19:00:00-05:00,NJD @ BUF,assists,Josh Doan plus de 0.5 passes,0.5,200,10.0,Gagné,20.0,Josh Doan,assists,0.3438,0.0315,même ligne,2026-12-26T14:11:36-05:00
 prix,2026-12-26,2026-12-26,2026-12-26T19:00:00-05:00,WPG @ MIN,points,Kirill Kaprizov plus de 1.5,1.5,145,10.0,En attente,0.0,Kirill Kaprizov,points,0.4192,0.027,même ligne,2026-12-26T14:11:36-05:00
 prix,2026-12-26,2026-12-26,2026-12-26T19:00:00-05:00,WPG @ MIN,shots_on_goal,Blake Coleman plus de 2.5,2.5,165,10.0,En attente,0.0,Blake Coleman,shots_on_goal,0.3874,0.0266,même ligne,2026-12-26T14:11:36-05:00
 prix,2026-12-26,2026-12-26,2026-12-26T19:00:00-05:00,PIT @ CAR,points,Bryan Rust plus de 0.5,0.5,115,10.0,En attente,0.0,Bryan Rust,points,0.4765,0.0244,même ligne,2026-12-26T14:11:36-05:00
@@ -14,5 +14,5 @@ prix,2026-12-26,2026-12-26,2026-12-26T19:00:00-05:00,TOR @ MTL,assists,Juraj Sla
 prix,2026-12-26,2026-12-26,2026-12-26T19:00:00-05:00,NYI @ BOS,points,Simon Holmstrom plus de 0.5,0.5,-116,10.0,En attente,0.0,Simon Holmstrom,points,0.5388,0.0022,même ligne,2026-12-26T14:11:36-05:00
 prix,2026-12-26,2026-12-26,2026-12-26T20:00:00-05:00,CBJ @ WSH,shots_on_goal,Alex Tuch plus de 2.5,2.5,-104,10.0,En attente,0.0,Alex Tuch,shots_on_goal,0.5112,0.002,même ligne,2026-12-26T14:11:36-05:00
 prix,2026-12-26,2026-12-26,2026-12-26T22:00:00-05:00,VAN @ CGY,points,Joel Farabee plus de 0.5,0.5,-149,10.0,En attente,0.0,Joel Farabee,points,0.5998,0.0017,même ligne,2026-12-26T14:11:36-05:00
-prix,2026-12-26,2026-12-26,2026-12-26T19:00:00-05:00,NJD @ BUF,shots_on_goal,Zach Benson plus de 2.5,2.5,135,10.0,En attente,0.0,Zach Benson,shots_on_goal,0.4259,0.0009,même ligne,2026-12-26T14:11:36-05:00
+prix,2026-12-26,2026-12-26,2026-12-26T19:00:00-05:00,NJD @ BUF,shots_on_goal,Zach Benson plus de 2.5,2.5,135,10.0,Perdu,-10.0,Zach Benson,shots_on_goal,0.4259,0.0009,même ligne,2026-12-26T14:11:36-05:00
 prix,2026-12-26,2026-12-26,2026-12-26T19:00:00-05:00,PIT @ CAR,points,Sidney Crosby plus de 0.5,0.5,-116,10.0,En attente,0.0,Sidney Crosby,points,0.5381,0.0008,même ligne,2026-12-26T14:11:36-05:00
