@@ -30,6 +30,7 @@ def _recharger_modules_modifies() -> None:
     import importlib
     import os
     import sys
+    base = None
     for nom in ("parallele", "memoire", "fiches", "formes", "ui", "distributions", "saison_joueurs", "moneypuck", "oddspapi", "dfo", "an_lnh",
                 "compare_props", "nhl_props", "nba_props", "nfl_props", "juge", "bonnes", "equipes", "ufc"):
         mod = sys.modules.get(nom)
@@ -41,9 +42,13 @@ def _recharger_modules_modifies() -> None:
             continue
         # Pas encore marqué = chargé par une ANCIENNE version de l'app : on le recharge une fois pour être sûr
         # (erreur du 18 déc. : « no attribute 'lecture_seule' » malgré le nouveau fichier).
-        if getattr(mod, "_charge_a", None) != mt:
+        # 27 déc. : les fonctions de cotes (equipes, nba_props, nfl_props, ufc) sont enveloppées par parallele.py à leur chargement.
+        # Quand parallele.py change, il faut donc les recharger aussi, sinon elles gardent l'ancienne enveloppe.
+        if nom == "parallele":
+            base = mt
+        if getattr(mod, "_charge_a", None) != mt or getattr(mod, "_charge_avec", None) != base:
             mod = importlib.reload(mod)
-            mod._charge_a = mt
+            mod._charge_a, mod._charge_avec = mt, base
             print(f"[modules] {nom} rechargé (nouveau fichier)", flush=True)
 
 
