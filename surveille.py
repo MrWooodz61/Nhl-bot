@@ -52,8 +52,12 @@ CAUSE_MAX = 60 * 60            # une nouvelle de moins d'une heure peut explique
 
 FAUX = ("prizepicks", "underdog", "sleeper", "dabble", "pick6", "parlayplay", "thrillzz", "fliff", "sportzino", "rebet")
 # Mesuré sur nos cotes LNH des 22, 26 et 27 déc. : ces sites bougent souvent seuls, puis reviennent. Ils ne confirment jamais un signal.
-BRUYANTS = {"fanatics", "7bet", "prophetx", "kalshi", "smarkets"}
-COPIES = {"unibet": "ballybet", "betparx": "ballybet", "elabet": "bet99", "jazzsports": "heritagesports"}
+BRUYANTS = {"fanatics", "sevenbet", "prophetx", "kalshi", "smarkets", "polymarket", "polymarketus"}
+# Mêmes cotes = un seul avis. Vérifié sur nos données LNH (Bally, betPARX, Unibet, Elabet, Jazz, Courtside) ou écrit dans la documentation
+# de PropLine (LowVig, Onyx et les copies officielles). Les noms sont ceux de PropLine, sans espaces ni « _ ».
+COPIES = {"unibet": "ballybet", "betparx": "ballybet", "elabet": "bet99", "jazzsports": "heritage", "heritagesports": "heritage",
+          "courtside": "draftkings", "onyx": "draftkings", "dkpredictions": "draftkings", "lowvig": "betonlineag",
+          "sportsbettingag": "betonlineag", "7bet": "sevenbet"}
 CIBLES = {"bet99", "bet365"}   # là où Jérémy a un compte : ce sont elles qu'on veut attraper en retard
 N01 = NormalDist()
 
@@ -96,6 +100,17 @@ def ecart_type(stat: str, ligne: float) -> float:
 
 # ---------------------------------------------------------------- lignes des sites
 
+def retiree(o: dict, mk: dict) -> bool:
+    """Le site a enlevé cette ligne : PropLine la garde, mais « last_seen_at » arrête d'avancer. On ne parie pas sur une ligne disparue."""
+    vu, maj = o.get("last_seen_at"), mk.get("last_update")
+    if not vu or not maj:
+        return False
+    try:
+        return (heure(maj) - heure(vu)).total_seconds() > 60
+    except (TypeError, ValueError):
+        return False
+
+
 def lire_lignes(evts: list[dict]) -> dict:
     """{(id du match, stat, clé du joueur): {"nom", "sites": {groupe: {"ligne", "plus", "moins", "centre"}}}}.
     Pour chaque site : la ligne la plus proche de 50 %, avec les deux côtés. « centre » : la valeur que le site attend du joueur."""
@@ -109,6 +124,8 @@ def lire_lignes(evts: list[dict]) -> dict:
                 if mk.get("key") not in STATS:
                     continue
                 for o in mk.get("outcomes") or []:
+                    if retiree(o, mk):
+                        continue
                     j, px, pt, cote = o.get("description"), o.get("price"), o.get("point"), str(o.get("name", "")).lower()
                     if not j or px in (None, 0) or pt is None or cote not in ("over", "under"):
                         continue
@@ -638,6 +655,7 @@ def essai(s: Surveillance) -> int:
                 sites[g] = sites.get(g, 0) + 1
         print(f"lignes du {jour} : {n}, en bloc : {'oui' if s.bloc else 'non'}, coût total de l'essai : {s.utilisees()} requêtes, restantes : {s.restantes}")
         print("sites :", ", ".join(f"{g} {x}" for g, x in sorted(sites.items(), key=lambda k: -k[1])))
+        print("à prendre pour un signal :", ", ".join(sorted(g for g in sites if g not in BRUYANTS and g not in CIBLES)) or "aucun")
         print("joueurs reconnus :", sum(k[2] in s.connus for k in l), "sur", n)
     return 0 if s.pdf_lu and s.n_espn and s.evts else 1
 
