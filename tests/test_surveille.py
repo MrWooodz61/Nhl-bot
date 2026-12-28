@@ -11,7 +11,8 @@ import pytest
 sys.path.insert(0, str(Path(__file__).parents[1]))
 import surveille as S
 
-SITES = ["pinnacle", "fanduel", "draftkings", "betmgm", "bet99", "elabet", "fanatics", "prophetx", "unibet", "ballybet", "betparx"]
+SITES = ["pinnacle", "fanduel", "draftkings", "betmgm", "bet99", "elabet", "fanatics", "prophetx", "unibet", "ballybet", "betparx", "sevenbet", "7bet", "courtside", "onyx", "heritage",
+         "jazzsports"]
 EQUIPE = {"Austin Reaves": 34, "Luka Doncic": 36, "Rui Hachimura": 28, "Walker Kessler": 27, "Bout Banc": 8}
 
 
@@ -114,7 +115,7 @@ def test_bet99_qui_suit_est_chronometre(tmp_path):
     assert len(l) == 1 and 18 <= int(l[0]["bet99_suit_min"]) <= 32
 
 
-@pytest.mark.parametrize("quels", [["fanatics", "prophetx", "pinnacle", "fanduel"], ["unibet", "ballybet", "betparx", "pinnacle"], ["bet99", "elabet", "pinnacle", "fanduel"]])
+@pytest.mark.parametrize("quels", [["fanatics", "prophetx", "pinnacle", "fanduel"], ["unibet", "ballybet", "betparx", "pinnacle"], ["bet99", "elabet", "pinnacle", "fanduel"], ["sevenbet", "7bet", "pinnacle", "fanduel"], ["draftkings", "courtside", "onyx", "pinnacle"], ["heritage", "jazzsports", "pinnacle"]])
 def test_sites_bruyants_copies_et_cibles_ne_confirment_pas(tmp_path, quels):
     m = Monde(tmp_path); bouge(m, m.t + 3600, quels); m.surv().marcher()
     assert m.envois == []
@@ -254,3 +255,12 @@ def test_bet365_du_robot_dans_l_alerte(tmp_path):
         "2026-12-28,14:02,MEM @ LAL,Austin Reaves,player_points,18.5,5,4,0.5,-112,-118\n2026-12-28,14:02,MEM @ LAL,Austin Reaves,player_points,24.5,5,4,0.2,,\n")
     bouge(m, m.t + 3600, STABLES); m.surv().marcher()
     assert "bet365 : 18.5 à 14:02" in m.envois[0][2]
+
+
+def test_ligne_retiree_par_le_site_ignoree():
+    e = lignes("a", {"bet99": {"Austin Reaves": (18.5, -110, -110)}, "pinnacle": {"Austin Reaves": (18.5, -110, -110)}})
+    for b, vu in zip(e["bookmakers"], ("2026-12-28T22:00:00Z", "2026-12-28T22:30:00Z")):
+        b["markets"][0]["last_update"] = "2026-12-28T22:30:00Z"
+        for o in b["markets"][0]["outcomes"]:
+            o["last_seen_at"] = vu
+    assert list(S.lire_lignes([e])[("a", "player_points", "austin reaves")]["sites"]) == ["pinnacle"]
