@@ -918,6 +918,69 @@ def afficher_contre_pinnacle(paris: pd.DataFrame, clo: pd.DataFrame) -> None:
                "regardent : ça répond bien plus vite que les gains et les pertes.")
 
 
+def bilan_methodes(bankrolls_: dict, listes: dict, clo: pd.DataFrame) -> list[dict]:
+    """27 déc. (demande de Jérémy) : toutes les méthodes côte à côte, à 10 $ fictifs par pari. « Double accord » = les paris du bot où la
+    moyenne des autres sites voit aussi un avantage. C'est un tri de paris déjà notés : aucune mise, aucune requête et aucun pari de plus."""
+    prix = {}
+    if clo is not None and not clo.empty and {"sport", "date", "match", "selection", "p_pinnacle"} <= set(clo.columns):
+        for r in clo.to_dict("records"):
+            p = pd.to_numeric(r["p_pinnacle"], errors="coerce")
+            if p == p:
+                prix[(str(r["sport"]), str(r["date"])[:10], str(r["match"]), str(r["selection"]))] = float(p)
+    g: dict = {n: [] for n in ("🤖 Paris du bot", "🤝 Double accord", "👀 Proches des règles", "🕰️ Ancienne méthode", "🎯 Bonnes chances", "💰 Meilleur prix")}
+
+    def ranger(sp, r, noms):
+        d, st_ = _decimale(r.get("cote")), str(r.get("statut") or "")
+        if d is None or st_.startswith("Retiré"):
+            return
+        p = prix.get((sp, str(r.get("date"))[:10], str(r.get("match")), str(r.get("selection"))))
+        x = {"g": 1 if "Gagné" in st_ else 0 if "Perdu" in st_ else None, "d": d, "v": None if p is None else p * d - 1}
+        for n in noms:
+            g[n].append(x)
+
+    for sp, b in (bankrolls_ or {}).items():
+        if b is None or b.empty or not {"methode", "statut", "cote"} <= set(b.columns):
+            continue
+        for r in b.to_dict("records"):
+            m, suivi = str(r.get("methode") or ""), str(r.get("statut") or "").startswith("Suivi")
+            if m == "ancienne" and suivi:
+                ranger(sp, r, ["🕰️ Ancienne méthode"])
+            elif m in ("pinnacle", "les deux") and suivi:
+                ranger(sp, r, ["👀 Proches des règles"])
+            elif m in ("pinnacle", "les deux"):
+                pm, pb, d = (pd.to_numeric(r.get("p_marche"), errors="coerce"), pd.to_numeric(r.get("p_bot"), errors="coerce"), _decimale(r.get("cote")))
+                # p_marche égal à p_bot : aucun autre site n'avait cette ligne, donc personne pour confirmer
+                accord = d is not None and pm == pm and pb == pb and abs(pm - pb) > 1e-9 and pm * d > 1
+                ranger(sp, r, ["🤖 Paris du bot"] + (["🤝 Double accord"] if accord else []))
+    for sp, b in (listes or {}).items():
+        if b is None or b.empty or "liste" not in b:
+            continue
+        for r in b.to_dict("records"):
+            n = {"chances": "🎯 Bonnes chances", "prix": "💰 Meilleur prix"}.get(str(r.get("liste")))
+            if n:
+                ranger(sp, r, [n])
+    out = []
+    for n, l in g.items():
+        fini, v = [x for x in l if x["g"] is not None], [x["v"] for x in l if x["v"] is not None]
+        if l:
+            out.append({"methode": n, "gagnes": sum(x["g"] for x in fini), "perdus": sum(1 - x["g"] for x in fini),
+                        "profit": sum(10 * (x["d"] - 1) if x["g"] else -10 for x in fini), "avantage": float(np.mean(v)) if v else None, "n": len(v)})
+    return out
+
+
+def afficher_methodes(bankrolls_: dict, listes: dict, clo: pd.DataFrame) -> None:
+    l = bilan_methodes(bankrolls_, listes, clo)
+    if not l:
+        return
+    st.markdown("### ⚖️ Quelle méthode marche le mieux ?")
+    st.dataframe(pd.DataFrame([{"Méthode": r["methode"], "Avantage": "—" if r["avantage"] is None else f"{r['avantage']:+.1%}".replace(".", ","),
+                                "Comparés": r["n"], "Fiche": f"{r['gagnes']}-{r['perdus']}", "Résultat": _argent(r["profit"], True)} for r in l]),
+                 hide_index=True, width="stretch")
+    st.caption("**Avantage** = la cote prise comparée au juste prix final de Pinnacle. C'est la colonne la plus fiable, mais il faut environ 100 paris "
+               "comparés avant de juger. Les paris du jour sont comparés le lendemain matin. **Résultat** : à 10 $ fictifs par pari, depuis le 24 déc. "
+               "**Double accord** : les paris du bot où les autres sites voient aussi un avantage.")
+
+
 def paris_en_dollars(tout: pd.DataFrame, aujourdhui: str, bankroll_depart: float | None = None,
                      sports: list[str] | None = None) -> None:
     """Section « Mes paris en dollars » du Bilan, avec la bankroll de chaque sport en haut."""

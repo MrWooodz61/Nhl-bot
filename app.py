@@ -897,6 +897,12 @@ if sport == "📊 Bilan":
         ui.afficher_contre_pinnacle(_tout_clo, gh_lire("cloture_pinnacle.csv")[0])
     except Exception as err:
         print(f"[contre pinnacle] {type(err).__name__} : {err}", flush=True)
+    try:                            # 27 déc. : toutes les méthodes côte à côte (affichage seulement)
+        _sp3 = ("NBA", "LNH", "NFL")
+        ui.afficher_methodes({s_: gh_lire(f"bankroll_{s_.lower()}.csv")[0] for s_ in _sp3},
+                             {s_: gh_lire(f"bonnes_chances_{s_.lower()}.csv")[0] for s_ in _sp3}, gh_lire("cloture_pinnacle.csv")[0])
+    except Exception as err:
+        print(f"[methodes] {type(err).__name__} : {err}", flush=True)
     ui.afficher_analyses(gh_lire, aujourdhui.isoformat())
     _avance = st.expander("📈 Détails avancés (par sport, par type, suivis, historique)", expanded=False)
     _avance.__enter__()
