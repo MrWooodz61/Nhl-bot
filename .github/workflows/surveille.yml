@@ -1,0 +1,78 @@
+name: surveille
+# 27 déc. : surveillance NBA, séparée du robot. Ne mise jamais, n'écrit que alertes_nba.csv et surveille_etat.json (branche donnees).
+# Un seul démarrage suffit : le programme reste allumé et se relance tout seul avant la limite de 6 h de GitHub.
+# Les autres heures sont des filets : si une surveillance tourne déjà, le nouveau départ s'arrête tout de suite.
+on:
+  schedule:
+    - cron: "47 15 * * *"
+    - cron: "23 17 * * *"
+    - cron: "53 18 * * *"
+    - cron: "23 20 * * *"
+    - cron: "53 21 * * *"
+    - cron: "23 23 * * *"
+    - cron: "53 0 * * *"
+  workflow_dispatch:
+    inputs:
+      relais:
+        description: "oui = prend la suite d'une surveillance qui finit (automatique)"
+        default: "non"
+  pull_request:
+    paths: ["surveille.py", ".github/workflows/surveille.yml"]
+permissions:
+  contents: write
+  actions: write
+jobs:
+  essai:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: donnees
+          path: donnees
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests pypdf
+      - run: python surveille.py donnees --essai
+        env:
+          PROPLINE_API_KEY: ${{ secrets.PROPLINE_API_KEY }}
+  surveiller:
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - id: seul
+        run: |
+          n=$(gh run list --workflow surveille.yml --status in_progress --json databaseId,event --jq '[.[] | select(.event != "pull_request" and .databaseId < ${{ github.run_id }})] | length')
+          if [ "${{ inputs.relais }}" = "oui" ]; then n=0; fi
+          echo "autres surveillances en cours : $n"
+          echo "seul=$([ "$n" = "0" ] && echo oui || echo non)" >> "$GITHUB_OUTPUT"
+      - if: steps.seul.outputs.seul == 'oui'
+        uses: actions/checkout@v4
+      - if: steps.seul.outputs.seul == 'oui'
+        uses: actions/checkout@v4
+        with:
+          ref: donnees
+          path: donnees
+      - if: steps.seul.outputs.seul == 'oui'
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - if: steps.seul.outputs.seul == 'oui'
+        run: |
+          pip install requests pypdf
+          git -C donnees config user.name "surveille"
+          git -C donnees config user.email "surveille@users.noreply.github.com"
+      - id: marche
+        if: steps.seul.outputs.seul == 'oui'
+        run: python surveille.py donnees
+        env:
+          PROPLINE_API_KEY: ${{ secrets.PROPLINE_API_KEY }}
+      - if: steps.marche.outputs.relais == 'oui'
+        run: gh workflow run surveille.yml -f relais=oui
