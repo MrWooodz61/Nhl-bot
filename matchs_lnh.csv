@@ -1,7 +1,67 @@
 jour,match,heure,entete,pari,cote,chances,avantage,etat,maj
-2026-12-28,LAK @ VAN,21:30,"🥅 Buts prévus : 4,1 – 2,6 · total 6,7 · gardiens Anton Forsberg / Kevin Lankinen",Gagnant · VAN,"2,90",32%,"-7,8%",,21:11
-2026-12-28,LAK @ VAN,21:30,"🥅 Buts prévus : 4,1 – 2,6 · total 6,7 · gardiens Anton Forsberg / Kevin Lankinen",Gagnant · LAK,"1,38",68%,"-5,9%",,21:11
-2026-12-28,LAK @ VAN,21:30,"🥅 Buts prévus : 4,1 – 2,6 · total 6,7 · gardiens Anton Forsberg / Kevin Lankinen",Total · Plus de 6.5,"1,99",47%,"-6,7%",,21:11
-2026-12-28,LAK @ VAN,21:30,"🥅 Buts prévus : 4,1 – 2,6 · total 6,7 · gardiens Anton Forsberg / Kevin Lankinen",Total · Moins de 6.5,"1,77",53%,"-6,1%",,21:11
-2026-12-28,LAK @ VAN,21:30,"🥅 Buts prévus : 4,1 – 2,6 · total 6,7 · gardiens Anton Forsberg / Kevin Lankinen",Puck line · VAN +1.5,"1,71",54%,"-8,4%",,21:11
-2026-12-28,LAK @ VAN,21:30,"🥅 Buts prévus : 4,1 – 2,6 · total 6,7 · gardiens Anton Forsberg / Kevin Lankinen",Puck line · LAK -1.5,"2,08",46%,"-3,5%",,21:11
+2026-12-29,CBJ @ MTL,19:00,"🥅 Buts prévus : 3,1 – 3,5 · total 6,6 · gardiens Jet Greaves / Jakub Dobes",Gagnant · MTL,"1,68 (estimée)",57%,"-4,2%",,02:05
+2026-12-29,CBJ @ MTL,19:00,"🥅 Buts prévus : 3,1 – 3,5 · total 6,6 · gardiens Jet Greaves / Jakub Dobes",Gagnant · CBJ,"2,23 (estimée)",43%,"-4,1%",,02:05
+2026-12-29,CBJ @ MTL,19:00,"🥅 Buts prévus : 3,1 – 3,5 · total 6,6 · gardiens Jet Greaves / Jakub Dobes",Total · Plus de 5.5,"1,82 (estimée)",53%,"-4,3%",,02:05
+2026-12-29,CBJ @ MTL,19:00,"🥅 Buts prévus : 3,1 – 3,5 · total 6,6 · gardiens Jet Greaves / Jakub Dobes",Total · Moins de 5.5,"2,02 (estimée)",47%,"-4,2%",,02:05
+2026-12-29,CBJ @ MTL,19:00,"🥅 Buts prévus : 3,1 – 3,5 · total 6,6 · gardiens Jet Greaves / Jakub Dobes",Puck line · MTL -1.5,"2,67 (estimée)",36%,"-4,3%",,02:05
+2026-12-29,CBJ @ MTL,19:00,"🥅 Buts prévus : 3,1 – 3,5 · total 6,6 · gardiens Jet Greaves / Jakub Dobes",Puck line · CBJ +1.5,"1,49 (estimée)",64%,"-4,4%",,02:05
+2026-12-29,DAL @ OTT,19:00,"🥅 Buts prévus : 2,5 – 2,9 · total 5,4 · gardiens Jake Oettinger / Linus Ullmark",Gagnant · OTT,"1,68 (estimée)",57%,"-4,4%",,02:05
+2026-12-29,DAL @ OTT,19:00,"🥅 Buts prévus : 2,5 – 2,9 · total 5,4 · gardiens Jake Oettinger / Linus Ullmark",Gagnant · DAL,"2,21 (estimée)",43%,"-4,4%",,02:05
+2026-12-29,DAL @ OTT,19:00,"🥅 Buts prévus : 2,5 – 2,9 · total 5,4 · gardiens Jake Oettinger / Linus Ullmark",Total · Plus de 5.5,"2,03 (estimée)",47%,"-4,3%",,02:05
+2026-12-29,DAL @ OTT,19:00,"🥅 Buts prévus : 2,5 – 2,9 · total 5,4 · gardiens Jake Oettinger / Linus Ullmark",Total · Moins de 5.5,"1,81 (estimée)",53%,"-4,2%",,02:05
+2026-12-29,DAL @ OTT,19:00,"🥅 Buts prévus : 2,5 – 2,9 · total 5,4 · gardiens Jake Oettinger / Linus Ullmark",Puck line · OTT -1.5,"2,75 (estimée)",35%,"-4,2%",,02:05
+2026-12-29,DAL @ OTT,19:00,"🥅 Buts prévus : 2,5 – 2,9 · total 5,4 · gardiens Jake Oettinger / Linus Ullmark",Puck line · DAL +1.5,"1,47 (estimée)",65%,"-4,2%",,02:05
+2026-12-29,NSH @ TBL,19:00,"🥅 Buts prévus : 3,2 – 3,0 · total 6,2 · gardiens Juuse Saros / Dennis Hildeby",Gagnant · TBL,"1,66 (estimée)",58%,"-4,2%",,02:05
+2026-12-29,NSH @ TBL,19:00,"🥅 Buts prévus : 3,2 – 3,0 · total 6,2 · gardiens Juuse Saros / Dennis Hildeby",Gagnant · NSH,"2,27 (estimée)",42%,"-4,2%",,02:05
+2026-12-29,NSH @ TBL,19:00,"🥅 Buts prévus : 3,2 – 3,0 · total 6,2 · gardiens Juuse Saros / Dennis Hildeby",Total · Plus de 5.5,"1,78 (estimée)",54%,"-4,2%",,02:05
+2026-12-29,NSH @ TBL,19:00,"🥅 Buts prévus : 3,2 – 3,0 · total 6,2 · gardiens Juuse Saros / Dennis Hildeby",Total · Moins de 5.5,"2,07 (estimée)",46%,"-4,3%",,02:05
+2026-12-29,NSH @ TBL,19:00,"🥅 Buts prévus : 3,2 – 3,0 · total 6,2 · gardiens Juuse Saros / Dennis Hildeby",Puck line · TBL -1.5,"2,60 (estimée)",37%,"-4,4%",,02:05
+2026-12-29,NSH @ TBL,19:00,"🥅 Buts prévus : 3,2 – 3,0 · total 6,2 · gardiens Juuse Saros / Dennis Hildeby",Puck line · NSH +1.5,"1,51 (estimée)",63%,"-4,3%",,02:05
+2026-12-29,DET @ NYR,19:00,"🥅 Buts prévus : 2,9 – 3,3 · total 6,2 · gardiens Daniil Tarasov / Joonas Korpisalo",Gagnant · NYR,"1,65 (estimée)",58%,"-4,2%",,02:05
+2026-12-29,DET @ NYR,19:00,"🥅 Buts prévus : 2,9 – 3,3 · total 6,2 · gardiens Daniil Tarasov / Joonas Korpisalo",Gagnant · DET,"2,27 (estimée)",42%,"-4,4%",,02:05
+2026-12-29,DET @ NYR,19:00,"🥅 Buts prévus : 2,9 – 3,3 · total 6,2 · gardiens Daniil Tarasov / Joonas Korpisalo",Total · Plus de 5.5,"1,76 (estimée)",54%,"-4,3%",,02:05
+2026-12-29,DET @ NYR,19:00,"🥅 Buts prévus : 2,9 – 3,3 · total 6,2 · gardiens Daniil Tarasov / Joonas Korpisalo",Total · Moins de 5.5,"2,09 (estimée)",46%,"-4,4%",,02:05
+2026-12-29,DET @ NYR,19:00,"🥅 Buts prévus : 2,9 – 3,3 · total 6,2 · gardiens Daniil Tarasov / Joonas Korpisalo",Puck line · NYR -1.5,"2,61 (estimée)",37%,"-4,1%",,02:05
+2026-12-29,DET @ NYR,19:00,"🥅 Buts prévus : 2,9 – 3,3 · total 6,2 · gardiens Daniil Tarasov / Joonas Korpisalo",Puck line · DET +1.5,"1,51 (estimée)",63%,"-4,3%",,02:05
+2026-12-29,CAR @ PIT,19:00,"🥅 Buts prévus : 4,1 – 2,6 · total 6,7 · gardiens Brandon Bussi / Sergei Murashov",Gagnant · PIT,"2,78 (estimée)",34%,"-4,2%",,02:05
+2026-12-29,CAR @ PIT,19:00,"🥅 Buts prévus : 4,1 – 2,6 · total 6,7 · gardiens Brandon Bussi / Sergei Murashov",Gagnant · CAR,"1,46 (estimée)",66%,"-4,3%",,02:05
+2026-12-29,CAR @ PIT,19:00,"🥅 Buts prévus : 4,1 – 2,6 · total 6,7 · gardiens Brandon Bussi / Sergei Murashov",Total · Plus de 6.5,"1,96 (estimée)",49%,"-4,1%",,02:05
+2026-12-29,CAR @ PIT,19:00,"🥅 Buts prévus : 4,1 – 2,6 · total 6,7 · gardiens Brandon Bussi / Sergei Murashov",Total · Moins de 6.5,"1,87 (estimée)",51%,"-4,4%",,02:05
+2026-12-29,CAR @ PIT,19:00,"🥅 Buts prévus : 4,1 – 2,6 · total 6,7 · gardiens Brandon Bussi / Sergei Murashov",Puck line · PIT +1.5,"1,75 (estimée)",55%,"-4,2%",,02:05
+2026-12-29,CAR @ PIT,19:00,"🥅 Buts prévus : 4,1 – 2,6 · total 6,7 · gardiens Brandon Bussi / Sergei Murashov",Puck line · CAR -1.5,"2,11 (estimée)",45%,"-4,4%",,02:05
+2026-12-29,VGK @ CHI,20:00,"🥅 Buts prévus : 3,6 – 2,8 · total 6,3 · gardiens Adin Hill / Drew Commesso",Gagnant · CHI,"2,48 (estimée)",39%,"-4,4%",,02:05
+2026-12-29,VGK @ CHI,20:00,"🥅 Buts prévus : 3,6 – 2,8 · total 6,3 · gardiens Adin Hill / Drew Commesso",Gagnant · VGK,"1,56 (estimée)",61%,"-4,2%",,02:05
+2026-12-29,VGK @ CHI,20:00,"🥅 Buts prévus : 3,6 – 2,8 · total 6,3 · gardiens Adin Hill / Drew Commesso",Total · Plus de 6.5,"2,02 (estimée)",47%,"-4,2%",,02:05
+2026-12-29,VGK @ CHI,20:00,"🥅 Buts prévus : 3,6 – 2,8 · total 6,3 · gardiens Adin Hill / Drew Commesso",Total · Moins de 6.5,"1,82 (estimée)",53%,"-4,3%",,02:05
+2026-12-29,VGK @ CHI,20:00,"🥅 Buts prévus : 3,6 – 2,8 · total 6,3 · gardiens Adin Hill / Drew Commesso",Puck line · VGK -1.5,"2,34 (estimée)",41%,"-4,4%",,02:05
+2026-12-29,VGK @ CHI,20:00,"🥅 Buts prévus : 3,6 – 2,8 · total 6,3 · gardiens Adin Hill / Drew Commesso",Puck line · CHI +1.5,"1,62 (estimée)",59%,"-4,4%",,02:05
+2026-12-29,SJS @ CGY,20:00,"🥅 Buts prévus : 3,3 – 3,3 · total 6,6 · gardiens Eric Comrie / Dustin Wolf",Gagnant · CGY,"1,81 (estimée)",53%,"-4,3%",,02:05
+2026-12-29,SJS @ CGY,20:00,"🥅 Buts prévus : 3,3 – 3,3 · total 6,6 · gardiens Eric Comrie / Dustin Wolf",Gagnant · SJS,"2,04 (estimée)",47%,"-4,1%",,02:05
+2026-12-29,SJS @ CGY,20:00,"🥅 Buts prévus : 3,3 – 3,3 · total 6,6 · gardiens Eric Comrie / Dustin Wolf",Total · Plus de 6.5,"1,89 (estimée)",51%,"-4,3%",,02:05
+2026-12-29,SJS @ CGY,20:00,"🥅 Buts prévus : 3,3 – 3,3 · total 6,6 · gardiens Eric Comrie / Dustin Wolf",Total · Moins de 6.5,"1,93 (estimée)",49%,"-4,4%",,02:05
+2026-12-29,SJS @ CGY,20:00,"🥅 Buts prévus : 3,3 – 3,3 · total 6,6 · gardiens Eric Comrie / Dustin Wolf",Puck line · SJS +1.5,"1,43 (estimée)",67%,"-4,3%",,02:05
+2026-12-29,SJS @ CGY,20:00,"🥅 Buts prévus : 3,3 – 3,3 · total 6,6 · gardiens Eric Comrie / Dustin Wolf",Puck line · CGY -1.5,"2,90 (estimée)",33%,"-4,3%",,02:05
+2026-12-29,STL @ COL,21:00,"🥅 Buts prévus : 2,9 – 3,5 · total 6,4 · gardiens Joel Hofer / Ilya Nabokov",Gagnant · COL,"1,49 (estimée)",64%,"-4,4%",,02:05
+2026-12-29,STL @ COL,21:00,"🥅 Buts prévus : 2,9 – 3,5 · total 6,4 · gardiens Joel Hofer / Ilya Nabokov",Gagnant · STL,"2,68 (estimée)",36%,"-4,2%",,02:05
+2026-12-29,STL @ COL,21:00,"🥅 Buts prévus : 2,9 – 3,5 · total 6,4 · gardiens Joel Hofer / Ilya Nabokov",Total · Plus de 6.5,"1,88 (estimée)",51%,"-4,4%",,02:05
+2026-12-29,STL @ COL,21:00,"🥅 Buts prévus : 2,9 – 3,5 · total 6,4 · gardiens Joel Hofer / Ilya Nabokov",Total · Moins de 6.5,"1,95 (estimée)",49%,"-4,1%",,02:05
+2026-12-29,STL @ COL,21:00,"🥅 Buts prévus : 2,9 – 3,5 · total 6,4 · gardiens Joel Hofer / Ilya Nabokov",Puck line · STL +1.5,"1,71 (estimée)",56%,"-4,3%",,02:05
+2026-12-29,STL @ COL,21:00,"🥅 Buts prévus : 2,9 – 3,5 · total 6,4 · gardiens Joel Hofer / Ilya Nabokov",Puck line · COL -1.5,"2,17 (estimée)",44%,"-4,5%",,02:05
+2026-12-29,NJD @ UTA,21:00,"🥅 Buts prévus : 3,6 – 3,0 · total 6,5 · gardiens Connor Hellebuyck / Karel Vejmelka",Gagnant · UTA,"1,93 (estimée)",50%,"-4,2%",,02:05
+2026-12-29,NJD @ UTA,21:00,"🥅 Buts prévus : 3,6 – 3,0 · total 6,5 · gardiens Connor Hellebuyck / Karel Vejmelka",Gagnant · NJD,"1,89 (estimée)",50%,"-4,5%",,02:05
+2026-12-29,NJD @ UTA,21:00,"🥅 Buts prévus : 3,6 – 3,0 · total 6,5 · gardiens Connor Hellebuyck / Karel Vejmelka",Total · Plus de 6.5,"1,99 (estimée)",48%,"-4,1%",,02:05
+2026-12-29,NJD @ UTA,21:00,"🥅 Buts prévus : 3,6 – 3,0 · total 6,5 · gardiens Connor Hellebuyck / Karel Vejmelka",Total · Moins de 6.5,"1,85 (estimée)",52%,"-4,3%",,02:05
+2026-12-29,NJD @ UTA,21:00,"🥅 Buts prévus : 3,6 – 3,0 · total 6,5 · gardiens Connor Hellebuyck / Karel Vejmelka",Puck line · UTA +1.5,"1,38 (estimée)",69%,"-4,3%",,02:05
+2026-12-29,NJD @ UTA,21:00,"🥅 Buts prévus : 3,6 – 3,0 · total 6,5 · gardiens Connor Hellebuyck / Karel Vejmelka",Puck line · NJD -1.5,"3,12 (estimée)",31%,"-4,2%",,02:05
+2026-12-29,PHI @ SEA,21:40,"🥅 Buts prévus : 3,4 – 3,0 · total 6,4 · gardiens Joseph Woll / Joey Daccord",Gagnant · SEA,"2,07 (estimée)",46%,"-4,3%",,02:05
+2026-12-29,PHI @ SEA,21:40,"🥅 Buts prévus : 3,4 – 3,0 · total 6,4 · gardiens Joseph Woll / Joey Daccord",Gagnant · PHI,"1,78 (estimée)",54%,"-4,2%",,02:05
+2026-12-29,PHI @ SEA,21:40,"🥅 Buts prévus : 3,4 – 3,0 · total 6,4 · gardiens Joseph Woll / Joey Daccord",Total · Plus de 6.5,"1,93 (estimée)",50%,"-4,3%",,02:05
+2026-12-29,PHI @ SEA,21:40,"🥅 Buts prévus : 3,4 – 3,0 · total 6,4 · gardiens Joseph Woll / Joey Daccord",Total · Moins de 6.5,"1,90 (estimée)",50%,"-4,4%",,02:05
+2026-12-29,PHI @ SEA,21:40,"🥅 Buts prévus : 3,4 – 3,0 · total 6,4 · gardiens Joseph Woll / Joey Daccord",Puck line · SEA +1.5,"1,44 (estimée)",66%,"-4,3%",,02:05
+2026-12-29,PHI @ SEA,21:40,"🥅 Buts prévus : 3,4 – 3,0 · total 6,4 · gardiens Joseph Woll / Joey Daccord",Puck line · PHI -1.5,"2,83 (estimée)",34%,"-4,4%",,02:05
+2026-12-29,TOR @ ANA,22:00,"🥅 Buts prévus : 3,2 – 3,5 · total 6,7 · gardiens Anthony Stolarz / Ville Husso",Gagnant · ANA,"1,84 (estimée)",52%,"-4,4%",,02:05
+2026-12-29,TOR @ ANA,22:00,"🥅 Buts prévus : 3,2 – 3,5 · total 6,7 · gardiens Anthony Stolarz / Ville Husso",Gagnant · TOR,"1,99 (estimée)",48%,"-4,4%",,02:05
+2026-12-29,TOR @ ANA,22:00,"🥅 Buts prévus : 3,2 – 3,5 · total 6,7 · gardiens Anthony Stolarz / Ville Husso",Total · Plus de 6.5,"1,85 (estimée)",52%,"-4,2%",,02:05
+2026-12-29,TOR @ ANA,22:00,"🥅 Buts prévus : 3,2 – 3,5 · total 6,7 · gardiens Anthony Stolarz / Ville Husso",Total · Moins de 6.5,"1,98 (estimée)",48%,"-4,2%",,02:05
+2026-12-29,TOR @ ANA,22:00,"🥅 Buts prévus : 3,2 – 3,5 · total 6,7 · gardiens Anthony Stolarz / Ville Husso",Puck line · TOR +1.5,"1,42 (estimée)",67%,"-4,3%",,02:05
+2026-12-29,TOR @ ANA,22:00,"🥅 Buts prévus : 3,2 – 3,5 · total 6,7 · gardiens Anthony Stolarz / Ville Husso",Puck line · ANA -1.5,"2,94 (estimée)",33%,"-4,3%",,02:05
