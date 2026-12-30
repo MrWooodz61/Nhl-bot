@@ -1,19 +1,37 @@
 jour,match,heure,entete,pari,cote,chances,avantage,etat,maj
-2026-12-29,BKN @ POR,Tue 29 22:00,"📐 Écart prévu (dom.) : +7,7 · total prévu : 221,9 · Nolan Traore absent (-0.8)",Gagnant · BKN,"3,90",25%,"-3,6%",,22:11
-2026-12-29,BKN @ POR,Tue 29 22:00,"📐 Écart prévu (dom.) : +7,7 · total prévu : 221,9 · Nolan Traore absent (-0.8)",Gagnant · POR,"1,27",75%,"-4,4%",,22:11
-2026-12-29,BKN @ POR,Tue 29 22:00,"📐 Écart prévu (dom.) : +7,7 · total prévu : 221,9 · Nolan Traore absent (-0.8)",Total · Plus de 223.5,"1,93",49%,"-5,4%",,22:11
-2026-12-29,BKN @ POR,Tue 29 22:00,"📐 Écart prévu (dom.) : +7,7 · total prévu : 221,9 · Nolan Traore absent (-0.8)",Total · Moins de 223.5,"1,88",51%,"-4,5%",,22:11
-2026-12-29,BKN @ POR,Tue 29 22:00,"📐 Écart prévu (dom.) : +7,7 · total prévu : 221,9 · Nolan Traore absent (-0.8)",Écart · POR -9.5,"1,91",50%,"-4,2%",,22:11
-2026-12-29,BKN @ POR,Tue 29 22:00,"📐 Écart prévu (dom.) : +7,7 · total prévu : 221,9 · Nolan Traore absent (-0.8)",Écart · BKN +9.5,"1,90",50%,"-5,3%",,22:11
-2026-12-29,PHI @ SAC,Tue 29 22:00,"📐 Écart prévu (dom.) : -6,1 · total prévu : 222,8 · Leaky Black absent (-0.4) · Keegan Murray absent (-0.9) · Jaylen Brown absent (-2.0)",Gagnant · PHI,"1,27",77%,"-2,2%",,22:11
-2026-12-29,PHI @ SAC,Tue 29 22:00,"📐 Écart prévu (dom.) : -6,1 · total prévu : 222,8 · Leaky Black absent (-0.4) · Keegan Murray absent (-0.9) · Jaylen Brown absent (-2.0)",Gagnant · SAC,"3,90",23%,"-10,3%",,22:11
-2026-12-29,PHI @ SAC,Tue 29 22:00,"📐 Écart prévu (dom.) : -6,1 · total prévu : 222,8 · Leaky Black absent (-0.4) · Keegan Murray absent (-0.9) · Jaylen Brown absent (-2.0)",Total · Plus de 228.5,"1,95",51%,"-0,4%",,22:11
-2026-12-29,PHI @ SAC,Tue 29 22:00,"📐 Écart prévu (dom.) : -6,1 · total prévu : 222,8 · Leaky Black absent (-0.4) · Keegan Murray absent (-0.9) · Jaylen Brown absent (-2.0)",Total · Moins de 228.5,"1,74",49%,"-14,8%",,22:11
-2026-12-29,PHI @ SAC,Tue 29 22:00,"📐 Écart prévu (dom.) : -6,1 · total prévu : 222,8 · Leaky Black absent (-0.4) · Keegan Murray absent (-0.9) · Jaylen Brown absent (-2.0)",Écart · SAC +10.5,"1,64",49%,"-19,8%",,22:11
-2026-12-29,PHI @ SAC,Tue 29 22:00,"📐 Écart prévu (dom.) : -6,1 · total prévu : 222,8 · Leaky Black absent (-0.4) · Keegan Murray absent (-0.9) · Jaylen Brown absent (-2.0)",Écart · PHI -10.5,"2,12",51%,"+8,4%",👀 proche,22:11
-2026-12-29,HOU @ LAL,Tue 29 22:30,"📐 Écart prévu (dom.) : -2,6 · total prévu : 230,3 · Luka Doncic : Day-To-Day",Gagnant · HOU,"1,74",52%,"-9,1%",,22:11
-2026-12-29,HOU @ LAL,Tue 29 22:30,"📐 Écart prévu (dom.) : -2,6 · total prévu : 230,3 · Luka Doncic : Day-To-Day",Gagnant · LAL,"2,14",48%,"+2,2%",👀 proche,22:11
-2026-12-29,HOU @ LAL,Tue 29 22:30,"📐 Écart prévu (dom.) : -2,6 · total prévu : 230,3 · Luka Doncic : Day-To-Day",Total · Plus de 226.5,"2,05",47%,"-2,8%",,22:11
-2026-12-29,HOU @ LAL,Tue 29 22:30,"📐 Écart prévu (dom.) : -2,6 · total prévu : 230,3 · Luka Doncic : Day-To-Day",Total · Moins de 226.5,"1,68",53%,"-11,6%",,22:11
-2026-12-29,HOU @ LAL,Tue 29 22:30,"📐 Écart prévu (dom.) : -2,6 · total prévu : 230,3 · Luka Doncic : Day-To-Day",Écart · LAL +1.5,"1,85 (estimée)",52%,"-4,1%",,22:11
-2026-12-29,HOU @ LAL,Tue 29 22:30,"📐 Écart prévu (dom.) : -2,6 · total prévu : 230,3 · Luka Doncic : Day-To-Day",Écart · HOU -1.5,"1,98 (estimée)",48%,"-4,3%",,22:11
+2026-12-30,NO @ DET,Wed 30 19:00,"📐 Écart prévu (dom.) : +6,8 · total prévu : 222,5 · John Collins absent (-1.8) · Cade Cunningham absent (-1.7)",Gagnant · DET,"1,27 (estimée)",75%,"-4,3%",,02:03
+2026-12-30,NO @ DET,Wed 30 19:00,"📐 Écart prévu (dom.) : +6,8 · total prévu : 222,5 · John Collins absent (-1.8) · Cade Cunningham absent (-1.7)",Gagnant · NO,"3,90 (estimée)",25%,"-4,3%",,02:03
+2026-12-30,NO @ DET,Wed 30 19:00,"📐 Écart prévu (dom.) : +6,8 · total prévu : 222,5 · John Collins absent (-1.8) · Cade Cunningham absent (-1.7)",Total · Plus de 220.5,"1,94 (estimée)",49%,"-4,4%",,02:03
+2026-12-30,NO @ DET,Wed 30 19:00,"📐 Écart prévu (dom.) : +6,8 · total prévu : 222,5 · John Collins absent (-1.8) · Cade Cunningham absent (-1.7)",Total · Moins de 220.5,"1,88 (estimée)",51%,"-4,3%",,02:03
+2026-12-30,NO @ DET,Wed 30 19:00,"📐 Écart prévu (dom.) : +6,8 · total prévu : 222,5 · John Collins absent (-1.8) · Cade Cunningham absent (-1.7)",Écart · NO +9.5,"1,88 (estimée)",51%,"-4,3%",,02:03
+2026-12-30,NO @ DET,Wed 30 19:00,"📐 Écart prévu (dom.) : +6,8 · total prévu : 222,5 · John Collins absent (-1.8) · Cade Cunningham absent (-1.7)",Écart · DET -9.5,"1,94 (estimée)",49%,"-4,3%",,02:03
+2026-12-30,WSH @ TOR,Wed 30 19:30,"📐 Écart prévu (dom.) : +2,7 · total prévu : 220,3 · Scottie Barnes absent (-2.6) · Kyshawn George : Day-To-Day · Will Riley : Day-To-Day",Gagnant · TOR,"1,33 (estimée)",72%,"-4,3%",,02:03
+2026-12-30,WSH @ TOR,Wed 30 19:30,"📐 Écart prévu (dom.) : +2,7 · total prévu : 220,3 · Scottie Barnes absent (-2.6) · Kyshawn George : Day-To-Day · Will Riley : Day-To-Day",Gagnant · WSH,"3,40 (estimée)",28%,"-4,2%",,02:03
+2026-12-30,WSH @ TOR,Wed 30 19:30,"📐 Écart prévu (dom.) : +2,7 · total prévu : 220,3 · Scottie Barnes absent (-2.6) · Kyshawn George : Day-To-Day · Will Riley : Day-To-Day",Total · Plus de 220.5,"1,90 (estimée)",50%,"-4,1%",,02:03
+2026-12-30,WSH @ TOR,Wed 30 19:30,"📐 Écart prévu (dom.) : +2,7 · total prévu : 220,3 · Scottie Barnes absent (-2.6) · Kyshawn George : Day-To-Day · Will Riley : Day-To-Day",Total · Moins de 220.5,"1,93 (estimée)",50%,"-4,5%",,02:03
+2026-12-30,WSH @ TOR,Wed 30 19:30,"📐 Écart prévu (dom.) : +2,7 · total prévu : 220,3 · Scottie Barnes absent (-2.6) · Kyshawn George : Day-To-Day · Will Riley : Day-To-Day",Écart · WSH +8.5,"1,87 (estimée)",51%,"-4,2%",,02:03
+2026-12-30,WSH @ TOR,Wed 30 19:30,"📐 Écart prévu (dom.) : +2,7 · total prévu : 220,3 · Scottie Barnes absent (-2.6) · Kyshawn George : Day-To-Day · Will Riley : Day-To-Day",Écart · TOR -8.5,"1,96 (estimée)",49%,"-4,4%",,02:03
+2026-12-30,BOS @ CHI,Wed 30 20:00,"📐 Écart prévu (dom.) : -10,5 · total prévu : 225,9 · Jalen Smith absent (-1.4)",Gagnant · BOS,"1,18 (estimée)",81%,"-4,3%",,02:03
+2026-12-30,BOS @ CHI,Wed 30 20:00,"📐 Écart prévu (dom.) : -10,5 · total prévu : 225,9 · Jalen Smith absent (-1.4)",Gagnant · CHI,"5,09 (estimée)",19%,"-4,3%",,02:03
+2026-12-30,BOS @ CHI,Wed 30 20:00,"📐 Écart prévu (dom.) : -10,5 · total prévu : 225,9 · Jalen Smith absent (-1.4)",Total · Plus de 225.5,"1,88 (estimée)",51%,"-4,4%",,02:03
+2026-12-30,BOS @ CHI,Wed 30 20:00,"📐 Écart prévu (dom.) : -10,5 · total prévu : 225,9 · Jalen Smith absent (-1.4)",Total · Moins de 225.5,"1,94 (estimée)",49%,"-4,2%",,02:03
+2026-12-30,BOS @ CHI,Wed 30 20:00,"📐 Écart prévu (dom.) : -10,5 · total prévu : 225,9 · Jalen Smith absent (-1.4)",Écart · CHI +11.5,"1,93 (estimée)",50%,"-4,2%",,02:03
+2026-12-30,BOS @ CHI,Wed 30 20:00,"📐 Écart prévu (dom.) : -10,5 · total prévu : 225,9 · Jalen Smith absent (-1.4)",Écart · BOS -11.5,"1,89 (estimée)",50%,"-4,5%",,02:03
+2026-12-30,PHI @ PHX,Wed 30 21:00,"📐 Écart prévu (dom.) : -2,0 · total prévu : 222,6 · Dillon Brooks absent (-2.2)",Gagnant · PHI,"2,35 (estimée)",41%,"-4,3%",,02:03
+2026-12-30,PHI @ PHX,Wed 30 21:00,"📐 Écart prévu (dom.) : -2,0 · total prévu : 222,6 · Dillon Brooks absent (-2.2)",Gagnant · PHX,"1,61 (estimée)",59%,"-4,4%",,02:03
+2026-12-30,PHI @ PHX,Wed 30 21:00,"📐 Écart prévu (dom.) : -2,0 · total prévu : 222,6 · Dillon Brooks absent (-2.2)",Total · Plus de 219.5,"1,94 (estimée)",49%,"-4,4%",,02:03
+2026-12-30,PHI @ PHX,Wed 30 21:00,"📐 Écart prévu (dom.) : -2,0 · total prévu : 222,6 · Dillon Brooks absent (-2.2)",Total · Moins de 219.5,"1,88 (estimée)",51%,"-4,2%",,02:03
+2026-12-30,PHI @ PHX,Wed 30 21:00,"📐 Écart prévu (dom.) : -2,0 · total prévu : 222,6 · Dillon Brooks absent (-2.2)",Écart · PHX -4.5,"1,96 (estimée)",49%,"-4,2%",,02:03
+2026-12-30,PHI @ PHX,Wed 30 21:00,"📐 Écart prévu (dom.) : -2,0 · total prévu : 222,6 · Dillon Brooks absent (-2.2)",Écart · PHI +4.5,"1,87 (estimée)",51%,"-4,3%",,02:03
+2026-12-30,NY @ UTAH,Wed 30 21:00,"📐 Écart prévu (dom.) : -5,3 · total prévu : 218,6 · Jusuf Nurkic absent (-0.4) · Josh Green absent (-0.4) · Darryn Peterson absent (-1.9) · Miles McBride absent (-0.7)",Gagnant · NY,"1,48 (estimée)",65%,"-4,3%",,02:03
+2026-12-30,NY @ UTAH,Wed 30 21:00,"📐 Écart prévu (dom.) : -5,3 · total prévu : 218,6 · Jusuf Nurkic absent (-0.4) · Josh Green absent (-0.4) · Darryn Peterson absent (-1.9) · Miles McBride absent (-0.7)",Gagnant · UTAH,"2,71 (estimée)",35%,"-4,5%",,02:03
+2026-12-30,NY @ UTAH,Wed 30 21:00,"📐 Écart prévu (dom.) : -5,3 · total prévu : 218,6 · Jusuf Nurkic absent (-0.4) · Josh Green absent (-0.4) · Darryn Peterson absent (-1.9) · Miles McBride absent (-0.7)",Total · Plus de 226.5,"1,93 (estimée)",50%,"-4,5%",,02:03
+2026-12-30,NY @ UTAH,Wed 30 21:00,"📐 Écart prévu (dom.) : -5,3 · total prévu : 218,6 · Jusuf Nurkic absent (-0.4) · Josh Green absent (-0.4) · Darryn Peterson absent (-1.9) · Miles McBride absent (-0.7)",Total · Moins de 226.5,"1,90 (estimée)",50%,"-4,2%",,02:03
+2026-12-30,NY @ UTAH,Wed 30 21:00,"📐 Écart prévu (dom.) : -5,3 · total prévu : 218,6 · Jusuf Nurkic absent (-0.4) · Josh Green absent (-0.4) · Darryn Peterson absent (-1.9) · Miles McBride absent (-0.7)",Écart · UTAH +5.5,"1,90 (estimée)",50%,"-4,5%",,02:03
+2026-12-30,NY @ UTAH,Wed 30 21:00,"📐 Écart prévu (dom.) : -5,3 · total prévu : 218,6 · Jusuf Nurkic absent (-0.4) · Josh Green absent (-0.4) · Darryn Peterson absent (-1.9) · Miles McBride absent (-0.7)",Écart · NY -5.5,"1,93 (estimée)",50%,"-4,2%",,02:03
+2026-12-30,HOU @ GS,Wed 30 22:00,"📐 Écart prévu (dom.) : -12,1 · total prévu : 225,1 · De'Anthony Melton absent (-1.1) · Stephen Curry absent (-2.5) · Anthony Davis absent (-3.0)",Gagnant · GS,"3,26 (estimée)",29%,"-4,3%",,02:03
+2026-12-30,HOU @ GS,Wed 30 22:00,"📐 Écart prévu (dom.) : -12,1 · total prévu : 225,1 · De'Anthony Melton absent (-1.1) · Stephen Curry absent (-2.5) · Anthony Davis absent (-3.0)",Gagnant · HOU,"1,35 (estimée)",71%,"-4,3%",,02:03
+2026-12-30,HOU @ GS,Wed 30 22:00,"📐 Écart prévu (dom.) : -12,1 · total prévu : 225,1 · De'Anthony Melton absent (-1.1) · Stephen Curry absent (-2.5) · Anthony Davis absent (-3.0)",Total · Plus de 218.5,"1,86 (estimée)",51%,"-4,4%",,02:03
+2026-12-30,HOU @ GS,Wed 30 22:00,"📐 Écart prévu (dom.) : -12,1 · total prévu : 225,1 · De'Anthony Melton absent (-1.1) · Stephen Curry absent (-2.5) · Anthony Davis absent (-3.0)",Total · Moins de 218.5,"1,97 (estimée)",49%,"-4,2%",,02:03
+2026-12-30,HOU @ GS,Wed 30 22:00,"📐 Écart prévu (dom.) : -12,1 · total prévu : 225,1 · De'Anthony Melton absent (-1.1) · Stephen Curry absent (-2.5) · Anthony Davis absent (-3.0)",Écart · HOU -6.5,"1,87 (estimée)",51%,"-4,3%",,02:03
+2026-12-30,HOU @ GS,Wed 30 22:00,"📐 Écart prévu (dom.) : -12,1 · total prévu : 225,1 · De'Anthony Melton absent (-1.1) · Stephen Curry absent (-2.5) · Anthony Davis absent (-3.0)",Écart · GS +6.5,"1,96 (estimée)",49%,"-4,2%",,02:03
