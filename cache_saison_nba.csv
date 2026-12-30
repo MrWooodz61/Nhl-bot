@@ -28,8 +28,8 @@ id,debut,date_espn,semaine,type,etat,neutre,dom,vis,nom_dom,nom_vis,pd,pv,jour_l
 401909851,2026-10-23 22:00:00-04:00,20261024,,2,post,False,LAL,LAC,Los Angeles Lakers,LA Clippers,125,117,2026-12-29
 401909852,2026-10-23 22:00:00-04:00,20261024,,2,post,False,SAC,POR,Sacramento Kings,Portland Trail Blazers,120,128,2026-12-29
 401909853,2026-10-24 18:00:00-04:00,20261024,,2,post,False,CHA,MIA,Charlotte Hornets,Miami Heat,115,110,2026-12-29
-401909854,2026-10-24 19:30:00-04:00,20261024,,2,post,False,CLE,BKN,Cleveland Cavaliers,Brooklyn Nets,125,121,2026-12-29
 401909855,2026-10-24 19:30:00-04:00,20261024,,2,post,False,PHI,MIL,Philadelphia 76ers,Milwaukee Bucks,127,116,2026-12-29
+401909854,2026-10-24 19:30:00-04:00,20261024,,2,post,False,CLE,BKN,Cleveland Cavaliers,Brooklyn Nets,125,121,2026-12-29
 401909857,2026-10-24 20:00:00-04:00,20261025,,2,post,False,CHI,WSH,Chicago Bulls,Washington Wizards,120,124,2026-12-29
 401909858,2026-10-24 20:00:00-04:00,20261025,,2,post,False,DAL,SA,Dallas Mavericks,San Antonio Spurs,106,122,2026-12-29
 401909856,2026-10-24 20:30:00-04:00,20261025,,2,post,False,ATL,HOU,Atlanta Hawks,Houston Rockets,114,121,2026-12-29
@@ -44,8 +44,8 @@ id,debut,date_espn,semaine,type,etat,neutre,dom,vis,nom_dom,nom_vis,pd,pv,jour_l
 401909867,2026-10-25 21:00:00-04:00,20261026,,2,post,False,SAC,MEM,Sacramento Kings,Memphis Grizzlies,112,123,2026-12-29
 401909869,2026-10-26 19:00:00-04:00,20261026,,2,post,False,CLE,MIN,Cleveland Cavaliers,Minnesota Timberwolves,127,125,2026-12-29
 401909868,2026-10-26 19:00:00-04:00,20261026,,2,post,False,CHA,WSH,Charlotte Hornets,Washington Wizards,110,103,2026-12-29
-401909870,2026-10-26 19:30:00-04:00,20261026,,2,post,False,BOS,CHI,Boston Celtics,Chicago Bulls,134,99,2026-12-29
 401909871,2026-10-26 19:30:00-04:00,20261026,,2,post,False,MIA,DAL,Miami Heat,Dallas Mavericks,109,113,2026-12-29
+401909870,2026-10-26 19:30:00-04:00,20261026,,2,post,False,BOS,CHI,Boston Celtics,Chicago Bulls,134,99,2026-12-29
 401909872,2026-10-26 20:00:00-04:00,20261027,,2,post,False,MIL,IND,Milwaukee Bucks,Indiana Pacers,110,102,2026-12-29
 401909873,2026-10-26 20:00:00-04:00,20261027,,2,post,False,OKC,PHX,Oklahoma City Thunder,Phoenix Suns,125,114,2026-12-29
 401909874,2026-10-26 20:30:00-04:00,20261027,,2,post,False,HOU,ATL,Houston Rockets,Atlanta Hawks,120,110,2026-12-29
@@ -71,10 +71,10 @@ id,debut,date_espn,semaine,type,etat,neutre,dom,vis,nom_dom,nom_vis,pd,pv,jour_l
 401909894,2026-10-29 20:00:00-04:00,20261030,,2,post,False,NO,SAC,New Orleans Pelicans,Sacramento Kings,132,120,2026-12-29
 401909895,2026-10-29 22:00:00-04:00,20261030,,2,post,False,POR,MEM,Portland Trail Blazers,Memphis Grizzlies,103,124,2026-12-29
 401909277,2026-10-30 19:00:00-04:00,20261030,,2,post,False,WSH,CHA,Washington Wizards,Charlotte Hornets,95,79,2026-12-29
-401909280,2026-10-30 19:30:00-04:00,20261030,,2,post,False,PHI,NY,Philadelphia 76ers,New York Knicks,98,93,2026-12-29
-401909278,2026-10-30 19:30:00-04:00,20261030,,2,post,False,BOS,CHI,Boston Celtics,Chicago Bulls,125,111,2026-12-29
 401909281,2026-10-30 19:30:00-04:00,20261030,,2,post,False,TOR,ORL,Toronto Raptors,Orlando Magic,114,121,2026-12-29
 401909279,2026-10-30 19:30:00-04:00,20261030,,2,post,False,BKN,DET,Brooklyn Nets,Detroit Pistons,94,110,2026-12-29
+401909280,2026-10-30 19:30:00-04:00,20261030,,2,post,False,PHI,NY,Philadelphia 76ers,New York Knicks,98,93,2026-12-29
+401909278,2026-10-30 19:30:00-04:00,20261030,,2,post,False,BOS,CHI,Boston Celtics,Chicago Bulls,125,111,2026-12-29
 401909282,2026-10-30 20:00:00-04:00,20261031,,2,post,False,MIA,IND,Miami Heat,Indiana Pacers,145,125,2026-12-29
 401909283,2026-10-30 20:00:00-04:00,20261031,,2,post,False,DAL,HOU,Dallas Mavericks,Houston Rockets,116,111,2026-12-29
 401909284,2026-10-30 20:00:00-04:00,20261031,,2,post,False,MIN,LAC,Minnesota Timberwolves,LA Clippers,127,101,2026-12-29
@@ -103,9 +103,9 @@ id,debut,date_espn,semaine,type,etat,neutre,dom,vis,nom_dom,nom_vis,pd,pv,jour_l
 401909917,2026-11-02 20:30:00-05:00,20261103,,2,post,False,SA,UTAH,San Antonio Spurs,Utah Jazz,119,97,2026-12-29
 401909916,2026-11-02 20:30:00-05:00,20261103,,2,post,False,HOU,BOS,Houston Rockets,Boston Celtics,109,93,2026-12-29
 401909918,2026-11-02 21:00:00-05:00,20261103,,2,post,False,DEN,POR,Denver Nuggets,Portland Trail Blazers,110,118,2026-12-29
-401909920,2026-11-02 22:00:00-05:00,20261103,,2,post,False,LAC,TOR,LA Clippers,Toronto Raptors,118,125,2026-12-29
-401909921,2026-11-02 22:00:00-05:00,20261103,,2,post,False,LAL,MIA,Los Angeles Lakers,Miami Heat,138,117,2026-12-29
 401909919,2026-11-02 22:00:00-05:00,20261103,,2,post,False,GS,PHX,Golden State Warriors,Phoenix Suns,116,113,2026-12-29
+401909921,2026-11-02 22:00:00-05:00,20261103,,2,post,False,LAL,MIA,Los Angeles Lakers,Miami Heat,138,117,2026-12-29
+401909920,2026-11-02 22:00:00-05:00,20261103,,2,post,False,LAC,TOR,LA Clippers,Toronto Raptors,118,125,2026-12-29
 401909922,2026-11-04 19:00:00-05:00,20261105,,2,post,False,DET,PHI,Detroit Pistons,Philadelphia 76ers,106,112,2026-12-29
 401909923,2026-11-04 19:00:00-05:00,20261105,,2,post,False,WSH,ATL,Washington Wizards,Atlanta Hawks,105,120,2026-12-29
 401909925,2026-11-04 19:30:00-05:00,20261105,,2,post,False,BKN,CHA,Brooklyn Nets,Charlotte Hornets,114,104,2026-12-29
@@ -162,10 +162,10 @@ id,debut,date_espn,semaine,type,etat,neutre,dom,vis,nom_dom,nom_vis,pd,pv,jour_l
 401909968,2026-11-11 19:00:00-05:00,20261112,,2,post,False,TOR,BOS,Toronto Raptors,Boston Celtics,93,98,2026-12-29
 401909966,2026-11-11 19:00:00-05:00,20261112,,2,post,False,IND,WSH,Indiana Pacers,Washington Wizards,114,101,2026-12-29
 401909967,2026-11-11 19:00:00-05:00,20261112,,2,post,False,NY,CLE,New York Knicks,Cleveland Cavaliers,107,115,2026-12-29
-401909970,2026-11-11 20:00:00-05:00,20261112,,2,post,False,MEM,DEN,Memphis Grizzlies,Denver Nuggets,118,123,2026-12-29
-401909971,2026-11-11 20:00:00-05:00,20261112,,2,post,False,MIL,LAL,Milwaukee Bucks,Los Angeles Lakers,112,123,2026-12-29
 401909972,2026-11-11 20:00:00-05:00,20261112,,2,post,False,NO,BKN,New Orleans Pelicans,Brooklyn Nets,111,145,2026-12-29
 401909969,2026-11-11 20:00:00-05:00,20261112,,2,post,False,CHI,SA,Chicago Bulls,San Antonio Spurs,119,124,2026-12-29
+401909970,2026-11-11 20:00:00-05:00,20261112,,2,post,False,MEM,DEN,Memphis Grizzlies,Denver Nuggets,118,123,2026-12-29
+401909971,2026-11-11 20:00:00-05:00,20261112,,2,post,False,MIL,LAL,Milwaukee Bucks,Los Angeles Lakers,112,123,2026-12-29
 401909973,2026-11-11 21:00:00-05:00,20261112,,2,post,False,UTAH,ORL,Utah Jazz,Orlando Magic,108,123,2026-12-29
 401909974,2026-11-11 21:30:00-05:00,20261112,,2,post,False,HOU,GS,Houston Rockets,Golden State Warriors,115,108,2026-12-29
 401909975,2026-11-11 22:00:00-05:00,20261112,,2,post,False,POR,OKC,Portland Trail Blazers,Oklahoma City Thunder,118,108,2026-12-29
@@ -209,10 +209,10 @@ id,debut,date_espn,semaine,type,etat,neutre,dom,vis,nom_dom,nom_vis,pd,pv,jour_l
 401910003,2026-11-17 20:00:00-05:00,20261118,,2,post,False,MIN,POR,Minnesota Timberwolves,Portland Trail Blazers,106,105,2026-12-29
 401910006,2026-11-17 22:30:00-05:00,20261118,,2,post,False,LAC,UTAH,LA Clippers,Utah Jazz,107,132,2026-12-29
 401910005,2026-11-17 23:00:00-05:00,20261118,,2,post,False,LAL,CHA,Los Angeles Lakers,Charlotte Hornets,118,114,2026-12-29
-401910009,2026-11-18 19:00:00-05:00,20261119,,2,post,False,MIA,MIL,Miami Heat,Milwaukee Bucks,137,130,2026-12-29
-401910008,2026-11-18 19:00:00-05:00,20261119,,2,post,False,IND,HOU,Indiana Pacers,Houston Rockets,104,119,2026-12-29
 401910010,2026-11-18 19:00:00-05:00,20261119,,2,post,False,ORL,PHI,Orlando Magic,Philadelphia 76ers,116,121,2026-12-29
 401910007,2026-11-18 19:00:00-05:00,20261119,,2,post,False,CLE,MEM,Cleveland Cavaliers,Memphis Grizzlies,121,124,2026-12-29
+401910009,2026-11-18 19:00:00-05:00,20261119,,2,post,False,MIA,MIL,Miami Heat,Milwaukee Bucks,137,130,2026-12-29
+401910008,2026-11-18 19:00:00-05:00,20261119,,2,post,False,IND,HOU,Indiana Pacers,Houston Rockets,104,119,2026-12-29
 401910011,2026-11-18 19:30:00-05:00,20261119,,2,post,False,BKN,CHI,Brooklyn Nets,Chicago Bulls,107,137,2026-12-29
 401910012,2026-11-18 19:30:00-05:00,20261119,,2,post,False,TOR,WSH,Toronto Raptors,Washington Wizards,99,103,2026-12-29
 401910016,2026-11-18 20:00:00-05:00,20261119,,2,post,False,DAL,GS,Dallas Mavericks,Golden State Warriors,116,94,2026-12-29
@@ -226,9 +226,9 @@ id,debut,date_espn,semaine,type,etat,neutre,dom,vis,nom_dom,nom_vis,pd,pv,jour_l
 401910020,2026-11-19 20:00:00-05:00,20261120,,2,post,False,MIL,POR,Milwaukee Bucks,Portland Trail Blazers,114,124,2026-12-29
 401910022,2026-11-19 20:00:00-05:00,20261120,,2,post,False,SA,LAC,San Antonio Spurs,LA Clippers,124,112,2026-12-29
 401909305,2026-11-20 19:00:00-05:00,20261121,,2,post,False,ATL,CHA,Atlanta Hawks,Charlotte Hornets,111,97,2026-12-29
+401909307,2026-11-20 19:30:00-05:00,20261121,,2,post,False,CLE,IND,Cleveland Cavaliers,Indiana Pacers,128,119,2026-12-29
 401909306,2026-11-20 19:30:00-05:00,20261121,,2,post,False,BKN,ORL,Brooklyn Nets,Orlando Magic,111,113,2026-12-29
 401909308,2026-11-20 19:30:00-05:00,20261121,,2,post,False,DET,TOR,Detroit Pistons,Toronto Raptors,102,105,2026-12-29
-401909307,2026-11-20 19:30:00-05:00,20261121,,2,post,False,CLE,IND,Cleveland Cavaliers,Indiana Pacers,128,119,2026-12-29
 401909309,2026-11-20 20:00:00-05:00,20261121,,2,post,False,CHI,WSH,Chicago Bulls,Washington Wizards,94,98,2026-12-29
 401909310,2026-11-20 20:00:00-05:00,20261121,,2,post,False,OKC,NO,Oklahoma City Thunder,New Orleans Pelicans,126,120,2026-12-29
 401909311,2026-11-20 21:30:00-05:00,20261121,,2,post,False,UTAH,PHX,Utah Jazz,Phoenix Suns,101,111,2026-12-29
@@ -242,9 +242,9 @@ id,debut,date_espn,semaine,type,etat,neutre,dom,vis,nom_dom,nom_vis,pd,pv,jour_l
 401910028,2026-11-21 22:00:00-05:00,20261122,,2,post,False,SAC,BOS,Sacramento Kings,Boston Celtics,97,96,2026-12-29
 401910029,2026-11-22 15:30:00-05:00,20261122,,2,post,False,ATL,DET,Atlanta Hawks,Detroit Pistons,107,97,2026-12-29
 401910030,2026-11-22 18:00:00-05:00,20261122,,2,post,False,MIA,OKC,Miami Heat,Oklahoma City Thunder,123,113,2026-12-29
+401910031,2026-11-22 19:00:00-05:00,20261123,,2,post,False,WSH,ORL,Washington Wizards,Orlando Magic,116,96,2026-12-29
 401910032,2026-11-22 19:00:00-05:00,20261123,,2,post,False,CHI,DEN,Chicago Bulls,Denver Nuggets,145,151,2026-12-29
 401910033,2026-11-22 19:00:00-05:00,20261123,,2,post,False,UTAH,DAL,Utah Jazz,Dallas Mavericks,114,116,2026-12-29
-401910031,2026-11-22 19:00:00-05:00,20261123,,2,post,False,WSH,ORL,Washington Wizards,Orlando Magic,116,96,2026-12-29
 401910034,2026-11-22 20:00:00-05:00,20261123,,2,post,False,NY,IND,New York Knicks,Indiana Pacers,113,106,2026-12-29
 401910035,2026-11-22 20:30:00-05:00,20261123,,2,post,False,GS,BOS,Golden State Warriors,Boston Celtics,88,87,2026-12-29
 401910037,2026-11-23 19:00:00-05:00,20261124,,2,post,False,PHI,POR,Philadelphia 76ers,Portland Trail Blazers,111,128,2026-12-29
@@ -313,12 +313,12 @@ id,debut,date_espn,semaine,type,etat,neutre,dom,vis,nom_dom,nom_vis,pd,pv,jour_l
 401910076,2026-12-02 19:00:00-05:00,20261203,,2,post,False,DET,MEM,Detroit Pistons,Memphis Grizzlies,97,89,2026-12-29
 401910077,2026-12-02 19:00:00-05:00,20261203,,2,post,False,PHI,DEN,Philadelphia 76ers,Denver Nuggets,119,103,2026-12-29
 401910078,2026-12-02 19:30:00-05:00,20261203,,2,post,False,BOS,CHA,Boston Celtics,Charlotte Hornets,105,99,2026-12-29
-401910080,2026-12-02 20:00:00-05:00,20261203,,2,post,False,MIL,NY,Milwaukee Bucks,New York Knicks,114,103,2026-12-29
-401910079,2026-12-02 20:00:00-05:00,20261203,,2,post,False,DAL,ORL,Dallas Mavericks,Orlando Magic,96,104,2026-12-29
-401910081,2026-12-02 20:00:00-05:00,20261203,,2,post,False,NO,LAL,New Orleans Pelicans,Los Angeles Lakers,123,129,2026-12-29
-401910088,2026-12-02 20:00:00-05:00,20261203,,2,post,False,SA,TOR,San Antonio Spurs,Toronto Raptors,120,109,2026-12-29
 401910085,2026-12-02 20:00:00-05:00,20261203,,2,post,False,ATL,IND,Atlanta Hawks,Indiana Pacers,119,127,2026-12-29
+401910088,2026-12-02 20:00:00-05:00,20261203,,2,post,False,SA,TOR,San Antonio Spurs,Toronto Raptors,120,109,2026-12-29
 401910082,2026-12-02 20:00:00-05:00,20261203,,2,post,False,OKC,BKN,Oklahoma City Thunder,Brooklyn Nets,111,119,2026-12-29
+401910079,2026-12-02 20:00:00-05:00,20261203,,2,post,False,DAL,ORL,Dallas Mavericks,Orlando Magic,96,104,2026-12-29
+401910080,2026-12-02 20:00:00-05:00,20261203,,2,post,False,MIL,NY,Milwaukee Bucks,New York Knicks,114,103,2026-12-29
+401910081,2026-12-02 20:00:00-05:00,20261203,,2,post,False,NO,LAL,New Orleans Pelicans,Los Angeles Lakers,123,129,2026-12-29
 401910083,2026-12-02 21:00:00-05:00,20261203,,2,post,False,PHX,SAC,Phoenix Suns,Sacramento Kings,116,101,2026-12-29
 401910084,2026-12-02 22:30:00-05:00,20261203,,2,post,False,LAC,MIN,LA Clippers,Minnesota Timberwolves,122,124,2026-12-29
 401910086,2026-12-03 19:30:00-05:00,20261204,,2,post,False,MIA,WSH,Miami Heat,Washington Wizards,125,121,2026-12-29
@@ -332,8 +332,8 @@ id,debut,date_espn,semaine,type,etat,neutre,dom,vis,nom_dom,nom_vis,pd,pv,jour_l
 401937097,2026-12-06 17:00:00-05:00,20261206,,2,post,False,UTAH,MIL,Utah Jazz,Milwaukee Bucks,136,109,2026-12-29
 401937098,2026-12-06 18:00:00-05:00,20261206,,2,post,False,CLE,ORL,Cleveland Cavaliers,Orlando Magic,105,118,2026-12-29
 401937099,2026-12-06 18:00:00-05:00,20261206,,2,post,False,NY,WSH,New York Knicks,Washington Wizards,112,115,2026-12-29
-401937101,2026-12-06 19:00:00-05:00,20261207,,2,post,False,OKC,LAL,Oklahoma City Thunder,Los Angeles Lakers,113,117,2026-12-29
 401937100,2026-12-06 19:00:00-05:00,20261207,,2,post,False,MIN,LAC,Minnesota Timberwolves,LA Clippers,105,104,2026-12-29
+401937101,2026-12-06 19:00:00-05:00,20261207,,2,post,False,OKC,LAL,Oklahoma City Thunder,Los Angeles Lakers,113,117,2026-12-29
 401937102,2026-12-06 21:00:00-05:00,20261207,,2,post,False,DEN,SAC,Denver Nuggets,Sacramento Kings,115,102,2026-12-29
 401937103,2026-12-07 19:00:00-05:00,20261208,,2,post,False,IND,MIA,Indiana Pacers,Miami Heat,138,110,2026-12-29
 401937104,2026-12-07 19:30:00-05:00,20261208,,2,post,False,TOR,CHA,Toronto Raptors,Charlotte Hornets,117,111,2026-12-29
@@ -345,10 +345,10 @@ id,debut,date_espn,semaine,type,etat,neutre,dom,vis,nom_dom,nom_vis,pd,pv,jour_l
 401937107,2026-12-10 19:00:00-05:00,20261211,,2,post,False,CHA,NY,Charlotte Hornets,New York Knicks,103,114,2026-12-29
 401938680,2026-12-10 19:00:00-05:00,20261211,,2,post,False,PHI,DET,Philadelphia 76ers,Detroit Pistons,93,110,2026-12-29
 401937109,2026-12-10 19:00:00-05:00,20261211,,2,post,False,WSH,IND,Washington Wizards,Indiana Pacers,106,105,2026-12-29
-401937111,2026-12-10 19:30:00-05:00,20261211,,2,post,False,MIA,CLE,Miami Heat,Cleveland Cavaliers,139,89,2026-12-29
 401937110,2026-12-10 19:30:00-05:00,20261211,,2,post,False,BKN,NO,Brooklyn Nets,New Orleans Pelicans,121,116,2026-12-29
-401938765,2026-12-10 20:00:00-05:00,20261211,,2,post,False,DAL,POR,Dallas Mavericks,Portland Trail Blazers,129,95,2026-12-29
+401937111,2026-12-10 19:30:00-05:00,20261211,,2,post,False,MIA,CLE,Miami Heat,Cleveland Cavaliers,139,89,2026-12-29
 401937112,2026-12-10 20:00:00-05:00,20261211,,2,post,False,MIL,TOR,Milwaukee Bucks,Toronto Raptors,119,130,2026-12-29
+401938765,2026-12-10 20:00:00-05:00,20261211,,2,post,False,DAL,POR,Dallas Mavericks,Portland Trail Blazers,129,95,2026-12-29
 401937113,2026-12-10 21:00:00-05:00,20261211,,2,post,False,PHX,OKC,Phoenix Suns,Oklahoma City Thunder,104,123,2026-12-29
 401937116,2026-12-10 22:00:00-05:00,20261211,,2,post,False,SAC,MIN,Sacramento Kings,Minnesota Timberwolves,109,106,2026-12-29
 401937115,2026-12-10 22:00:00-05:00,20261211,,2,post,False,LAL,UTAH,Los Angeles Lakers,Utah Jazz,119,120,2026-12-29
@@ -395,8 +395,8 @@ id,debut,date_espn,semaine,type,etat,neutre,dom,vis,nom_dom,nom_vis,pd,pv,jour_l
 401910126,2026-12-16 20:00:00-05:00,20261217,,2,post,False,NO,NY,New Orleans Pelicans,New York Knicks,113,114,2026-12-29
 401910128,2026-12-16 20:30:00-05:00,20261217,,2,post,False,HOU,MIL,Houston Rockets,Milwaukee Bucks,122,111,2026-12-29
 401910129,2026-12-16 21:47:00-05:00,20261217,,2,post,False,MIN,LAL,Minnesota Timberwolves,Los Angeles Lakers,118,121,2026-12-29
-401910130,2026-12-17 19:00:00-05:00,20261218,,2,post,False,IND,POR,Indiana Pacers,Portland Trail Blazers,100,108,2026-12-29
 401910131,2026-12-17 19:00:00-05:00,20261218,,2,post,False,PHI,DAL,Philadelphia 76ers,Dallas Mavericks,111,108,2026-12-29
+401910130,2026-12-17 19:00:00-05:00,20261218,,2,post,False,IND,POR,Indiana Pacers,Portland Trail Blazers,100,108,2026-12-29
 401910132,2026-12-17 21:00:00-05:00,20261218,,2,post,False,DEN,ATL,Denver Nuggets,Atlanta Hawks,115,122,2026-12-29
 401910135,2026-12-18 19:00:00-05:00,20261219,,2,post,False,WSH,NY,Washington Wizards,New York Knicks,108,105,2026-12-29
 401910139,2026-12-18 19:00:00-05:00,20261219,,2,post,False,TOR,GS,Toronto Raptors,Golden State Warriors,115,112,2026-12-29
@@ -424,9 +424,9 @@ id,debut,date_espn,semaine,type,etat,neutre,dom,vis,nom_dom,nom_vis,pd,pv,jour_l
 401910157,2026-12-20 20:00:00-05:00,20261221,,2,post,False,MIL,GS,Milwaukee Bucks,Golden State Warriors,101,116,2026-12-29
 401910156,2026-12-20 20:00:00-05:00,20261221,,2,post,False,BOS,DET,Boston Celtics,Detroit Pistons,118,115,2026-12-29
 401910158,2026-12-20 22:00:00-05:00,20261221,,2,post,False,LAC,IND,LA Clippers,Indiana Pacers,124,132,2026-12-29
+401910161,2026-12-21 19:00:00-05:00,20261222,,2,post,False,ORL,SAC,Orlando Magic,Sacramento Kings,136,103,2026-12-29
 401910160,2026-12-21 19:00:00-05:00,20261222,,2,post,False,CLE,NY,Cleveland Cavaliers,New York Knicks,107,100,2026-12-29
 401910159,2026-12-21 19:00:00-05:00,20261222,,2,post,False,CHA,PHI,Charlotte Hornets,Philadelphia 76ers,107,96,2026-12-29
-401910161,2026-12-21 19:00:00-05:00,20261222,,2,post,False,ORL,SAC,Orlando Magic,Sacramento Kings,136,103,2026-12-29
 401910163,2026-12-21 19:30:00-05:00,20261222,,2,post,False,MIA,CHI,Miami Heat,Chicago Bulls,128,122,2026-12-29
 401910162,2026-12-21 19:30:00-05:00,20261222,,2,post,False,BKN,POR,Brooklyn Nets,Portland Trail Blazers,112,95,2026-12-29
 401910165,2026-12-21 20:00:00-05:00,20261222,,2,post,False,NO,MEM,New Orleans Pelicans,Memphis Grizzlies,90,102,2026-12-29
@@ -437,9 +437,9 @@ id,debut,date_espn,semaine,type,etat,neutre,dom,vis,nom_dom,nom_vis,pd,pv,jour_l
 401910169,2026-12-22 19:00:00-05:00,20261223,,2,post,False,WSH,TOR,Washington Wizards,Toronto Raptors,109,102,2026-12-29
 401910170,2026-12-22 20:00:00-05:00,20261223,,2,post,False,OKC,DET,Oklahoma City Thunder,Detroit Pistons,117,127,2026-12-29
 401910171,2026-12-22 22:30:00-05:00,20261223,,2,post,False,GS,DAL,Golden State Warriors,Dallas Mavericks,118,128,2026-12-29
-401910174,2026-12-23 19:00:00-05:00,20261224,,2,post,False,WSH,CLE,Washington Wizards,Cleveland Cavaliers,112,125,2026-12-29
 401910173,2026-12-23 19:00:00-05:00,20261224,,2,post,False,ORL,CHA,Orlando Magic,Charlotte Hornets,114,129,2026-12-29
 401910172,2026-12-23 19:00:00-05:00,20261224,,2,post,False,ATL,DET,Atlanta Hawks,Detroit Pistons,129,102,2026-12-29
+401910174,2026-12-23 19:00:00-05:00,20261224,,2,post,False,WSH,CLE,Washington Wizards,Cleveland Cavaliers,112,125,2026-12-29
 401910176,2026-12-23 19:30:00-05:00,20261224,,2,post,False,BKN,SA,Brooklyn Nets,San Antonio Spurs,90,94,2026-12-29
 401910179,2026-12-23 19:30:00-05:00,20261224,,2,post,False,PHI,HOU,Philadelphia 76ers,Houston Rockets,97,124,2026-12-29
 401910177,2026-12-23 19:30:00-05:00,20261224,,2,post,False,MIA,CHI,Miami Heat,Chicago Bulls,110,143,2026-12-29
@@ -468,9 +468,9 @@ id,debut,date_espn,semaine,type,etat,neutre,dom,vis,nom_dom,nom_vis,pd,pv,jour_l
 401910195,2026-12-27 15:30:00-05:00,20261227,,2,post,False,HOU,OKC,Houston Rockets,Oklahoma City Thunder,102,119,2026-12-29
 401910200,2026-12-27 18:00:00-05:00,20261227,,2,post,False,SAC,UTAH,Sacramento Kings,Utah Jazz,117,122,2026-12-29
 401910199,2026-12-27 18:00:00-05:00,20261227,,2,post,False,ORL,MIL,Orlando Magic,Milwaukee Bucks,113,92,2026-12-29
-401910198,2026-12-27 18:00:00-05:00,20261227,,2,post,False,NY,BKN,New York Knicks,Brooklyn Nets,115,106,2026-12-29
 401910197,2026-12-27 18:00:00-05:00,20261227,,2,post,False,MIA,CHA,Miami Heat,Charlotte Hornets,123,129,2026-12-29
 401910196,2026-12-27 18:00:00-05:00,20261227,,2,post,False,CLE,WSH,Cleveland Cavaliers,Washington Wizards,123,104,2026-12-29
+401910198,2026-12-27 18:00:00-05:00,20261227,,2,post,False,NY,BKN,New York Knicks,Brooklyn Nets,115,106,2026-12-29
 401910201,2026-12-27 19:00:00-05:00,20261228,,2,post,False,DET,POR,Detroit Pistons,Portland Trail Blazers,104,97,2026-12-29
 401910202,2026-12-27 19:00:00-05:00,20261228,,2,post,False,SA,ATL,San Antonio Spurs,Atlanta Hawks,132,96,2026-12-29
 401910203,2026-12-27 20:00:00-05:00,20261228,,2,post,False,DEN,IND,Denver Nuggets,Indiana Pacers,125,102,2026-12-29
@@ -481,6 +481,9 @@ id,debut,date_espn,semaine,type,etat,neutre,dom,vis,nom_dom,nom_vis,pd,pv,jour_l
 401910208,2026-12-28 20:00:00-05:00,20261229,,2,post,False,BOS,CLE,Boston Celtics,Cleveland Cavaliers,134,120,2026-12-29
 401910209,2026-12-28 21:00:00-05:00,20261229,,2,post,False,PHX,GS,Phoenix Suns,Golden State Warriors,110,107,2026-12-29
 401910210,2026-12-28 22:30:00-05:00,20261229,,2,post,False,DEN,MIN,Denver Nuggets,Minnesota Timberwolves,101,113,2026-12-29
-401910211,2026-12-29 19:00:00-05:00,20261230,,2,post,False,ATL,CHI,Atlanta Hawks,Chicago Bulls,112,111,2026-12-29
 401910212,2026-12-29 19:00:00-05:00,20261230,,2,post,False,CHA,ORL,Charlotte Hornets,Orlando Magic,102,79,2026-12-29
+401910211,2026-12-29 19:00:00-05:00,20261230,,2,post,False,ATL,CHI,Atlanta Hawks,Chicago Bulls,112,111,2026-12-29
 401910213,2026-12-29 19:00:00-05:00,20261230,,2,post,False,IND,LAC,Indiana Pacers,LA Clippers,120,118,2026-12-29
+401910215,2026-12-29 20:00:00-05:00,20261230,,2,post,False,MEM,SA,Memphis Grizzlies,San Antonio Spurs,104,123,2026-12-29
+401910214,2026-12-29 20:00:00-05:00,20261230,,2,post,False,DAL,MIA,Dallas Mavericks,Miami Heat,115,99,2026-12-29
+401910216,2026-12-29 20:00:00-05:00,20261230,,2,post,False,OKC,MIL,Oklahoma City Thunder,Milwaukee Bucks,116,104,2026-12-29
