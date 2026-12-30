@@ -36,15 +36,15 @@ prix,2026-12-29,2026-12-29,2026-12-29T19:00:00-05:00,DET @ NYR,points,Justin Fau
 prix,2026-12-29,2026-12-29,2026-12-29T20:00:00-05:00,SJS @ CGY,shots_on_goal,Matvei Gridin plus de 2.5,2.5,125,10.0,En attente,0.0,Matvei Gridin,shots_on_goal,0.4711,0.06,même ligne,2026-12-29T14:05:38-05:00
 prix,2026-12-29,2026-12-29,2026-12-29T22:00:00-05:00,TOR @ ANA,assists,Mikael Granlund plus de 0.5 passes,0.5,125,10.0,En attente,0.0,Mikael Granlund,assists,0.4642,0.0445,même ligne,2026-12-29T14:05:38-05:00
 prix,2026-12-29,2026-12-29,2026-12-29T22:00:00-05:00,TOR @ ANA,points,Kirill Marchenko plus de 0.5,0.5,-127,10.0,En attente,0.0,Kirill Marchenko,points,0.577,0.0327,même ligne,2026-12-29T14:05:38-05:00
-prix,2026-12-29,2026-12-29,2026-12-29T19:00:00-05:00,CAR @ PIT,points,Nikolaj Ehlers plus de 0.5,0.5,-122,10.0,En attente,0.0,Nikolaj Ehlers,points,0.5628,0.0243,même ligne,2026-12-29T14:05:38-05:00
+prix,2026-12-29,2026-12-29,2026-12-29T19:00:00-05:00,CAR @ PIT,points,Nikolaj Ehlers plus de 0.5,0.5,-122,10.0,Gagné,8.2,Nikolaj Ehlers,points,0.5628,0.0243,même ligne,2026-12-29T14:05:38-05:00
 prix,2026-12-29,2026-12-29,2026-12-29T21:00:00-05:00,STL @ COL,points,Jimmy Snuggerud plus de 0.5,0.5,-116,10.0,En attente,0.0,Jimmy Snuggerud,points,0.5496,0.0222,même ligne,2026-12-29T14:05:38-05:00
 prix,2026-12-29,2026-12-29,2026-12-29T20:00:00-05:00,SJS @ CGY,assists,Simon Nemec plus de 0.5 passes,0.5,150,10.0,En attente,0.0,Simon Nemec,assists,0.4088,0.0219,même ligne,2026-12-29T14:05:38-05:00
-prix,2026-12-29,2026-12-29,2026-12-29T19:00:00-05:00,CAR @ PIT,assists,Evgeni Malkin plus de 0.5 passes,0.5,145,10.0,En attente,0.0,Evgeni Malkin,assists,0.4167,0.0209,même ligne,2026-12-29T14:05:38-05:00
+prix,2026-12-29,2026-12-29,2026-12-29T19:00:00-05:00,CAR @ PIT,assists,Evgeni Malkin plus de 0.5 passes,0.5,145,10.0,Gagné,14.5,Evgeni Malkin,assists,0.4167,0.0209,même ligne,2026-12-29T14:05:38-05:00
 prix,2026-12-29,2026-12-29,2026-12-29T22:00:00-05:00,TOR @ ANA,shots_on_goal,Darren Raddysh plus de 2.5,2.5,145,10.0,En attente,0.0,Darren Raddysh,shots_on_goal,0.4167,0.0209,même ligne,2026-12-29T14:05:38-05:00
 prix,2026-12-29,2026-12-29,2026-12-29T19:00:00-05:00,CBJ @ MTL,assists,Charlie Coyle plus de 0.5 passes,0.5,240,10.0,En attente,0.0,Charlie Coyle,assists,0.2978,0.0126,même ligne,2026-12-29T14:05:38-05:00
 prix,2026-12-29,2026-12-29,2026-12-29T20:00:00-05:00,VGK @ CHI,points,Tyler Bertuzzi plus de 0.5,0.5,-116,10.0,En attente,0.0,Tyler Bertuzzi,points,0.5435,0.011,même ligne,2026-12-29T14:05:38-05:00
-prix,2026-12-29,2026-12-29,2026-12-29T19:00:00-05:00,CAR @ PIT,assists,Erik Karlsson plus de 0.5 passes,0.5,130,10.0,En attente,0.0,Erik Karlsson,assists,0.4391,0.0099,même ligne,2026-12-29T14:05:38-05:00
-prix,2026-12-29,2026-12-29,2026-12-29T19:00:00-05:00,CAR @ PIT,points,Bryan Rust plus de 0.5,0.5,-110,10.0,En attente,0.0,Bryan Rust,points,0.5276,0.0076,même ligne,2026-12-29T14:05:38-05:00
+prix,2026-12-29,2026-12-29,2026-12-29T19:00:00-05:00,CAR @ PIT,assists,Erik Karlsson plus de 0.5 passes,0.5,130,10.0,Perdu,-10.0,Erik Karlsson,assists,0.4391,0.0099,même ligne,2026-12-29T14:05:38-05:00
+prix,2026-12-29,2026-12-29,2026-12-29T19:00:00-05:00,CAR @ PIT,points,Bryan Rust plus de 0.5,0.5,-110,10.0,Perdu,-10.0,Bryan Rust,points,0.5276,0.0076,même ligne,2026-12-29T14:05:38-05:00
 prix,2026-12-29,2026-12-29,2026-12-29T21:00:00-05:00,NJD @ UTA,assists,Timo Meier plus de 0.5 passes,0.5,205,10.0,En attente,0.0,Timo Meier,assists,0.3292,0.0041,même ligne,2026-12-29T14:05:38-05:00
 prix,2026-12-29,2026-12-29,2026-12-29T21:00:00-05:00,STL @ COL,points,Robert Thomas plus de 0.5,0.5,-139,10.0,En attente,0.0,Robert Thomas,points,0.5833,0.0033,même ligne,2026-12-29T14:05:38-05:00
 prix,2026-12-29,2026-12-29,2026-12-29T21:00:00-05:00,STL @ COL,points,Jake Neighbours plus de 0.5,0.5,105,10.0,En attente,0.0,Jake Neighbours,points,0.4888,0.002,même ligne,2026-12-29T14:05:38-05:00
