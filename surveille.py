@@ -280,6 +280,7 @@ class Surveillance:
         self.etat = self._etat()
         self.brut: list = []               # dernière réponse complète de PropLine, pour le test « meilleur site »
         self.carnet = self.sans_risque(lambda: ecarts.Carnet(dossier))
+        self.journal = self.sans_risque(lambda: ecarts.Journal(dossier))
         self.sans_risque(lambda: self.carnet.regler(self.csv("cache_saison_nba.csv"), self.csv("cache_joueurs_nba.csv")))
 
     @staticmethod
@@ -293,6 +294,7 @@ class Surveillance:
 
     def noter_ecarts(self) -> int:
         ok = {str(e["id"]): (self.nom_match(e), heure(e["commence_time"]), str(e.get("home_team", ""))) for e in self.matchs()}
+        self.sans_risque(lambda: self.journal.noter(self.brut, ok, self.maintenant(), sys.modules[__name__]))
         n = self.carnet.noter(self.brut, ok, self.maintenant(), sys.modules[__name__])
         print(f"[ecarts] {n} en ce moment", flush=True)
         return n
@@ -341,6 +343,8 @@ class Surveillance:
             fichiers.append(F_ALERTES)
         if self.sans_risque(self.carnet.sauver if self.carnet else lambda: False):
             fichiers.append(ecarts.FICHIER)
+        if self.sans_risque(self.journal.sauver if self.journal else lambda: False):
+            fichiers.append(ecarts.JOURNAL)
         self.publier(fichiers, message)
         self.dernier_signe = self.horloge()
 
