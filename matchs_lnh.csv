@@ -1,19 +1,13 @@
 jour,match,heure,entete,pari,cote,chances,avantage,etat,maj
-2026-12-30,EDM @ BOS,19:30,"🥅 Buts prévus : 3,1 – 2,9 · total 6,1 · gardiens Devon Levi / Michael DiPietro",Gagnant · BOS,"2,08",44%,"-8,6%",,19:11
-2026-12-30,EDM @ BOS,19:30,"🥅 Buts prévus : 3,1 – 2,9 · total 6,1 · gardiens Devon Levi / Michael DiPietro",Gagnant · EDM,"1,71",56%,"-4,2%",,19:11
-2026-12-30,EDM @ BOS,19:30,"🥅 Buts prévus : 3,1 – 2,9 · total 6,1 · gardiens Devon Levi / Michael DiPietro",Total · Plus de 6.5,"2,01",47%,"-4,6%",,19:11
-2026-12-30,EDM @ BOS,19:30,"🥅 Buts prévus : 3,1 – 2,9 · total 6,1 · gardiens Devon Levi / Michael DiPietro",Total · Moins de 6.5,"1,76",53%,"-7,6%",,19:11
-2026-12-30,EDM @ BOS,19:30,"🥅 Buts prévus : 3,1 – 2,9 · total 6,1 · gardiens Devon Levi / Michael DiPietro",Puck line · EDM -1.5,"2,80",35%,"-1,9%",,19:11
-2026-12-30,EDM @ BOS,19:30,"🥅 Buts prévus : 3,1 – 2,9 · total 6,1 · gardiens Devon Levi / Michael DiPietro",Puck line · BOS +1.5,"1,40",65%,"-9,0%",,19:11
-2026-12-30,SEA @ VAN,21:30,"🥅 Buts prévus : 3,6 – 3,3 · total 6,8 · gardiens Joey Daccord / Leevi Meriläinen",Gagnant · VAN,"1,93",48%,"-6,6%",,19:11
-2026-12-30,SEA @ VAN,21:30,"🥅 Buts prévus : 3,6 – 3,3 · total 6,8 · gardiens Joey Daccord / Leevi Meriläinen",Gagnant · SEA,"1,81",52%,"-6,6%",,19:11
-2026-12-30,SEA @ VAN,21:30,"🥅 Buts prévus : 3,6 – 3,3 · total 6,8 · gardiens Joey Daccord / Leevi Meriläinen",Total · Plus de 6.5,"1,83",51%,"-6,7%",,19:11
-2026-12-30,SEA @ VAN,21:30,"🥅 Buts prévus : 3,6 – 3,3 · total 6,8 · gardiens Joey Daccord / Leevi Meriläinen",Total · Moins de 6.5,"1,90",49%,"-6,7%",,19:11
-2026-12-30,SEA @ VAN,21:30,"🥅 Buts prévus : 3,6 – 3,3 · total 6,8 · gardiens Joey Daccord / Leevi Meriläinen",Puck line · VAN +1.5,"1,35",68%,"-8,4%",,19:11
-2026-12-30,SEA @ VAN,21:30,"🥅 Buts prévus : 3,6 – 3,3 · total 6,8 · gardiens Joey Daccord / Leevi Meriläinen",Puck line · SEA -1.5,"3,10",32%,"-0,3%",,19:11
-2026-12-30,TOR @ LAK,22:00,"🥅 Buts prévus : 2,7 – 3,7 · total 6,4 · gardiens Sergei Bobrovsky / Anton Forsberg",Gagnant · LAK,"1,58",59%,"-7,1%",,19:11
-2026-12-30,TOR @ LAK,22:00,"🥅 Buts prévus : 2,7 – 3,7 · total 6,4 · gardiens Sergei Bobrovsky / Anton Forsberg",Gagnant · TOR,"2,29",41%,"-5,6%",,19:11
-2026-12-30,TOR @ LAK,22:00,"🥅 Buts prévus : 2,7 – 3,7 · total 6,4 · gardiens Sergei Bobrovsky / Anton Forsberg",Total · Plus de 6.5,"1,98",48%,"-5,4%",,19:11
-2026-12-30,TOR @ LAK,22:00,"🥅 Buts prévus : 2,7 – 3,7 · total 6,4 · gardiens Sergei Bobrovsky / Anton Forsberg",Total · Moins de 6.5,"1,77",52%,"-7,6%",,19:11
-2026-12-30,TOR @ LAK,22:00,"🥅 Buts prévus : 2,7 – 3,7 · total 6,4 · gardiens Sergei Bobrovsky / Anton Forsberg",Puck line · TOR +1.5,"1,50",62%,"-7,3%",,19:11
-2026-12-30,TOR @ LAK,22:00,"🥅 Buts prévus : 2,7 – 3,7 · total 6,4 · gardiens Sergei Bobrovsky / Anton Forsberg",Puck line · LAK -1.5,"2,47",38%,"-5,6%",,19:11
+2026-12-30,SEA @ VAN,21:30,"🥅 Buts prévus : 3,6 – 3,3 · total 6,8 · gardiens Joey Daccord / Leevi Meriläinen",Gagnant · VAN,"1,93",48%,"-6,6%",,20:01
+2026-12-30,SEA @ VAN,21:30,"🥅 Buts prévus : 3,6 – 3,3 · total 6,8 · gardiens Joey Daccord / Leevi Meriläinen",Gagnant · SEA,"1,81",52%,"-6,6%",,20:01
+2026-12-30,SEA @ VAN,21:30,"🥅 Buts prévus : 3,6 – 3,3 · total 6,8 · gardiens Joey Daccord / Leevi Meriläinen",Total · Plus de 6.5,"1,83",51%,"-6,6%",,20:01
+2026-12-30,SEA @ VAN,21:30,"🥅 Buts prévus : 3,6 – 3,3 · total 6,8 · gardiens Joey Daccord / Leevi Meriläinen",Total · Moins de 6.5,"1,90",49%,"-6,7%",,20:01
+2026-12-30,SEA @ VAN,21:30,"🥅 Buts prévus : 3,6 – 3,3 · total 6,8 · gardiens Joey Daccord / Leevi Meriläinen",Puck line · VAN +1.5,"1,35",68%,"-8,4%",,20:01
+2026-12-30,SEA @ VAN,21:30,"🥅 Buts prévus : 3,6 – 3,3 · total 6,8 · gardiens Joey Daccord / Leevi Meriläinen",Puck line · SEA -1.5,"3,10",32%,"-0,4%",,20:01
+2026-12-30,TOR @ LAK,22:00,"🥅 Buts prévus : 2,7 – 3,7 · total 6,4 · gardiens Sergei Bobrovsky / Anton Forsberg",Gagnant · LAK,"1,58",59%,"-7,1%",,20:01
+2026-12-30,TOR @ LAK,22:00,"🥅 Buts prévus : 2,7 – 3,7 · total 6,4 · gardiens Sergei Bobrovsky / Anton Forsberg",Gagnant · TOR,"2,29",41%,"-5,5%",,20:01
+2026-12-30,TOR @ LAK,22:00,"🥅 Buts prévus : 2,7 – 3,7 · total 6,4 · gardiens Sergei Bobrovsky / Anton Forsberg",Total · Plus de 6.5,"1,98",48%,"-5,3%",,20:01
+2026-12-30,TOR @ LAK,22:00,"🥅 Buts prévus : 2,7 – 3,7 · total 6,4 · gardiens Sergei Bobrovsky / Anton Forsberg",Total · Moins de 6.5,"1,77",52%,"-7,7%",,20:01
+2026-12-30,TOR @ LAK,22:00,"🥅 Buts prévus : 2,7 – 3,7 · total 6,4 · gardiens Sergei Bobrovsky / Anton Forsberg",Puck line · TOR +1.5,"1,50",62%,"-7,2%",,20:01
+2026-12-30,TOR @ LAK,22:00,"🥅 Buts prévus : 2,7 – 3,7 · total 6,4 · gardiens Sergei Bobrovsky / Anton Forsberg",Puck line · LAK -1.5,"2,47",38%,"-5,9%",,20:01
