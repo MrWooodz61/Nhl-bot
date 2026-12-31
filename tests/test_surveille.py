@@ -231,10 +231,10 @@ def test_panne_totale_s_arrete_sans_montrer_la_cle(tmp_path, capsys):
     assert "CLE-SECRETE" not in capsys.readouterr().out
 
 
-def test_n_ecrit_que_ses_deux_fichiers(tmp_path):
+def test_n_ecrit_que_ses_fichiers(tmp_path):
     m = Monde(tmp_path); (tmp_path / "bankroll_nba.csv").write_text("intact")
     bouge(m, m.t + 3600, STABLES); m.surv().marcher()
-    assert {p.name for p in tmp_path.iterdir()} == {"cache_joueurs_nba.csv", "bankroll_nba.csv", S.F_ALERTES, S.F_ETAT}
+    assert {p.name for p in tmp_path.iterdir()} == {"cache_joueurs_nba.csv", "bankroll_nba.csv", S.F_ALERTES, S.F_ETAT, S.ecarts.JOURNAL}
     assert (tmp_path / "bankroll_nba.csv").read_text() == "intact"
 
 

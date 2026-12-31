@@ -145,3 +145,27 @@ def test_un_fichier_abime_n_empeche_jamais_une_alerte(tmp_path):
     (tmp_path / E.FICHIER).write_bytes(b"\xff\xfe\x00jour,match\n\xff")
     m = Monde(tmp_path); bouge(m, m.t + 3600, STABLES); m.surv().marcher()
     assert len(m.envois) == 1
+
+
+# ---- journal des cotes de Pinnacle
+
+def test_journal_une_ligne_par_changement(tmp_path):
+    j = E.Journal(str(tmp_path))
+    assert j.noter(ev(**BON), M, T0, S) == 1 and j.noter(ev(**BON), M, T0 + timedelta(minutes=5), S) == 0
+    j.sauver(); j = E.Journal(str(tmp_path))                 # un autre relais
+    assert j.noter(ev(**BON), M, T0 + timedelta(minutes=10), S) == 0
+    assert j.noter(ev(**FINI), M, T0 + timedelta(minutes=15), S) == 1
+    assert [(r["heure"], float(r["plus"]), float(r["moins"])) for r in j.lignes] == [("17:00", 1.909, 1.909), ("17:15", 1.833, 2.0)]
+
+
+def test_journal_sans_pinnacle_ou_match_commence(tmp_path):
+    j = E.Journal(str(tmp_path))
+    assert j.noter(ev(bet99=(18.5, -110, -110)), M, T0, S) == 0 and j.noter(ev(**BON), {}, T0, S) == 0 and j.sauver() is False
+
+
+def test_journal_garde_21_jours(tmp_path):
+    j = E.Journal(str(tmp_path))
+    for i in range(30):
+        j.noter(ev(**BON), {"a": (M["a"][0], DEB + timedelta(days=i), "x")}, T0 + timedelta(days=i), S)
+    j.sauver()
+    assert len({r["jour"] for r in j.lignes}) == 21
