@@ -61,6 +61,7 @@ def test_pinnacle_reste_a_une_requete_par_jour(api):
 
 
 def test_limite_du_mois_respectee(api, monkeypatch):
+    monkeypatch.setattr(oddspapi, "reserve", lambda: 5)
     monkeypatch.setattr(oddspapi, "utilisees_ce_mois", lambda: oddspapi.LIMITE_MOIS - 5)
     assert oddspapi.gagnants("k", "NBA") == [] and api["appels"] == []
 
