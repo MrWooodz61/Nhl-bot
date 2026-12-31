@@ -117,6 +117,7 @@ def test_lecture_pinnacle_jusqu_a_la_limite(monkeypatch):
         oddspapi.gagnants("k", sp, "pinnacle")
     assert lus == [("NBA", "pinnacle"), ("LNH", "pinnacle"), ("NFL", "pinnacle")]      # il décide dans les trois sports
     monkeypatch.setattr(oddspapi, "utilisees_ce_mois", lambda: 245)
+    monkeypatch.setattr(oddspapi, "reserve", lambda: 5)
     assert oddspapi.gagnants("k", "NBA", "pinnacle") == [] and len(lus) == 3
 
 
