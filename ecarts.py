@@ -1,7 +1,8 @@
 """Test « meilleur site » (31 déc., accord de Jérémy) : Bet99 et Mise-o-jeu paient-ils parfois plus que la valeur juste de Pinnacle ?
 
 Branché sur la surveillance NBA : même lecture PropLine, AUCUNE requête de plus. Ne mise jamais, n'envoie aucune alerte, ne touche ni aux
-bankrolls ni aux règles. Écrit seulement ecarts_sites.csv (branche « donnees ») : une ligne par pari et par site.
+bankrolls ni aux règles. Écrit seulement ecarts_sites.csv (une ligne par pari et par site)
+et pinnacle_propline_nba.csv (branche « donnees »).
 Un écart : cote du site x chances justes de Pinnacle - 1 >= 3 %, à la MÊME ligne, cote de 1.75 à 3.50. Il compte seulement s'il est
 encore là à la lecture suivante (« confirme_a ») : la cote gardée pour le bilan est celle de cette deuxième lecture, pas la première.
 """
@@ -15,6 +16,7 @@ from zoneinfo import ZoneInfo
 
 ET = ZoneInfo("America/Toronto")
 FICHIER = "ecarts_sites.csv"
+JOURNAL = "pinnacle_propline_nba.csv"
 VOULUS = ("bet99", "miseojeu")
 EDGE_MIN, COTE_MIN, COTE_MAX = 0.03, 1.75, 3.50
 EDGE_LOUCHE = 0.12             # au-dessus : probablement une erreur de cote. Noté à part (« louche »), jamais mélangé au bilan
@@ -169,6 +171,54 @@ class Carnet:
             return False
         with open(self.chemin, "w", encoding="utf-8", newline="") as fh:
             w = csv.DictWriter(fh, COLS, extrasaction="ignore")
+            w.writeheader()
+            w.writerows(self.lignes)
+        return True
+
+
+class Journal:
+    """31 déc. : cotes de Pinnacle vues chez PropLine, une ligne à chaque changement. Sert à vérifier si elles sont pareilles à celles
+    d'OddsPapi (une lecture coûterait alors 1 requête au lieu de 2). Aucune requête de plus ; rien ne s'en sert pour parier."""
+    COLS = ["jour", "heure", "match", "joueur", "stat", "ligne", "plus", "moins"]
+    JOURS = 21
+
+    def __init__(self, dossier: str):
+        self.chemin = os.path.join(dossier, JOURNAL)
+        self.lignes: list[dict] = []
+        if os.path.exists(self.chemin):
+            with open(self.chemin, encoding="utf-8", newline="") as fh:
+                self.lignes = [{c: r.get(c, "") for c in self.COLS} for r in csv.DictReader(fh)]
+        self.dernier = {self._cle(r): (str(r["plus"]), str(r["moins"])) for r in self.lignes}
+
+    @staticmethod
+    def _cle(r: dict) -> tuple:
+        return r["jour"], r["match"], r["joueur"], r["stat"], str(float(r["ligne"]))
+
+    def noter(self, evts: list[dict], matchs: dict, t: datetime, outils) -> int:
+        n, h = 0, t.astimezone(ET)
+        for (m, stat, _), d in tableau(evts, outils).items():
+            if m not in matchs:
+                continue
+            for ligne, sites in d["lignes"].items():
+                c = sites.get("pinnacle") or {}
+                if "over" not in c or "under" not in c:
+                    continue
+                r = {"jour": matchs[m][1].astimezone(ET).date().isoformat(), "heure": f"{h:%H:%M}", "match": matchs[m][0], "joueur": d["nom"], "stat": stat,
+                     "ligne": ligne, "plus": round(c["over"], 3), "moins": round(c["under"], 3)}
+                prix = (str(r["plus"]), str(r["moins"]))
+                if self.dernier.get(self._cle(r)) != prix:
+                    self.dernier[self._cle(r)] = prix
+                    self.lignes.append(r)
+                    n += 1
+        return n
+
+    def sauver(self) -> bool:
+        if not self.lignes:
+            return False
+        garder = set(sorted({r["jour"] for r in self.lignes})[-self.JOURS:])
+        self.lignes = [r for r in self.lignes if r["jour"] in garder]
+        with open(self.chemin, "w", encoding="utf-8", newline="") as fh:
+            w = csv.DictWriter(fh, self.COLS, extrasaction="ignore")
             w.writeheader()
             w.writerows(self.lignes)
         return True
