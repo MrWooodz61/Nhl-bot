@@ -24,6 +24,8 @@ from datetime import datetime, timedelta, timezone
 from statistics import NormalDist, median
 from zoneinfo import ZoneInfo
 
+import ecarts
+
 ET = ZoneInfo("America/Toronto")
 PROPLINE = "https://api.prop-line.com/v1/sports/basketball_nba"
 ESPN = "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/injuries"
@@ -276,6 +278,24 @@ class Surveillance:
         self.connus = joueurs_connus(self.csv("cache_joueurs_nba.csv"))
         self.alertes = self.csv(F_ALERTES)
         self.etat = self._etat()
+        self.brut: list = []               # dernière réponse complète de PropLine, pour le test « meilleur site »
+        self.carnet = self.sans_risque(lambda: ecarts.Carnet(dossier))
+        self.sans_risque(lambda: self.carnet.regler(self.csv("cache_saison_nba.csv"), self.csv("cache_joueurs_nba.csv")))
+
+    @staticmethod
+    def sans_risque(f):
+        """Le test « meilleur site » (31 déc.) ne doit jamais empêcher une alerte : une erreur y est notée, puis on continue."""
+        try:
+            return f()
+        except Exception as err:
+            print(f"[ecarts] {type(err).__name__}", flush=True)
+            return None
+
+    def noter_ecarts(self) -> int:
+        ok = {str(e["id"]): (self.nom_match(e), heure(e["commence_time"]), str(e.get("home_team", ""))) for e in self.matchs()}
+        n = self.carnet.noter(self.brut, ok, self.maintenant(), sys.modules[__name__])
+        print(f"[ecarts] {n} en ce moment", flush=True)
+        return n
 
     # -- fichiers
     def csv(self, f) -> list[dict]:
@@ -319,6 +339,8 @@ class Surveillance:
                 w.writeheader()
                 w.writerows(self.alertes)
             fichiers.append(F_ALERTES)
+        if self.sans_risque(self.carnet.sauver if self.carnet else lambda: False):
+            fichiers.append(ecarts.FICHIER)
         self.publier(fichiers, message)
         self.dernier_signe = self.horloge()
 
@@ -366,7 +388,8 @@ class Surveillance:
             data = [d for d in (self.propline(f"events/{i}/odds", **p) for i in sorted(ids)) if isinstance(d, dict)]
         if not data:
             return None
-        return lire_lignes([e for e in data if isinstance(e, dict) and str(e.get("id")) in ids])
+        self.brut = [e for e in data if isinstance(e, dict) and str(e.get("id")) in ids]
+        return lire_lignes(self.brut)
 
     def intervalle(self) -> float:
         """Assez espacé pour que le budget dure jusqu'au dernier match (ou jusqu'à 19 h, quand il revient)."""
@@ -553,6 +576,7 @@ class Surveillance:
             l = self.lire()
             if l:
                 self.photos = [(t, x) for t, x in self.photos if self.horloge() - t <= PHOTOS_MAX] + [(self.horloge(), l)]
+                self.sans_risque(self.noter_ecarts)
                 neuf += self.verifier_mouvements() + self.suivre_bet99()
             self.prochaine_lecture = self.horloge() + self.intervalle()
         if self.photos:
@@ -657,6 +681,12 @@ def essai(s: Surveillance) -> int:
         print("sites :", ", ".join(f"{g} {x}" for g, x in sorted(sites.items(), key=lambda k: -k[1])))
         print("à prendre pour un signal :", ", ".join(sorted(g for g in sites if g not in BRUYANTS and g not in CIBLES)) or "aucun")
         print("joueurs reconnus :", sum(k[2] in s.connus for k in l), "sur", n)
+        tab = ecarts.tableau(s.brut, sys.modules[__name__])
+        for v in ecarts.VOULUS:
+            com = sum(1 for d in tab.values() for si in d["lignes"].values() if v in si and ecarts.juste(si.get("pinnacle")) is not None)
+            print(f"{v} : {sum(1 for d in tab.values() for si in d['lignes'].values() if v in si)} lignes, dont {com} comparables à Pinnacle")
+        for (_, st, _, li, se, si), v in sorted(ecarts.ecarts(tab, sys.modules[__name__]).items(), key=lambda x: -x[1]["edge"])[:15]:
+            print(f"  écart : {v['nom']} {se} de {nb(li)} {STATS[st]} | {si} {v['cote']:.2f} | juste {100 * v['p']:.1f} % | +{100 * v['edge']:.1f} % | {v['n_autres']} autres sites")
     return 0 if s.pdf_lu and s.n_espn and s.evts else 1
 
 
