@@ -127,8 +127,16 @@ def _recaler(cle: str) -> None:
         print(f"[oddspapi] vrai compte pas lu : {type(err).__name__}", flush=True)
 
 
+def reserve(maintenant=None) -> int:
+    """Lectures gardées de côté : 5. 31 déc. (accord de Jérémy) : 0 le dernier jour du mois (heure UTC, comme le forfait),
+    parce que ce qui reste est perdu à minuit UTC, quand le compteur repart à zéro."""
+    from datetime import datetime, timedelta, timezone
+    m = maintenant or datetime.now(timezone.utc)
+    return 0 if (m + timedelta(days=1)).month != m.month else 5
+
+
 def _get(chemin: str, cle: str, **params):
-    if utilisees_ce_mois() >= LIMITE_MOIS - 5:
+    if utilisees_ce_mois() >= LIMITE_MOIS - reserve():
         raise RuntimeError(f"limite du mois presque atteinte ({LIMITE_MOIS} requêtes) : on arrête jusqu'au mois prochain")
     params["apiKey"] = cle
     for essai in range(2):
@@ -476,7 +484,7 @@ def gagnants(cle: str | None, sport: str, site: str = "bet365", prochain=None) -
         return []          # pas de lecture avant midi (cotes plus stables), sauf pour un match de midi ou avant
     _recaler(cle)
     # 24 déc. : Pinnacle décide des props dans les trois sports, sa lecture passe donc aussi longtemps que celle de bet365
-    if utilisees_ce_mois() >= LIMITE_MOIS - 5:
+    if utilisees_ce_mois() >= LIMITE_MOIS - reserve():
         return []
     # NBA et LNH : une seule lecture tôt par jour (la clé ne dépend pas du match) ; NFL : inchangé
     periode = f"{maintenant.date()}-matin{f'{prochain:%H%M}' if sport == 'NFL' else ''}" if matin else periode_lecture(maintenant, site)
