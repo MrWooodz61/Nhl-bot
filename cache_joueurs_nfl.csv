@@ -4441,3 +4441,264 @@ match_id,equipe,joueur,PASS_YDS,RUSH_YDS,REC_YDS,REC,TD
 401873145,IND,Deion Burks,,0.0,10.0,1.0,0.0
 401873145,IND,Quez Watkins,,0.0,0.0,0.0,0.0
 401873145,IND,Drew Ogletree,,0.0,0.0,0.0,0.0
+401873155,NYG,J.J. McCarthy,182.0,5.0,0.0,0.0,0.0
+401873155,NYG,Jameis Winston,26.0,0.0,0.0,0.0,0.0
+401873155,NYG,Tyrone Tracy Jr.,,34.0,14.0,2.0,0.0
+401873155,NYG,Cam Skattebo,,16.0,7.0,2.0,0.0
+401873155,NYG,Devin Singletary,,10.0,0.0,0.0,0.0
+401873155,NYG,Malik Nabers,,2.0,34.0,3.0,0.0
+401873155,NYG,Isaiah Likely,,0.0,96.0,7.0,1.0
+401873155,NYG,Jalin Hyatt,,0.0,45.0,2.0,0.0
+401873155,NYG,Malachi Fields,,0.0,9.0,1.0,0.0
+401873155,NYG,Xavier Gipson,,0.0,3.0,1.0,0.0
+401873155,DET,Jared Goff,275.0,0.0,0.0,0.0,0.0
+401873155,DET,Jahmyr Gibbs,,94.0,10.0,4.0,2.0
+401873155,DET,Sione Vaki,,10.0,17.0,3.0,0.0
+401873155,DET,Jameson Williams,,6.0,94.0,6.0,0.0
+401873155,DET,Jacob Saylors,,3.0,0.0,0.0,0.0
+401873155,DET,Amon-Ra St. Brown,,0.0,104.0,5.0,0.0
+401873155,DET,Sam LaPorta,,0.0,25.0,3.0,0.0
+401873155,DET,Cedrick Wilson Jr.,,0.0,22.0,2.0,0.0
+401873155,DET,Brock Wright,,0.0,3.0,1.0,0.0
+401873154,JAX,Trevor Lawrence,141.0,20.0,0.0,0.0,0.0
+401873154,JAX,J.K. Dobbins,,79.0,10.0,1.0,0.0
+401873154,JAX,Bhayshul Tuten,,55.0,0.0,0.0,1.0
+401873154,JAX,Jakobi Meyers,,15.0,41.0,4.0,1.0
+401873154,JAX,Brenton Strange,,5.0,40.0,3.0,0.0
+401873154,JAX,Chris Rodriguez Jr.,,3.0,0.0,0.0,0.0
+401873154,JAX,Brian Thomas Jr.,,0.0,25.0,1.0,0.0
+401873154,JAX,Nate Boerkircher,,0.0,14.0,1.0,0.0
+401873154,JAX,Ameer Abdullah,,0.0,7.0,1.0,1.0
+401873154,JAX,Parker Washington,,0.0,4.0,1.0,0.0
+401873154,DAL,Dak Prescott,287.0,4.0,0.0,0.0,0.0
+401873154,DAL,Javonte Williams,,42.0,7.0,1.0,0.0
+401873154,DAL,Tyler Goodson,,21.0,5.0,1.0,0.0
+401873154,DAL,Hunter Luepke,,11.0,0.0,0.0,0.0
+401873154,DAL,KaVontae Turpin,,0.0,8.0,1.0,0.0
+401873154,DAL,George Pickens,,0.0,93.0,10.0,2.0
+401873154,DAL,Brevyn Spann-Ford,,0.0,93.0,6.0,1.0
+401873154,DAL,CeeDee Lamb,,0.0,72.0,4.0,0.0
+401873154,DAL,Luke Schoonmaker,,0.0,6.0,2.0,0.0
+401873154,DAL,James Mitchell,,0.0,3.0,1.0,0.0
+401873154,DAL,Jonathan Mingo,,0.0,0.0,0.0,0.0
+401873154,DAL,Ryan Flournoy,,0.0,0.0,0.0,0.0
+401873153,SF,Brock Purdy,206.0,4.0,0.0,0.0,0.0
+401873153,SF,Christian McCaffrey,,20.0,27.0,5.0,0.0
+401873153,SF,Kaelon Black,,10.0,0.0,0.0,0.0
+401873153,SF,Jacob Cowing,,3.0,0.0,0.0,0.0
+401873153,SF,Keenan Allen,,0.0,79.0,7.0,0.0
+401873153,SF,Demarcus Robinson,,0.0,74.0,5.0,0.0
+401873153,SF,George Kittle,,0.0,27.0,2.0,0.0
+401873153,SF,Jordan Watkins,,0.0,0.0,0.0,0.0
+401873153,SF,Kyle Juszczyk,,0.0,-1.0,1.0,0.0
+401873153,KC,Patrick Mahomes,196.0,0.0,0.0,0.0,0.0
+401873153,KC,Kenneth Walker III,,65.0,16.0,3.0,1.0
+401873153,KC,Emmett Johnson,,24.0,9.0,2.0,0.0
+401873153,KC,Cyrus Allen,,13.0,7.0,1.0,0.0
+401873153,KC,Xavier Worthy,,2.0,0.0,0.0,0.0
+401873153,KC,Travis Kelce,,0.0,60.0,6.0,0.0
+401873153,KC,Rashee Rice,,0.0,56.0,8.0,1.0
+401873153,KC,Josh Downs,,0.0,42.0,2.0,0.0
+401873153,KC,Noah Gray,,0.0,6.0,1.0,0.0
+401873152,TEN,Cam Ward,225.0,15.0,0.0,0.0,0.0
+401873152,TEN,Tony Pollard,,51.0,44.0,5.0,1.0
+401873152,TEN,Calvin Ridley,,0.0,101.0,6.0,0.0
+401873152,TEN,Elic Ayomanor,,0.0,42.0,3.0,0.0
+401873152,TEN,Xavier Restrepo,,0.0,30.0,4.0,0.0
+401873152,TEN,Gunnar Helm,,0.0,7.0,1.0,0.0
+401873152,TEN,Daniel Bellinger,,0.0,1.0,1.0,0.0
+401873152,LV,Fernando Mendoza,241.0,16.0,0.0,0.0,0.0
+401873152,LV,Ashton Jeanty,,101.0,56.0,6.0,1.0
+401873152,LV,Mike Washington Jr.,,28.0,-1.0,1.0,0.0
+401873152,LV,Brock Bowers,,1.0,99.0,9.0,0.0
+401873152,LV,Ian Thomas,,0.0,65.0,8.0,0.0
+401873152,LV,Dylan Laube,,0.0,9.0,1.0,0.0
+401873152,LV,Tre Tucker,,0.0,8.0,1.0,0.0
+401873152,LV,Jalen Nailor,,0.0,5.0,1.0,0.0
+401873152,LV,Carter Runyon,,0.0,3.0,1.0,0.0
+401873152,LV,Connor Heyward,,0.0,-3.0,1.0,0.0
+401873151,NE,Tommy DeVito,49.0,0.0,0.0,0.0,0.0
+401873151,NE,Behren Morton,0.0,0.0,0.0,0.0,0.0
+401873151,NE,Rhamondre Stevenson,,25.0,19.0,4.0,0.0
+401873151,NE,Corey Kiner,,24.0,0.0,0.0,0.0
+401873151,NE,Lan Larison,,22.0,0.0,0.0,0.0
+401873151,NE,Hunter Henry,,0.0,17.0,2.0,0.0
+401873151,NE,Romeo Doubs,,0.0,7.0,1.0,0.0
+401873151,NE,DeMario Douglas,,0.0,3.0,1.0,0.0
+401873151,NE,Efton Chism III,,0.0,3.0,1.0,0.0
+401873151,NYJ,Cade Klubnik,260.0,7.0,0.0,0.0,0.0
+401873151,NYJ,Geno Smith,35.0,0.0,0.0,0.0,0.0
+401873151,NYJ,Braelon Allen,,105.0,25.0,1.0,1.0
+401873151,NYJ,Breece Hall,,65.0,15.0,2.0,0.0
+401873151,NYJ,Andrew Beck,,2.0,0.0,0.0,0.0
+401873151,NYJ,Malachi Moore,,2.0,0.0,0.0,0.0
+401873151,NYJ,Garrett Wilson,,0.0,126.0,7.0,1.0
+401873151,NYJ,Omar Cooper Jr.,,0.0,62.0,4.0,1.0
+401873151,NYJ,Kenyon Sadiq,,0.0,30.0,4.0,0.0
+401873151,NYJ,Isaiah Williams,,0.0,22.0,1.0,1.0
+401873151,NYJ,Mason Taylor,,0.0,15.0,2.0,0.0
+401873150,LAC,Justin Herbert,213.0,14.0,0.0,0.0,1.0
+401873150,LAC,Omarion Hampton,,73.0,15.0,2.0,0.0
+401873150,LAC,Keaton Mitchell,,7.0,0.0,0.0,0.0
+401873150,LAC,Ladd McConkey,,0.0,52.0,5.0,0.0
+401873150,LAC,Charlie Kolar,,0.0,44.0,3.0,0.0
+401873150,LAC,Oronde Gadsden,,0.0,38.0,1.0,0.0
+401873150,LAC,Quentin Johnston,,0.0,34.0,6.0,1.0
+401873150,LAC,David Njoku,,0.0,21.0,2.0,0.0
+401873150,LAC,KeAndre Lambert-Smith,,0.0,5.0,1.0,0.0
+401873150,LAC,Scott Matlock,,0.0,4.0,1.0,0.0
+401873150,LAC,Derius Davis,,0.0,0.0,0.0,0.0
+401873150,MIA,Malik Willis,233.0,0.0,0.0,0.0,0.0
+401873150,MIA,Ollie Gordon II,,62.0,6.0,3.0,1.0
+401873150,MIA,Chris Bell,,34.0,32.0,4.0,0.0
+401873150,MIA,Kaytron Allen,,25.0,0.0,0.0,1.0
+401873150,MIA,Jaylen Wright,,13.0,0.0,0.0,0.0
+401873150,MIA,Kevin Coleman Jr.,,7.0,9.0,1.0,0.0
+401873150,MIA,Caleb Douglas,,0.0,180.0,8.0,0.0
+401873150,MIA,Greg Dulcich,,0.0,6.0,1.0,0.0
+401873148,ARI,Carson Beck,146.0,22.0,0.0,0.0,0.0
+401873148,ARI,Tyler Allgeier,,71.0,4.0,2.0,1.0
+401873148,ARI,Jeremiyah Love,,66.0,42.0,3.0,0.0
+401873148,ARI,Harrison Wallace III,,8.0,42.0,4.0,0.0
+401873148,ARI,Reggie Virgil,,0.0,25.0,2.0,0.0
+401873148,ARI,Trey McBride,,0.0,22.0,2.0,0.0
+401873148,ARI,Simi Fehoko,,0.0,11.0,2.0,0.0
+401873148,NO,Spencer Rattler,293.0,8.0,0.0,0.0,0.0
+401873148,NO,Audric Estime,,79.0,8.0,3.0,2.0
+401873148,NO,Travis Etienne Jr.,,55.0,2.0,1.0,0.0
+401873148,NO,Alvin Kamara,,9.0,24.0,1.0,1.0
+401873148,NO,Jordyn Tyson,,0.0,86.0,6.0,0.0
+401873148,NO,Chris Olave,,0.0,79.0,3.0,1.0
+401873148,NO,Juwan Johnson,,0.0,42.0,1.0,1.0
+401873148,NO,Noah Fant,,0.0,36.0,1.0,0.0
+401873148,NO,Devaughn Vele,,0.0,16.0,2.0,0.0
+401873148,NO,Oscar Delp,,0.0,0.0,0.0,0.0
+401873147,WSH,Jayden Daniels,218.0,7.0,0.0,0.0,0.0
+401873147,WSH,Jacory Croskey-Merritt,,128.0,14.0,1.0,1.0
+401873147,WSH,Austin Ekeler,,9.0,16.0,1.0,0.0
+401873147,WSH,Antonio Williams,,0.0,103.0,5.0,1.0
+401873147,WSH,Ben Sinnott,,0.0,30.0,2.0,0.0
+401873147,WSH,Chig Okonkwo,,0.0,26.0,2.0,0.0
+401873147,WSH,Rachaad White,,0.0,22.0,1.0,0.0
+401873147,WSH,Stefon Diggs,,0.0,7.0,1.0,0.0
+401873147,MIN,Kirk Cousins,231.0,1.0,0.0,0.0,1.0
+401873147,MIN,Aaron Jones Sr.,,71.0,24.0,3.0,0.0
+401873147,MIN,Jordan Mason,,52.0,13.0,2.0,0.0
+401873147,MIN,Myles Price,,2.0,23.0,1.0,0.0
+401873147,MIN,Jordan Addison,,-2.0,24.0,5.0,0.0
+401873147,MIN,Justin Jefferson,,0.0,59.0,6.0,0.0
+401873147,MIN,T.J. Hockenson,,0.0,54.0,6.0,0.0
+401873147,MIN,Cody White,,0.0,23.0,2.0,0.0
+401873147,MIN,DeeJay Dallas,,0.0,9.0,1.0,0.0
+401873147,MIN,Tai Felton,,0.0,2.0,1.0,0.0
+401873146,TB,Baker Mayfield,212.0,16.0,0.0,0.0,0.0
+401873146,TB,Sean Tucker,,125.0,4.0,3.0,1.0
+401873146,TB,Chris Godwin Jr.,,12.0,46.0,3.0,0.0
+401873146,TB,Josh Williams,,5.0,0.0,0.0,0.0
+401873146,TB,Emeka Egbuka,,0.0,89.0,8.0,1.0
+401873146,TB,Ted Hurst III,,0.0,51.0,5.0,0.0
+401873146,TB,Cade Otton,,0.0,26.0,2.0,0.0
+401873146,TB,Bauer Sharp,,0.0,0.0,1.0,0.0
+401873146,TB,Tez Johnson,,0.0,-4.0,1.0,0.0
+401873146,ATL,Daniel Jones,196.0,0.0,0.0,0.0,0.0
+401873146,ATL,Brian Robinson Jr.,,29.0,3.0,2.0,0.0
+401873146,ATL,Jam Miller,,4.0,0.0,0.0,0.0
+401873146,ATL,Jahan Dotson,,0.0,77.0,5.0,0.0
+401873146,ATL,Zachariah Branch,,0.0,39.0,4.0,0.0
+401873146,ATL,Kyle Pitts Sr.,,0.0,36.0,3.0,0.0
+401873146,ATL,Olamide Zaccheaus,,0.0,19.0,2.0,0.0
+401873146,ATL,Khalil Herbert,,0.0,12.0,2.0,0.0
+401873146,ATL,Chris Blair,,0.0,10.0,2.0,0.0
+401873146,ATL,Charlie Woerner,,0.0,0.0,0.0,0.0
+401873146,ATL,Antwane Wells Jr.,,0.0,0.0,0.0,0.0
+401873144,CAR,Bryce Young,172.0,24.0,0.0,0.0,0.0
+401873144,CAR,Chuba Hubbard,,124.0,13.0,2.0,1.0
+401873144,CAR,Jonathon Brooks,,25.0,0.0,0.0,0.0
+401873144,CAR,Tommy Tremble,,-1.0,0.0,0.0,0.0
+401873144,CAR,Tetairoa McMillan,,0.0,117.0,10.0,0.0
+401873144,CAR,Jalen Coker,,0.0,38.0,5.0,1.0
+401873144,CAR,Brycen Tremayne,,0.0,4.0,1.0,0.0
+401873144,CAR,John Metchie III,,0.0,0.0,0.0,0.0
+401873144,PIT,Will Howard,116.0,0.0,0.0,0.0,0.0
+401873144,PIT,Drew Allar,62.0,3.0,0.0,0.0,1.0
+401873144,PIT,Jaylen Warren,,23.0,8.0,1.0,0.0
+401873144,PIT,Rico Dowdle,,20.0,11.0,1.0,0.0
+401873144,PIT,Lew Nichols,,4.0,0.0,0.0,0.0
+401873144,PIT,Germie Bernard,,0.0,53.0,3.0,0.0
+401873144,PIT,DK Metcalf,,0.0,47.0,4.0,0.0
+401873144,PIT,Darnell Washington,,0.0,29.0,3.0,0.0
+401873144,PIT,Roman Wilson,,0.0,18.0,2.0,0.0
+401873144,PIT,Max Hurleman,,0.0,8.0,1.0,0.0
+401873144,PIT,Michael Pittman Jr.,,0.0,4.0,1.0,0.0
+401873144,PIT,Robert Tonyan,,0.0,0.0,0.0,0.0
+401873143,LAR,Matthew Stafford,191.0,0.0,0.0,0.0,0.0
+401873143,LAR,Blake Corum,,56.0,9.0,3.0,1.0
+401873143,LAR,Kyren Williams,,14.0,32.0,6.0,0.0
+401873143,LAR,Konata Mumpfield,,0.0,73.0,6.0,0.0
+401873143,LAR,Colby Parkinson,,0.0,30.0,4.0,0.0
+401873143,LAR,Tyler Higbee,,0.0,24.0,2.0,0.0
+401873143,LAR,Tutu Atwell,,0.0,15.0,1.0,0.0
+401873143,LAR,Xavier Smith,,0.0,5.0,1.0,0.0
+401873143,LAR,CJ Daniels,,0.0,3.0,1.0,0.0
+401873143,LAR,Max Klare,,0.0,0.0,0.0,0.0
+401873143,SEA,Sam Darnold,173.0,3.0,0.0,0.0,0.0
+401873143,SEA,Emanuel Wilson,,113.0,6.0,2.0,0.0
+401873143,SEA,Joe Mixon,,13.0,4.0,1.0,0.0
+401873143,SEA,Rashid Shaheed,,9.0,11.0,2.0,0.0
+401873143,SEA,AJ Barner,,1.0,12.0,3.0,1.0
+401873143,SEA,Jaxon Smith-Njigba,,1.0,121.0,9.0,1.0
+401873143,SEA,Cooper Kupp,,0.0,12.0,1.0,0.0
+401873143,SEA,Velus Jones Jr.,,0.0,7.0,1.0,0.0
+401873142,BUF,Josh Allen,291.0,25.0,0.0,0.0,0.0
+401873142,BUF,James Cook III,,56.0,40.0,4.0,0.0
+401873142,BUF,Ray Davis,,3.0,0.0,0.0,0.0
+401873142,BUF,Ty Johnson,,-2.0,15.0,4.0,0.0
+401873142,BUF,Khalil Shakir,,0.0,103.0,7.0,1.0
+401873142,BUF,DJ Moore,,0.0,70.0,3.0,1.0
+401873142,BUF,Dalton Kincaid,,0.0,51.0,7.0,1.0
+401873142,BUF,Keon Coleman,,0.0,12.0,1.0,0.0
+401873142,BUF,Tyrell Shavers,,0.0,0.0,0.0,0.0
+401873142,DEN,Bo Nix,311.0,0.0,0.0,0.0,0.0
+401873142,DEN,RJ Harvey,,33.0,49.0,5.0,0.0
+401873142,DEN,Jonah Coleman,,30.0,22.0,3.0,0.0
+401873142,DEN,Adam Prentice,,3.0,0.0,0.0,0.0
+401873142,DEN,Pat Bryant,,0.0,131.0,10.0,1.0
+401873142,DEN,Jaylen Waddle,,0.0,49.0,5.0,0.0
+401873142,DEN,Troy Franklin,,0.0,37.0,2.0,0.0
+401873142,DEN,Marvin Mims Jr.,,0.0,15.0,2.0,0.0
+401873142,DEN,Courtland Sutton,,0.0,8.0,1.0,0.0
+401873142,DEN,Evan Engram,,0.0,0.0,0.0,0.0
+401873142,DEN,Adam Trautman,,0.0,0.0,0.0,0.0
+401873141,GB,Jordan Love,270.0,4.0,0.0,0.0,0.0
+401873141,GB,Christian Watson,9.0,0.0,57.0,4.0,0.0
+401873141,GB,Josh Jacobs,,29.0,7.0,2.0,0.0
+401873141,GB,Savion Williams,,0.0,105.0,6.0,1.0
+401873141,GB,Matthew Golden,,0.0,65.0,4.0,1.0
+401873141,GB,Jonnu Smith,,0.0,35.0,5.0,0.0
+401873141,GB,Skyy Moore,,0.0,10.0,1.0,0.0
+401873141,GB,Mark Redman,,0.0,0.0,0.0,0.0
+401873141,CHI,Caleb Williams,120.0,6.0,0.0,0.0,0.0
+401873141,CHI,D'Andre Swift,,63.0,17.0,2.0,2.0
+401873141,CHI,Kyle Monangai,,54.0,9.0,2.0,0.0
+401873141,CHI,Luther Burden III,,0.0,22.0,3.0,0.0
+401873141,CHI,Colston Loveland,,0.0,22.0,3.0,0.0
+401873141,CHI,Rome Odunze,,0.0,16.0,2.0,1.0
+401873141,CHI,Sam Roush,,0.0,15.0,2.0,0.0
+401873141,CHI,Jahdae Walker,,0.0,12.0,1.0,0.0
+401873141,CHI,Kalif Raymond,,0.0,7.0,2.0,0.0
+401873140,HOU,C.J. Stroud,114.0,15.0,0.0,0.0,0.0
+401873140,HOU,Woody Marks,,68.0,11.0,2.0,0.0
+401873140,HOU,Emari Demercado,,54.0,8.0,1.0,0.0
+401873140,HOU,Nico Collins,,5.0,8.0,3.0,0.0
+401873140,HOU,Marvin Harrison Jr.,,0.0,66.0,6.0,1.0
+401873140,HOU,Foster Moreau,,0.0,16.0,1.0,1.0
+401873140,HOU,Xavier Hutchinson,,0.0,5.0,3.0,0.0
+401873140,HOU,Dalton Schultz,,0.0,0.0,0.0,0.0
+401873140,PHI,Tanner McKee,119.0,5.0,0.0,0.0,0.0
+401873140,PHI,Tank Bigsby,,69.0,-12.0,2.0,1.0
+401873140,PHI,AJ Dillon,,44.0,14.0,2.0,0.0
+401873140,PHI,Elijah Moore,,-2.0,0.0,0.0,0.0
+401873140,PHI,DeVonta Smith,,0.0,44.0,3.0,0.0
+401873140,PHI,Dallas Goedert,,0.0,39.0,3.0,0.0
+401873140,PHI,Makai Lemon,,0.0,34.0,4.0,0.0
+401873140,PHI,Eli Stowers,,0.0,0.0,0.0,0.0
