@@ -1,7 +1,31 @@
 jour,match,heure,entete,pari,cote,chances,avantage,etat,maj
-2026-12-31,NYR @ DAL,21:00,"🥅 Buts prévus : 2,9 – 3,3 · total 6,2 · gardiens Joonas Korpisalo / Casey DeSmith",Gagnant · DAL,"1,69",55%,"-6,7%",,20:42
-2026-12-31,NYR @ DAL,21:00,"🥅 Buts prévus : 2,9 – 3,3 · total 6,2 · gardiens Joonas Korpisalo / Casey DeSmith",Gagnant · NYR,"2,11",45%,"-5,6%",,20:42
-2026-12-31,NYR @ DAL,21:00,"🥅 Buts prévus : 2,9 – 3,3 · total 6,2 · gardiens Joonas Korpisalo / Casey DeSmith",Total · Plus de 6.5,"2,08",45%,"-6,3%",,20:42
-2026-12-31,NYR @ DAL,21:00,"🥅 Buts prévus : 2,9 – 3,3 · total 6,2 · gardiens Joonas Korpisalo / Casey DeSmith",Total · Moins de 6.5,"1,71",55%,"-6,0%",,20:42
-2026-12-31,NYR @ DAL,21:00,"🥅 Buts prévus : 2,9 – 3,3 · total 6,2 · gardiens Joonas Korpisalo / Casey DeSmith",Puck line · NYR +1.5,"1,40",66%,"-7,8%",,20:42
-2026-12-31,NYR @ DAL,21:00,"🥅 Buts prévus : 2,9 – 3,3 · total 6,2 · gardiens Joonas Korpisalo / Casey DeSmith",Puck line · DAL -1.5,"2,80",34%,"-4,4%",,20:42
+2027-01-01,FLA @ NSH,14:00,"🥅 Buts prévus : 3,0 – 3,2 · total 6,3 · gardiens Jacob Markstrom / Juuse Saros",Gagnant · NSH,"2,06 (estimée)",47%,"-4,2%",,02:03
+2027-01-01,FLA @ NSH,14:00,"🥅 Buts prévus : 3,0 – 3,2 · total 6,3 · gardiens Jacob Markstrom / Juuse Saros",Gagnant · FLA,"1,79 (estimée)",53%,"-4,4%",,02:03
+2027-01-01,FLA @ NSH,14:00,"🥅 Buts prévus : 3,0 – 3,2 · total 6,3 · gardiens Jacob Markstrom / Juuse Saros",Total · Plus de 6.5,"2,09 (estimée)",46%,"-4,4%",,02:03
+2027-01-01,FLA @ NSH,14:00,"🥅 Buts prévus : 3,0 – 3,2 · total 6,3 · gardiens Jacob Markstrom / Juuse Saros",Total · Moins de 6.5,"1,76 (estimée)",54%,"-4,3%",,02:03
+2027-01-01,FLA @ NSH,14:00,"🥅 Buts prévus : 3,0 – 3,2 · total 6,3 · gardiens Jacob Markstrom / Juuse Saros",Puck line · NSH +1.5,"1,43 (estimée)",67%,"-4,3%",,02:03
+2027-01-01,FLA @ NSH,14:00,"🥅 Buts prévus : 3,0 – 3,2 · total 6,3 · gardiens Jacob Markstrom / Juuse Saros",Puck line · FLA -1.5,"2,88 (estimée)",33%,"-4,3%",,02:03
+2027-01-01,BOS @ CHI,15:00,"🥅 Buts prévus : 3,6 – 2,8 · total 6,4 · gardiens Michael DiPietro / Spencer Knight",Gagnant · CHI,"2,26 (estimée)",42%,"-4,3%",,02:03
+2027-01-01,BOS @ CHI,15:00,"🥅 Buts prévus : 3,6 – 2,8 · total 6,4 · gardiens Michael DiPietro / Spencer Knight",Gagnant · BOS,"1,66 (estimée)",58%,"-4,4%",,02:03
+2027-01-01,BOS @ CHI,15:00,"🥅 Buts prévus : 3,6 – 2,8 · total 6,4 · gardiens Michael DiPietro / Spencer Knight",Total · Plus de 6.5,"2,06 (estimée)",47%,"-4,1%",,02:03
+2027-01-01,BOS @ CHI,15:00,"🥅 Buts prévus : 3,6 – 2,8 · total 6,4 · gardiens Michael DiPietro / Spencer Knight",Total · Moins de 6.5,"1,79 (estimée)",53%,"-4,1%",,02:03
+2027-01-01,BOS @ CHI,15:00,"🥅 Buts prévus : 3,6 – 2,8 · total 6,4 · gardiens Michael DiPietro / Spencer Knight",Puck line · CHI +1.5,"1,52 (estimée)",63%,"-4,3%",,02:03
+2027-01-01,BOS @ CHI,15:00,"🥅 Buts prévus : 3,6 – 2,8 · total 6,4 · gardiens Michael DiPietro / Spencer Knight",Puck line · BOS -1.5,"2,59 (estimée)",37%,"-4,5%",,02:03
+2027-01-01,NJD @ ANA,16:00,"🥅 Buts prévus : 3,9 – 3,0 · total 6,9 · gardiens Connor Hellebuyck / Laurent Brossoit",Gagnant · ANA,"2,21 (estimée)",43%,"-4,2%",,02:03
+2027-01-01,NJD @ ANA,16:00,"🥅 Buts prévus : 3,9 – 3,0 · total 6,9 · gardiens Connor Hellebuyck / Laurent Brossoit",Gagnant · NJD,"1,69 (estimée)",57%,"-4,3%",,02:03
+2027-01-01,NJD @ ANA,16:00,"🥅 Buts prévus : 3,9 – 3,0 · total 6,9 · gardiens Connor Hellebuyck / Laurent Brossoit",Total · Plus de 6.5,"1,78 (estimée)",54%,"-4,2%",,02:03
+2027-01-01,NJD @ ANA,16:00,"🥅 Buts prévus : 3,9 – 3,0 · total 6,9 · gardiens Connor Hellebuyck / Laurent Brossoit",Total · Moins de 6.5,"2,08 (estimée)",46%,"-4,2%",,02:03
+2027-01-01,NJD @ ANA,16:00,"🥅 Buts prévus : 3,9 – 3,0 · total 6,9 · gardiens Connor Hellebuyck / Laurent Brossoit",Puck line · NJD -1.5,"2,59 (estimée)",37%,"-4,1%",,02:03
+2027-01-01,NJD @ ANA,16:00,"🥅 Buts prévus : 3,9 – 3,0 · total 6,9 · gardiens Connor Hellebuyck / Laurent Brossoit",Puck line · ANA +1.5,"1,52 (estimée)",63%,"-4,4%",,02:03
+2027-01-01,PHI @ SJS,16:00,"🥅 Buts prévus : 3,3 – 3,0 · total 6,3 · gardiens Joseph Woll / Eric Comrie",Gagnant · SJS,"1,89 (estimée)",51%,"-4,3%",,02:03
+2027-01-01,PHI @ SJS,16:00,"🥅 Buts prévus : 3,3 – 3,0 · total 6,3 · gardiens Joseph Woll / Eric Comrie",Gagnant · PHI,"1,93 (estimée)",49%,"-4,4%",,02:03
+2027-01-01,PHI @ SJS,16:00,"🥅 Buts prévus : 3,3 – 3,0 · total 6,3 · gardiens Joseph Woll / Eric Comrie",Total · Plus de 6.5,"2,06 (estimée)",47%,"-4,2%",,02:03
+2027-01-01,PHI @ SJS,16:00,"🥅 Buts prévus : 3,3 – 3,0 · total 6,3 · gardiens Joseph Woll / Eric Comrie",Total · Moins de 6.5,"1,79 (estimée)",53%,"-4,4%",,02:03
+2027-01-01,PHI @ SJS,16:00,"🥅 Buts prévus : 3,3 – 3,0 · total 6,3 · gardiens Joseph Woll / Eric Comrie",Puck line · SJS -1.5,"3,04 (estimée)",31%,"-4,3%",,02:03
+2027-01-01,PHI @ SJS,16:00,"🥅 Buts prévus : 3,3 – 3,0 · total 6,3 · gardiens Joseph Woll / Eric Comrie",Puck line · PHI +1.5,"1,40 (estimée)",69%,"-4,3%",,02:03
+2027-01-01,MIN @ PIT,18:00,"🥅 Buts prévus : 3,9 – 2,6 · total 6,5 · gardiens Jesper Wallstedt / Sergei Murashov",Gagnant · PIT,"2,61 (estimée)",37%,"-4,3%",,02:03
+2027-01-01,MIN @ PIT,18:00,"🥅 Buts prévus : 3,9 – 2,6 · total 6,5 · gardiens Jesper Wallstedt / Sergei Murashov",Gagnant · MIN,"1,51 (estimée)",63%,"-4,3%",,02:03
+2027-01-01,MIN @ PIT,18:00,"🥅 Buts prévus : 3,9 – 2,6 · total 6,5 · gardiens Jesper Wallstedt / Sergei Murashov",Total · Plus de 6.5,"1,91 (estimée)",50%,"-4,2%",,02:03
+2027-01-01,MIN @ PIT,18:00,"🥅 Buts prévus : 3,9 – 2,6 · total 6,5 · gardiens Jesper Wallstedt / Sergei Murashov",Total · Moins de 6.5,"1,92 (estimée)",50%,"-4,5%",,02:03
+2027-01-01,MIN @ PIT,18:00,"🥅 Buts prévus : 3,9 – 2,6 · total 6,5 · gardiens Jesper Wallstedt / Sergei Murashov",Puck line · PIT +1.5,"1,68 (estimée)",57%,"-4,4%",,02:03
+2027-01-01,MIN @ PIT,18:00,"🥅 Buts prévus : 3,9 – 2,6 · total 6,5 · gardiens Jesper Wallstedt / Sergei Murashov",Puck line · MIN -1.5,"2,22 (estimée)",43%,"-4,3%",,02:03
