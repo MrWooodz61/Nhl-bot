@@ -43,3 +43,4 @@ jour,heure,type,match,debut,joueur,stat,sens,ligne_avant,ligne_apres,mouvement,n
 2026-12-31,20:39,mouvement,Knicks @ Suns,21:00,Oso Ighodaro,player_rebounds,moins,5.0,4.5,-0.3,3,dafabet draftkings playnow,Dejounte Murray absent,NBA,20:15,4.5,1.67,,,5.5,17:41,oui
 2027-01-01,12:15,absence,Spurs @ Wizards,17:00,Julian Champagnie,,,,,,,"Victor Wembanyama plus de 29.5 points, Dylan Harper plus de 19.5 points, Devin Vassell plus de 11.5 points","Julian Champagnie : absent (NBA, 12:15)",NBA,12:15,,,,,,,oui
 2027-01-01,12:15,absence,Spurs @ Wizards,17:00,Stephon Castle,,,,,,,"Victor Wembanyama plus de 29.5 points, Dylan Harper plus de 19.5 points, Devin Vassell plus de 11.5 points","Stephon Castle : absent (NBA, 12:15)",NBA,12:15,,,,,,,oui
+2027-01-01,12:45,mouvement,Spurs @ Wizards,17:00,Devin Vassell,player_points,plus,11.5,13.5,0.35,6,draftkings heritage miseojeu stoiximan superbetro tonybet,Stephon Castle absent,NBA,12:15,,,,,,,oui
