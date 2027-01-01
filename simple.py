@@ -20,13 +20,15 @@ MARGE = timedelta(minutes=5)            # un match qui commence dans moins de 5 
 COLS = ["date", "rang", "sport", "match", "marche", "selection", "cote", "chances", "section", "debut", "choisi_le"]
 DEPUIS = "2026-12-24"                   # début de la comparaison des sections
 ICONES = {"NBA": "🏀", "LNH": "🏒", "NFL": "🏈"}
-AUTRES, ANCIENNE, BOT = "👀 Suivis, les autres", "🕰️ Ancienne méthode", "🤖 Paris du bot"
+AUTRES, ANCIENNE, BOT, INCERTAINS = "👀 Suivis, les autres", "🕰️ Ancienne méthode", "🤖 Paris du bot", "🚑 Joueurs incertains"
 MONTRES = 5
 
 CSS = """<style>
 .sp{display:flex;justify-content:space-between;align-items:center;gap:12px;background:rgba(127,127,127,.13);border-radius:10px;padding:10px 12px;margin:0 0 7px}
 .sp small{display:block;opacity:.7;font-size:.82rem}.sp .d{text-align:right;white-space:nowrap}.sp .d b{font-size:1.1rem}
-.sp .g{color:#2ECC8F}.sp .p{color:#FF6B6E}</style>"""
+.sp .g{color:#2ECC8F}.sp .p{color:#FF6B6E}.sp .pq{font-size:.85rem;line-height:1.5;margin-top:4px}
+.sp .pq summary{cursor:pointer;opacity:.75}.sp.bloc{display:block}.sp.bloc .h{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.sp .etat{font-size:.85rem;font-weight:700;margin-top:6px}</style>"""
 
 
 def _vir(x: float, n: int = 2) -> str:
@@ -45,6 +47,9 @@ def section(r) -> str | None:
         return None
     if not s.startswith("Suivi"):
         return BOT
+    import ui
+    if str(r.get("note") or "") == ui.NOTE_INCERTAIN:
+        return INCERTAINS               # 1er janv. : groupe à part, pour ne pas mêler la fiche des « autres »
     return ANCIENNE if str(r.get("methode") or "") == "ancienne" else AUTRES
 
 
@@ -177,6 +182,48 @@ def _ligne(gauche: str, sous: str, droite: str, sous_d: str, coul: str = "") -> 
             f"<small>{e(sous_d)}</small></div></div>")
 
 
+def _carte(gauche: str, sous: str, droite: str, sous_d: str, pourquoi: list[str], ouvert: bool = False, etat: str = "", coul: str = "") -> str:
+    """Une carte avec ses raisons : visibles (ouvert) ou derrière « Pourquoi ? »."""
+    e = lambda x: html.escape(str(x))
+    corps = "".join(f"<div>{e(x)}</div>" for x in pourquoi)
+    if corps:
+        corps = f'<div class="pq">{corps}</div>' if ouvert else f'<details class="pq"><summary>Pourquoi ?</summary>{corps}</details>'
+    return (f'<div class="sp bloc"><div class="h"><div><b>{e(gauche)}</b><small>{e(sous)}</small></div><div class="d"><b>{e(droite)}</b>'
+            f"<small>{e(sous_d)}</small></div></div>{corps}" + (f'<div class="etat {coul}">{e(etat)}</div>' if etat else "") + "</div>")
+
+
+def _pourquoi(pq: dict, r: dict, p: float, c: float) -> list[str]:
+    import raisons
+    try:
+        return raisons.phrases(pq.get((str(r["date"])[:10], str(r["match"]), str(r["selection"])), {}), p, c, selection=str(r["selection"]))
+    except Exception as err:
+        print(f"[raisons] {type(err).__name__} : {err}", flush=True)
+        return []
+
+
+def cartes_bot(bk: pd.DataFrame, pq: dict) -> None:
+    """Basket : les paris du bot pas encore réglés, puis ceux qui attendent parce que le joueur est incertain."""
+    import ui
+    l, pris, d = [], set(), bk.to_dict("records") if bk is not None and len(bk) else []
+    for etat, coul, garder in (("✅ Pari fictif placé", "g", lambda r: str(r.get("statut")) == "En attente"),
+                               ("⏳ Joueur incertain : pas de pari pour l'instant", "", lambda r: str(r.get("statut")) == "Suivi" and section(r) == INCERTAINS)):
+        k = []
+        for r in d:
+            c, p = ui._decimale(r.get("cote")), _nombre(r.get("p_bot"))
+            if not garder(r) or not c or not p or (str(r["match"]), str(r["selection"])) in pris or ("modele" in r and str(r["modele"]) != ui.MODELE):
+                continue
+            pris.add((str(r["match"]), str(r["selection"])))
+            maj = str(pq.get((str(r["date"])[:10], str(r["match"]), str(r["selection"])), {}).get("statut_maj") or "")
+            fin = ("🚑 Absent : remboursé s'il ne joue pas", "p") if maj.startswith("absent") and str(r["statut"]) == "En attente" else (etat, coul)
+            k.append((-p, _carte(ui.texte_pari(r.get("marche", ""), r["selection"]), f"{r['match']} · {p:.0%} de chances", _vir(c),
+                                 f"min. {_vir(cote_minimale(p, c))}", _pourquoi(pq, r, p, c), True, *fin)))
+        l += [x for _, x in sorted(k)]
+    if l:
+        _montrer(l)
+    else:
+        st.caption("Aucun pari à venir pour l'instant. Le bot choisit vers 14 h.")
+
+
 def _montrer(lignes: list[str]) -> None:
     st.markdown(CSS + "".join(lignes), unsafe_allow_html=True)
 
@@ -204,9 +251,12 @@ def page_top3(gh_lire, jour: str) -> None:
         d = t[t["date"].astype(str) == jour].sort_values("rang") if len(t) else t
         if len(d):
             sym = {"Gagné": "✅ ", "Perdu": "❌ ", "Remboursé": "↩️ ", "Annulé": "↩️ "}
-            _montrer([_ligne(f"{sym.get(r['res'], '')}{ICONES.get(r['sport'], '')} {ui.texte_pari(r['marche'], r['selection'])}",
+            import raisons
+            pq = raisons.index(gh_lire(raisons.FICHIER)[0])
+            _montrer([_carte(f"{sym.get(r['res'], '')}{ICONES.get(r['sport'], '')} {ui.texte_pari(r['marche'], r['selection'])}",
                              f"{r['match']} · {pd.Timestamp(r['debut']).tz_convert('America/Toronto'):%H h %M} · {float(r['chances']):.0%} de chances",
-                             _vir(float(r["cote"])), f"min. {_vir(cote_minimale(float(r['chances']), float(r['cote'])))}") for _, r in d.iterrows()])
+                             _vir(float(r["cote"])), f"min. {_vir(cote_minimale(float(r['chances']), float(r['cote'])))}",
+                             _pourquoi(pq, r, float(r["chances"]), float(r["cote"])) if r["sport"] == "NBA" else []) for _, r in d.iterrows()])
         elif len(top) and (top["date"].astype(str) == jour).any():
             st.caption("Aucun pick ne passe la règle aujourd'hui pour l'instant. Les prochains passages du robot peuvent encore en ajouter.")
         else:
@@ -217,7 +267,7 @@ def page_top3(gh_lire, jour: str) -> None:
         print(f"[top 3] affichage {type(err).__name__} : {err}", flush=True)
 
 
-def cartes_suivis(bk: pd.DataFrame, sport: str) -> None:
+def cartes_suivis(bk: pd.DataFrame, sport: str, pq: dict | None = None) -> None:
     """Sous les paris du bot : « Suivis, les autres », puis « Ancienne méthode » au basket seulement. Du plus probable au moins probable."""
     import ui
     att = [r for r in (bk.to_dict("records") if bk is not None and len(bk) else []) if str(r.get("statut")) == "Suivi"]
@@ -227,8 +277,8 @@ def cartes_suivis(bk: pd.DataFrame, sport: str) -> None:
         for r in att:
             c, p = ui._decimale(r.get("cote")), _nombre(r.get("p_bot"))
             if section(r) == sec and c and p:
-                l.append((p, _ligne(ui.texte_pari(r.get("marche", ""), r["selection"]), f"{r['match']} · {p:.0%} de chances", _vir(c),
-                                    f"min. {_vir(cote_minimale(p, c))}")))
+                l.append((p, _carte(ui.texte_pari(r.get("marche", ""), r["selection"]), f"{r['match']} · {p:.0%} de chances", _vir(c),
+                                    f"min. {_vir(cote_minimale(p, c))}", _pourquoi(pq or {}, r, p, c) if sport == "NBA" else [])))
         l.sort(key=lambda x: -x[0])
         st.markdown(f"#### {sec} ({len(l)})")
         if not l:

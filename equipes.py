@@ -284,6 +284,13 @@ def blessures(sp: str, _get_json) -> pd.DataFrame:
     return pd.DataFrame(lignes)
 
 
+@st.cache_data(ttl=10 * 60, show_spinner=False)
+def rapport_officiel(moment: str) -> tuple[str, str]:
+    """(texte, heure) du rapport de blessures officiel de la NBA. Vide si le PDF ne répond pas. Gratuit, sans clé."""
+    import raisons
+    return raisons.telecharger(datetime.now(TZ))
+
+
 @st.cache_data(ttl=15 * 60, show_spinner=False)
 def evenements_propline(cle: str, sp: str, _get_json) -> list[dict]:
     evts = _get_json(f"{propline(sp)}/events", {"apiKey": cle}) or []
@@ -457,6 +464,7 @@ def page(cle: str, get_json, gh_lire, gh_ecrire, secret, sp: str = "NFL"):
         nom_vers_abbr[norm(m["nom_vis"])] = m["vis"]
     if not bl.empty:
         bl["equipe"] = bl["equipe_nom"].map(lambda n: nom_vers_abbr.get(norm(n)))
+    ch_pin = {}
 
     def info_qb(eq):
         """(joueur(s) clé(s), statuts, pénalité en points)"""
@@ -585,6 +593,23 @@ def page(cle: str, get_json, gh_lire, gh_ecrire, secret, sp: str = "NFL"):
                                   "Cote mon site": c_site,
                                   "note_qb": note_qb, "type": "équipe", "joueur": None, "stat": None})
 
+    # 1er janv. (demande de Jérémy) : basket, le rapport officiel de la NBA s'ajoute à ESPN. Absent = pas de pari ; incertain = pas de
+    # pari tant que ce n'est pas clair (suivi à part). Une erreur ici ne change rien : on garde ESPN, comme avant.
+    incertains, _statuts, _prof, _rapport = set(), {}, {}, ""
+    import raisons
+    import simple
+    if sp == "NBA" and not a_venir.empty:
+        try:
+            _prof = raisons.profils(gh_lire("cache_joueurs_nba.csv")[0], saison)
+            _noms_eq = {**dict(zip(a_venir["dom"], a_venir["nom_dom"])), **dict(zip(a_venir["vis"], a_venir["nom_vis"]))}
+            _texte, _rapport = rapport_officiel(f"{datetime.now(TZ):%Y-%m-%d %H} {datetime.now(TZ).minute // 10}")
+            _statuts = raisons.statuts(bl, _texte, _rapport, [p["nom"] for p in _prof.values()], _noms_eq,
+                                       {k: p["equipe"] for k, p in _prof.items()}, aujourdhui)
+            incertains = {k for k, s in _statuts.items() if s["statut"] == "incertain"}
+        except Exception as err:
+            print(f"[raisons] {type(err).__name__} : {err}", flush=True)
+            incertains, _statuts = set(), {}
+
     def calculer(candidats):
         cand = ui.sur_mon_site(pd.DataFrame(candidats), mon_site)
         top = pd.DataFrame()
@@ -618,7 +643,8 @@ def page(cle: str, get_json, gh_lire, gh_ecrire, secret, sp: str = "NFL"):
             cand.loc[sans_juge, "Note"] = [("pas de mise : Pinnacle n'a pas cette ligne, ou ce n'est pas le bon moment (de 7 h à 1 h avant le match)"
                                             if sp == "NFL" else "pas de mise : Pinnacle n'a pas cette ligne, ou il est trop tard (le bot mise vers 14 h)") + (" · " + n if n else "")
                                            for n in cand.loc[sans_juge, "Note"]]
-            cand["_exclu"] = attente | nouv | sans_juge
+            inc = (cand["type"] == "prop") & cand["joueur"].map(lambda j: raisons.cle(j) in incertains) if incertains else pd.Series(False, index=cand.index)
+            cand["_exclu"] = attente | nouv | sans_juge | inc
             passe = ((cand["Cote"] >= COTE_MIN_US) & (cand["Cote"] <= COTE_MAX_US) & (cand["Edge"] >= cand["edge_min"])
                      & (cand["Edge"] <= EDGE_SUSPECT) & ~attente & ~sans_juge)   # « trop beau » = probablement une erreur
             if "p_ancien" in cand:             # ce que l'ancienne méthode aurait misé : suivi à part, pour comparer
@@ -626,8 +652,9 @@ def page(cle: str, get_json, gh_lire, gh_ecrire, secret, sp: str = "NFL"):
                 cand["_ancienne_bon"] = ((cand["type"] == "prop") & (cand["Cote"] >= COTE_MIN_US) & (cand["Cote"] <= COTE_MAX_US)
                                          & (cand["_edge_ancien"] >= cand["edge_min"]) & (cand["_edge_ancien"] <= EDGE_SUSPECT)
                                          & ~attente & ~nouv)
-            cand["_nouvelle_bon"] = passe & nouv
-            ok = cand[passe & ~nouv]
+            cand["_nouvelle_bon"] = passe & nouv & ~inc
+            cand["_incertain_bon"] = passe & inc
+            ok = cand[passe & ~nouv & ~inc]
             # 25 déc. : les paris de match sont suivis, jamais misés ; sans mise, pas besoin d'attendre le rapport de blessures
             ok = ui.separer_matchs(cand, ok, cand[(cand["Cote"] >= COTE_MIN_US) & (cand["Cote"] <= COTE_MAX_US) & (cand["Edge"] >= cand["edge_min"])
                                                   & (cand["Edge"] <= EDGE_SUSPECT) & ~_vieille])
@@ -669,6 +696,8 @@ def page(cle: str, get_json, gh_lire, gh_ecrire, secret, sp: str = "NFL"):
         absents = set()
         if not bl.empty:
             absents = {nbp.norm(j) for j, stt in zip(bl["joueur"], bl["statut"]) if str(stt).lower() in STATUTS_ABSENT}
+        if _rapport and _statuts:       # rapport officiel lu : il passe avant ESPN
+            absents = {nbp.norm(s["nom"]) for s in _statuts.values() if s["statut"] == "absent"}
         quand_de = {f"{m['vis']} @ {m['dom']}": (m["debut"].strftime("%a %d %H:%M"), m["date_espn"])
                     for _, m in a_venir.iterrows()}
         tri_de = {f"{m['vis']} @ {m['dom']}": m["debut"].isoformat() for _, m in a_venir.iterrows()}
@@ -780,9 +809,12 @@ def page(cle: str, get_json, gh_lire, gh_ecrire, secret, sp: str = "NFL"):
 
     with t_top:
         st.markdown("#### 🤖 Paris du bot")
-        ui.bandeau((f"Matchs des {cfg['jours']} prochains jours." if cfg['jours'] else "Matchs d'aujourd'hui.") + f" Vert ✅ = joue-le · Rouge ❌ = passe ton tour. "
+        ui.bandeau("Chaque pari avec ses raisons. Cote sous le minimum : on passe. Joueur incertain : le bot attend." if sp == "NBA" else (f"Matchs des {cfg['jours']} prochains jours." if cfg['jours'] else "Matchs d'aujourd'hui.") + f" Vert ✅ = joue-le · Rouge ❌ = passe ton tour. "
                    f"Vérifie que les {cfg['cle_txt']}s jouent avant de miser.")
-        if cand.empty:
+        zone_bot = st.container()          # basket : cartes avec les raisons, dessinées après la bankroll
+        if sp == "NBA":
+            pass
+        elif cand.empty:
             ui.cartes_differees(pd.DataFrame(), mon_site, "Quand", ico)   # paris déjà pris par le robot
             ui.vide("Pas encore de cotes", "PropLine n'a pas de cotes pour les prochains matchs.")
             with st.expander("Diagnostic des cotes"):
@@ -861,11 +893,13 @@ def page(cle: str, get_json, gh_lire, gh_ecrire, secret, sp: str = "NFL"):
             _nouv = (cand[cand["_nouvelle_bon"]].sort_values("Edge", ascending=False).drop_duplicates("joueur")
                      if "_nouvelle_bon" in cand else pd.DataFrame())
             _anc = anciens_picks(cand, top)          # 24 déc. : l'ancienne méthode des props continue, en suivi seulement
+            _inc = (cand[cand["_incertain_bon"]].sort_values("Edge", ascending=False).drop_duplicates("joueur")
+                    if "_incertain_bon" in cand else pd.DataFrame())          # 1er janv. : joueurs incertains, en suivi seulement
             _mat = ui.matchs_suivis(cand)            # 25 déc. : paris de match, en suivi seulement
             _juges = cand[~cand["_sans_juge"]] if "_sans_juge" in cand else cand
-            bk, _ch = ui.ajouter_suivis(bk, _lignes(ui.paris_proches(_juges, pd.concat([top, _aur, _nouv, _anc, _mat]), EDGE_SUSPECT)),
+            bk, _ch = ui.ajouter_suivis(bk, _lignes(ui.paris_proches(_juges, pd.concat([top, _aur, _nouv, _anc, _mat, _inc]), EDGE_SUSPECT)),
                                         _modif, auraient=_lignes(_aur), nouvelles=_lignes(_nouv), anciennes=_lignes(_anc),
-                                        matchs=_lignes(_mat))
+                                        matchs=_lignes(_mat), incertains=_lignes(_inc))
             change = change or _ch
             # 22 déc. : chances du marché avant le match (CLV). Une ligne que seul Pinnacle a n'est pas relue plus tard : pas de CLV
             _suivies = cand[cand["sans_marche"].ne(True)] if "sans_marche" in cand else cand
@@ -889,6 +923,17 @@ def page(cle: str, get_json, gh_lire, gh_ecrire, secret, sp: str = "NFL"):
             st.warning("Bankroll non sauvegardée : ajoute GITHUB_TOKEN et GITHUB_REPO dans les Secrets.")
         elif change:
             gh_ecrire(FICHIER_BANKROLL, bk, sha)
+        _pq = {}
+        if sp == "NBA":
+            try:
+                _pin_de = {(m_, raisons.cle(props_lues.get("connus", {}).get(j_, j_)), s_, float(l_)): p_ for (m_, s_, j_, l_), p_ in ch_pin.items()}
+                _tab = raisons.tableau(bk, aujourdhui, _prof, _statuts, _pin_de, datetime.now(TZ))
+                raisons.noter(gh_lire, gh_ecrire, _tab)
+                _pq = raisons.index(gh_lire(raisons.FICHIER)[0], _tab)
+            except Exception as err:
+                print(f"[raisons] affichage {type(err).__name__} : {err}", flush=True)
+            with zone_bot:
+                simple.cartes_bot(bk, _pq)
         ui.afficher_cartes_differees(bk, cand)
         bk = ui.depuis_v2(bk)      # nouveau départ à 1000 $ : seulement le modèle corrigé (le fichier garde tout)
 
@@ -916,8 +961,7 @@ def page(cle: str, get_json, gh_lire, gh_ecrire, secret, sp: str = "NFL"):
     with t_res:
         ui.page_resultats(ui.sans_suivis(bk), ico, secret("GITHUB_TOKEN") is not None, BANKROLL_DEPART)
     with z_suivis:
-        import simple
-        simple.cartes_suivis(bk, sp)
+        simple.cartes_suivis(bk, sp, _pq)
     with t_suivis:
         ui.page_suivis(bk, ico)
 
