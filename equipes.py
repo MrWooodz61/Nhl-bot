@@ -765,18 +765,21 @@ def page(cle: str, get_json, gh_lire, gh_ecrire, secret, sp: str = "NFL"):
     cand, top = calculer(candidats)
     apercu.empty()
 
-    noms_onglets = ["Top picks", "Résultats", "👀 Suivis", "📋 Matchs", "Bankroll", "Blessés", "Forces"] + (["Props"] if avec_props else [])
-    if avec_props:                     # 24 déc. : onglet « 🎯 Bonnes chances », juste après Top picks
-        noms_onglets.insert(1, "🎯 Bonnes chances")
-    onglets = list(st.tabs(noms_onglets))
-    t_bonnes = onglets.pop(1) if avec_props else None
-    t_top, t_res, t_suivis, t_matchs, t_bank, t_bless, t_forces = onglets[:7]
+    # 1er janv. : quatre onglets. Tout le reste est dans « Plus » et continue de rouler (le robot note la même chose qu'avant).
+    _t_paris, t_res, t_bless, _t_plus = st.tabs(["Paris", "Résultats", "Blessés", "Plus"])
+    with _t_paris:
+        t_top, z_suivis = st.container(), st.container()
+    with _t_plus:
+        onglets = list(st.tabs(["📋 Matchs", "Bankroll", "👀 Tous les suivis", "Forces"] + (["🎯 Bonnes chances", "Props"] if avec_props else [])))
+    t_matchs, t_bank, t_suivis, t_forces = onglets[:4]
+    t_bonnes = onglets[4] if avec_props else None
     cols = ["Quand", "Match", "Marché", "Sélection", "Cote", "Book", "Cote mon site", "Jouable",
             "p_marche", "p_bot", "Edge", "Cote min.", "Note"]
     fmt = {"Marché %": "{:.1%}", "Bot %": "{:.1%}", "Edge": "{:+.1%}"}
     ren = {"p_marche": "Marché %", "p_bot": "Bot %", "Cote mon site": f"Cote {mon_site or 'mon site'}"}
 
     with t_top:
+        st.markdown("#### 🤖 Paris du bot")
         ui.bandeau((f"Matchs des {cfg['jours']} prochains jours." if cfg['jours'] else "Matchs d'aujourd'hui.") + f" Vert ✅ = joue-le · Rouge ❌ = passe ton tour. "
                    f"Vérifie que les {cfg['cle_txt']}s jouent avant de miser.")
         if cand.empty:
@@ -790,10 +793,7 @@ def page(cle: str, get_json, gh_lire, gh_ecrire, secret, sp: str = "NFL"):
                     st.write(pd.DataFrame(evts[:15]))
         elif top.empty:
             ui.cartes_differees(top, mon_site, "Quand", ico)   # tes picks encore en jeu, s'il y en a
-            ui.vide("Le marché est juste", "Aucun pari ne passe les règles. Les plus proches :")
-            st.write("")
-            ui.cartes(cand[(cand["Edge"] <= EDGE_SUSPECT) & ~cand["_sans_juge"]].sort_values("Edge", ascending=False).head(3),
-                      mon_site, "Quand", ico, attenue=True)
+            ui.vide("Aucun nouveau pari", "Aucun pari ne passe les règles en ce moment.")
         else:
             ui.cartes_differees(top, mon_site, "Quand", ico)
             st.caption(f"Vérifie que les {cfg['cle_txt']}s jouent avant de miser.")
@@ -915,6 +915,9 @@ def page(cle: str, get_json, gh_lire, gh_ecrire, secret, sp: str = "NFL"):
 
     with t_res:
         ui.page_resultats(ui.sans_suivis(bk), ico, secret("GITHUB_TOKEN") is not None, BANKROLL_DEPART)
+    with z_suivis:
+        import simple
+        simple.cartes_suivis(bk, sp)
     with t_suivis:
         ui.page_suivis(bk, ico)
 
@@ -957,7 +960,7 @@ def page(cle: str, get_json, gh_lire, gh_ecrire, secret, sp: str = "NFL"):
                    f"{len(saison)} matchs cette saison.")
 
     if avec_props:
-        with onglets[7]:
+        with onglets[5]:
             props = cand[cand["type"] == "prop"] if not cand.empty else pd.DataFrame()
             if props.empty:
                 st.info("Pas encore de cotes de props pour les prochains matchs.")
