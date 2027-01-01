@@ -32,7 +32,7 @@ def _recharger_modules_modifies() -> None:
     import sys
     base = None
     for nom in ("parallele", "memoire", "fiches", "formes", "ui", "distributions", "saison_joueurs", "moneypuck", "oddspapi", "dfo", "an_lnh",
-                "compare_props", "nhl_props", "nba_props", "nfl_props", "juge", "bonnes", "equipes", "ufc"):
+                "compare_props", "nhl_props", "nba_props", "nfl_props", "juge", "bonnes", "simple", "equipes", "ufc"):
         mod = sys.modules.get(nom)
         if mod is None or not getattr(mod, "__file__", None):
             continue
@@ -834,10 +834,12 @@ if not _gh_ok:
     st.error("🔴 **L'app ne peut pas sauvegarder dans ton GitHub.** C'est pour ça que tes résultats disparaissent "
              f"et que tout se recharge au complet à chaque fois.\n\n**Problème :** {_gh_msg}")
 
-SPORTS_MENU = ["🏒 LNH", "🏈 NFL", "🏀 NBA", "🥊 UFC", "📊 Bilan"]
+SPORTS_MENU = ["🏀 NBA", "🏒 LNH", "🏈 NFL", "📊 Bilan"]
 # ?sport=NFL dans l'adresse : ouvre directement ce sport (sert au robot qui passe chaque heure)
 _sp_url = str(st.query_params.get("sport", "")).upper()
-_defaut = next((x for x in SPORTS_MENU if _sp_url and _sp_url in x.upper()), "🏒 LNH")
+if _sp_url == "UFC":                     # 1er janv. : caché du menu, mais le robot l'ouvre encore (et le bouton dans le Bilan)
+    SPORTS_MENU.insert(3, "🥊 UFC")
+_defaut = next((x for x in SPORTS_MENU if _sp_url and _sp_url in x.upper()), "🏀 NBA")
 try:
     sport = st.segmented_control("Sport", SPORTS_MENU, default=_defaut, label_visibility="collapsed") or _defaut
 except AttributeError:   # vieille version de Streamlit
@@ -845,13 +847,16 @@ except AttributeError:   # vieille version de Streamlit
 st.session_state["choisir_mon_site"] = choisir_mon_site
 st.session_state["jouable"] = jouable
 ui.etape("menu")
+import simple  # noqa: E402
+if sport != "📊 Bilan":
+    simple.page_top3(gh_lire, aujourdhui.isoformat())
 if sport == "📊 Bilan":
     # Bilan des 4 sports ensemble : misé, profit, ROI, réussite
     fichiers = {"🏒 LNH": "bankroll_lnh.csv", "🏈 NFL": "bankroll_nfl.csv",
                 "🏀 NBA": "bankroll_nba.csv", "🥊 UFC": "bankroll_ufc.csv"}
     # 21 déc. : phrase d'accueil pour quelqu'un qui découvre l'app ; le choix « archives » descend dans les détails
     ui.bandeau("💡 Argent fictif. Le bot commence à 1 000 $ par sport (depuis le 21 déc.) et mise seulement quand il "
-               "voit un avantage avec une vraie cote bet365. Ici : ce qu'il reste dans chaque bankroll, puis chaque pari en dollars.")
+               "voit un avantage avec une vraie cote bet365.")
     _VUES = ["Depuis le nouveau départ (21 déc.)", "Archives : tout l'historique"]
     _vue = st.session_state.get("bilan_vue", _VUES[0])
     _seul_v2 = str(_vue).startswith("Depuis")
@@ -878,6 +883,20 @@ if sport == "📊 Bilan":
                        "Profit": f"{gain_:+.2f} $".replace(".", ","),
                        "ROI": f"{gain_ / mise_:+.1%}" if mise_ else "—",
                        "CLV": (lambda c: f"{c[0]:+.1%} ({c[1]}/{c[2]})" if c[2] else "—")(ui.clv(fini_))})
+    try:                            # 1er janv. : le Bilan court en haut, tout le reste dans « Détails avancés »
+        _sol = pd.concat(morceaux, ignore_index=True) if morceaux else pd.DataFrame()
+        if not _seul_v2:            # la bankroll compte toujours depuis le 21 déc., même quand les archives sont ouvertes
+            _sol = pd.concat([ui.depuis_v2(gh_lire(f)[0]).assign(sport=n) for n, f in fichiers.items()], ignore_index=True)
+        simple.page_bilan(gh_lire, BANKROLL_DEPART, {s_: v_ for s_, v_, _ in ui.bankrolls(
+            ui.tableau_dollars(_sol, aujourdhui.isoformat())[0], ["🏀 NBA", "🏒 LNH", "🏈 NFL"], BANKROLL_DEPART)})
+    except Exception as err:
+        print(f"[bilan court] {type(err).__name__} : {err}", flush=True)
+        st.warning("Le bilan court a rencontré une erreur. Les détails sont plus bas.")
+    _avance = st.expander("📈 Détails avancés (paris en dollars, méthodes, types, historique, UFC)", expanded=False)
+    _avance.__enter__()
+    if st.button("🥊 Ouvrir la page UFC"):
+        st.query_params["sport"] = "UFC"
+        st.rerun()
     ui.paris_en_dollars(pd.concat(morceaux, ignore_index=True) if morceaux else pd.DataFrame(),
                         aujourdhui.isoformat(), bankroll_depart=BANKROLL_DEPART if _seul_v2 else None,
                         sports=list(fichiers))
@@ -904,8 +923,6 @@ if sport == "📊 Bilan":
     except Exception as err:
         print(f"[methodes] {type(err).__name__} : {err}", flush=True)
     ui.afficher_analyses(gh_lire, aujourdhui.isoformat())
-    _avance = st.expander("📈 Détails avancés (par sport, par type, suivis, historique)", expanded=False)
-    _avance.__enter__()
     st.radio("Quels paris?", _VUES, horizontal=True, key="bilan_vue")
     if _seul_v2:
         st.caption("Depuis le nouveau départ à 1000 $ le 21 décembre : tous les paris qui passent les filtres (max 2 par "
@@ -979,6 +996,8 @@ if sport != "🏒 LNH":
         else:
             import equipes
             equipes.page(cle, get_json, gh_lire, gh_ecrire, secret, sp=sport.split()[-1])
+            if sport == "🏀 NBA":
+                simple.noter(gh_lire, gh_ecrire, get_json, NHL, datetime.now(TZ), "NBA")
     except Exception as err:   # affiche l'erreur au lieu de planter en silence
         st.error(f"La page {sport} a rencontré une erreur. Fais une capture et envoie-la à Claude.")
         st.exception(err)
@@ -1438,8 +1457,13 @@ if not cand.empty:
     top = ok.sort_values("Edge", ascending=False).drop_duplicates("joueur").head(NB_PICKS)
     top = ui.appliquer_pause(top, "LNH")
 
-tab_top, tab_bonnes, tab_matchs, tab_resultats, tab_suivis, tab_paris, tab_bankroll, tab_gardiens, tab_blesses, tab_props, tab_journal = st.tabs(
-    ["Top picks", "🎯 Bonnes chances", "📋 Matchs", "Résultats", "👀 Suivis", "Paris", "Bankroll", "Gardiens", "Blessés", "Props", "Journal"])
+# 1er janv. : quatre onglets. Tout le reste est dans « Plus » et continue de rouler (le robot note la même chose qu'avant).
+_t_paris, tab_resultats, tab_blesses, _t_plus = st.tabs(["Paris", "Résultats", "Blessés", "Plus"])
+with _t_paris:
+    tab_top, _z_suivis = st.container(), st.container()
+with _t_plus:
+    tab_gardiens, tab_matchs, tab_bankroll, tab_suivis, tab_bonnes, tab_paris, tab_props, tab_journal = st.tabs(
+        ["🥅 Gardiens", "📋 Matchs", "Bankroll", "👀 Tous les suivis", "🎯 Bonnes chances", "Cotes des matchs", "Props", "Journal"])
 
 with tab_matchs:
     _ent = {}
@@ -1454,6 +1478,7 @@ COLS_TOP = ["Heure", "Match", "Marché", "Sélection", "Cote", "Book", "Cote mon
 FMT_TOP = {"p_marche": "{:.1%}", "p_bot": "{:.1%}", "Edge": "{:+.1%}"}
 
 with tab_top:
+    st.markdown("#### 🤖 Paris du bot")
     ui.bandeau("Le bot montre seulement les paris où il voit un avantage. "
                "Vert ✅ = joue-le · Rouge ❌ = passe ton tour. Vérifie les gardiens avant de miser.")
     if cand.empty:
@@ -1461,10 +1486,7 @@ with tab_top:
         ui.vide("Aucun pari disponible", "Pas de cotes, ou les matchs ont commencé.")
     elif top.empty:
         ui.cartes_differees(top, mon_site, "Heure", "🏒")   # tes picks encore en jeu, s'il y en a
-        ui.vide("Le marché est juste aujourd'hui", "Aucun pari ne passe les règles. Les plus proches :")
-        st.write("")
-        _vus = cand[~cand["_sans_juge"]] if "_sans_juge" in cand else cand
-        ui.cartes(_vus[_vus["Edge"] <= EDGE_SUSPECT].sort_values("Edge", ascending=False).head(3), mon_site, "Heure", "🏒", attenue=True)
+        ui.vide("Aucun nouveau pari", "Aucun pari ne passe les règles en ce moment.")
     else:
         ui.cartes_differees(top, mon_site, "Heure", "🏒")
         st.caption("Cote min. = la pire cote acceptable. Vérifie que les gardiens sont confirmés avant de miser.")
@@ -1588,6 +1610,8 @@ with tab_paris:
 with tab_resultats:
     ui.page_resultats(ui.sans_suivis(bk), "🏒", secret("GITHUB_TOKEN") is not None, BANKROLL_DEPART)
 
+with _z_suivis:
+    simple.cartes_suivis(bk, "LNH")
 with tab_suivis:
     ui.page_suivis(bk, "🏒")
 
@@ -1684,4 +1708,5 @@ with tab_journal:
                 st.warning("Le marché seul fait mieux : ton modèle n'ajoute rien par-dessus les cotes pour l'instant.")
         st.download_button("Télécharger le journal (CSV)", journal.to_csv(index=False), "journal_paris_lnh.csv")
 
+simple.noter(gh_lire, gh_ecrire, get_json, NHL, datetime.now(TZ), "LNH")      # complète le Top 3 s'il en manque
 ui.etape(None)
