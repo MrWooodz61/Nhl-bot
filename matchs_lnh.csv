@@ -1,19 +1,13 @@
 jour,match,heure,entete,pari,cote,chances,avantage,etat,maj
-2026-12-31,COL @ UTA,18:00,"🥅 Buts prévus : 3,6 – 3,0 · total 6,6 · gardiens Ilya Nabokov / Karel Vejmelka",Gagnant · UTA,"2,10 (estimée)",46%,"-4,2%",,17:41
-2026-12-31,COL @ UTA,18:00,"🥅 Buts prévus : 3,6 – 3,0 · total 6,6 · gardiens Ilya Nabokov / Karel Vejmelka",Gagnant · COL,"1,76 (estimée)",54%,"-4,4%",,17:41
-2026-12-31,COL @ UTA,18:00,"🥅 Buts prévus : 3,6 – 3,0 · total 6,6 · gardiens Ilya Nabokov / Karel Vejmelka",Total · Plus de 6.5,"1,86 (estimée)",51%,"-4,3%",,17:41
-2026-12-31,COL @ UTA,18:00,"🥅 Buts prévus : 3,6 – 3,0 · total 6,6 · gardiens Ilya Nabokov / Karel Vejmelka",Total · Moins de 6.5,"1,97 (estimée)",49%,"-4,2%",,17:41
-2026-12-31,COL @ UTA,18:00,"🥅 Buts prévus : 3,6 – 3,0 · total 6,6 · gardiens Ilya Nabokov / Karel Vejmelka",Puck line · UTA +1.5,"1,45 (estimée)",66%,"-4,3%",,17:41
-2026-12-31,COL @ UTA,18:00,"🥅 Buts prévus : 3,6 – 3,0 · total 6,6 · gardiens Ilya Nabokov / Karel Vejmelka",Puck line · COL -1.5,"2,81 (estimée)",34%,"-4,4%",,17:41
-2026-12-31,WPG @ CGY,20:00,"🥅 Buts prévus : 3,5 – 3,0 · total 6,5 · gardiens Stuart Skinner / Dustin Wolf",Gagnant · CGY,"2,14 (estimée)",45%,"-4,2%",,17:41
-2026-12-31,WPG @ CGY,20:00,"🥅 Buts prévus : 3,5 – 3,0 · total 6,5 · gardiens Stuart Skinner / Dustin Wolf",Gagnant · WPG,"1,74 (estimée)",55%,"-4,2%",,17:41
-2026-12-31,WPG @ CGY,20:00,"🥅 Buts prévus : 3,5 – 3,0 · total 6,5 · gardiens Stuart Skinner / Dustin Wolf",Total · Plus de 6.5,"2,04 (estimée)",47%,"-4,5%",,17:41
-2026-12-31,WPG @ CGY,20:00,"🥅 Buts prévus : 3,5 – 3,0 · total 6,5 · gardiens Stuart Skinner / Dustin Wolf",Total · Moins de 6.5,"1,80 (estimée)",53%,"-4,2%",,17:41
-2026-12-31,WPG @ CGY,20:00,"🥅 Buts prévus : 3,5 – 3,0 · total 6,5 · gardiens Stuart Skinner / Dustin Wolf",Puck line · WPG -1.5,"2,78 (estimée)",34%,"-4,3%",,17:41
-2026-12-31,WPG @ CGY,20:00,"🥅 Buts prévus : 3,5 – 3,0 · total 6,5 · gardiens Stuart Skinner / Dustin Wolf",Puck line · CGY +1.5,"1,46 (estimée)",66%,"-4,3%",,17:41
-2026-12-31,NYR @ DAL,21:00,"🥅 Buts prévus : 2,9 – 3,3 · total 6,2 · gardiens Joonas Korpisalo / Casey DeSmith",Gagnant · DAL,"1,74 (estimée)",55%,"-4,4%",,17:41
-2026-12-31,NYR @ DAL,21:00,"🥅 Buts prévus : 2,9 – 3,3 · total 6,2 · gardiens Joonas Korpisalo / Casey DeSmith",Gagnant · NYR,"2,13 (estimée)",45%,"-4,3%",,17:41
-2026-12-31,NYR @ DAL,21:00,"🥅 Buts prévus : 2,9 – 3,3 · total 6,2 · gardiens Joonas Korpisalo / Casey DeSmith",Total · Plus de 6.5,"2,15 (estimée)",44%,"-4,4%",,17:41
-2026-12-31,NYR @ DAL,21:00,"🥅 Buts prévus : 2,9 – 3,3 · total 6,2 · gardiens Joonas Korpisalo / Casey DeSmith",Total · Moins de 6.5,"1,72 (estimée)",56%,"-4,2%",,17:41
-2026-12-31,NYR @ DAL,21:00,"🥅 Buts prévus : 2,9 – 3,3 · total 6,2 · gardiens Joonas Korpisalo / Casey DeSmith",Puck line · NYR +1.5,"1,46 (estimée)",66%,"-4,3%",,17:41
-2026-12-31,NYR @ DAL,21:00,"🥅 Buts prévus : 2,9 – 3,3 · total 6,2 · gardiens Joonas Korpisalo / Casey DeSmith",Puck line · DAL -1.5,"2,78 (estimée)",34%,"-4,3%",,17:41
+2026-12-31,WPG @ CGY,20:00,"🥅 Buts prévus : 3,5 – 3,0 · total 6,5 · gardiens Stuart Skinner / Dustin Wolf",Gagnant · CGY,"2,09",44%,"-7,3%",,19:32
+2026-12-31,WPG @ CGY,20:00,"🥅 Buts prévus : 3,5 – 3,0 · total 6,5 · gardiens Stuart Skinner / Dustin Wolf",Gagnant · WPG,"1,70",56%,"-5,5%",,19:32
+2026-12-31,WPG @ CGY,20:00,"🥅 Buts prévus : 3,5 – 3,0 · total 6,5 · gardiens Stuart Skinner / Dustin Wolf",Total · Plus de 6.5,"2,01",47%,"-5,1%",,19:32
+2026-12-31,WPG @ CGY,20:00,"🥅 Buts prévus : 3,5 – 3,0 · total 6,5 · gardiens Stuart Skinner / Dustin Wolf",Total · Moins de 6.5,"1,76",53%,"-7,2%",,19:32
+2026-12-31,WPG @ CGY,20:00,"🥅 Buts prévus : 3,5 – 3,0 · total 6,5 · gardiens Stuart Skinner / Dustin Wolf",Puck line · WPG -1.5,"2,80",34%,"-3,8%",,19:32
+2026-12-31,WPG @ CGY,20:00,"🥅 Buts prévus : 3,5 – 3,0 · total 6,5 · gardiens Stuart Skinner / Dustin Wolf",Puck line · CGY +1.5,"1,40",66%,"-8,1%",,19:32
+2026-12-31,NYR @ DAL,21:00,"🥅 Buts prévus : 2,9 – 3,3 · total 6,2 · gardiens Joonas Korpisalo / Casey DeSmith",Gagnant · DAL,"1,69",55%,"-6,6%",,19:32
+2026-12-31,NYR @ DAL,21:00,"🥅 Buts prévus : 2,9 – 3,3 · total 6,2 · gardiens Joonas Korpisalo / Casey DeSmith",Gagnant · NYR,"2,11",45%,"-5,6%",,19:32
+2026-12-31,NYR @ DAL,21:00,"🥅 Buts prévus : 2,9 – 3,3 · total 6,2 · gardiens Joonas Korpisalo / Casey DeSmith",Total · Plus de 6.5,"2,08",45%,"-6,3%",,19:32
+2026-12-31,NYR @ DAL,21:00,"🥅 Buts prévus : 2,9 – 3,3 · total 6,2 · gardiens Joonas Korpisalo / Casey DeSmith",Total · Moins de 6.5,"1,71",55%,"-6,0%",,19:32
+2026-12-31,NYR @ DAL,21:00,"🥅 Buts prévus : 2,9 – 3,3 · total 6,2 · gardiens Joonas Korpisalo / Casey DeSmith",Puck line · NYR +1.5,"1,40",66%,"-7,9%",,19:32
+2026-12-31,NYR @ DAL,21:00,"🥅 Buts prévus : 2,9 – 3,3 · total 6,2 · gardiens Joonas Korpisalo / Casey DeSmith",Puck line · DAL -1.5,"2,80",34%,"-4,2%",,19:32
