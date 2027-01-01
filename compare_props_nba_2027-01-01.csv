@@ -1,274 +1,299 @@
 jour,heure,match,joueur,stat,ligne,n_sites,n_avis,p_plus,bet365_plus,bet365_moins
+2027-01-01,14:02,BOS @ UTAH,Brice Sensabaugh,player_assists,1.5,15,10,0.6125,,
 2027-01-01,11:11,BOS @ UTAH,Brice Sensabaugh,player_assists,2.5,14,10,0.3817,,
-2027-01-01,11:11,BOS @ UTAH,Brice Sensabaugh,player_points,12.5,31,22,0.493,,
+2027-01-01,14:02,BOS @ UTAH,Brice Sensabaugh,player_points,12.5,31,22,0.4899,-105.0,-120.0
+2027-01-01,14:02,BOS @ UTAH,Brice Sensabaugh,player_rebounds,3.5,18,13,0.573,,
 2027-01-01,11:11,BOS @ UTAH,Brice Sensabaugh,player_rebounds,4.5,23,14,0.4327,,
-2027-01-01,11:11,BOS @ UTAH,Brice Sensabaugh,player_threes,2.5,25,19,0.4025,,
-2027-01-01,11:11,BOS @ UTAH,Cam Thomas,player_assists,2.5,18,12,0.5655,,
-2027-01-01,11:11,BOS @ UTAH,Cam Thomas,player_points,12.5,19,13,0.4999,,
+2027-01-01,14:02,BOS @ UTAH,Brice Sensabaugh,player_threes,2.5,26,20,0.402,125.0,-161.0
+2027-01-01,14:02,BOS @ UTAH,Cam Thomas,player_assists,2.5,19,12,0.5172,-125.0,100.0
+2027-01-01,14:02,BOS @ UTAH,Cam Thomas,player_points,12.5,16,9,0.4843,,
 2027-01-01,08:11,BOS @ UTAH,Cam Thomas,player_points,13.5,18,11,0.5066,,
-2027-01-01,11:11,BOS @ UTAH,Cam Thomas,player_rebounds,2.5,16,10,0.4493,,
-2027-01-01,11:11,BOS @ UTAH,Cam Thomas,player_threes,1.5,16,11,0.4577,,
-2027-01-01,11:11,BOS @ UTAH,Derrick White,player_assists,5.5,30,22,0.5043,,
+2027-01-01,14:02,BOS @ UTAH,Cam Thomas,player_rebounds,2.5,17,11,0.412,122.0,-156.0
+2027-01-01,14:02,BOS @ UTAH,Cam Thomas,player_threes,1.5,19,13,0.4477,102.0,-132.0
+2027-01-01,14:02,BOS @ UTAH,Derrick White,player_assists,5.5,26,19,0.513,,
+2027-01-01,14:02,BOS @ UTAH,Derrick White,player_points,16.5,18,13,0.5104,,
 2027-01-01,11:11,BOS @ UTAH,Derrick White,player_points,17.5,17,12,0.4823,,
-2027-01-01,11:11,BOS @ UTAH,Derrick White,player_rebounds,3.5,19,13,0.5656,,
+2027-01-01,14:02,BOS @ UTAH,Derrick White,player_rebounds,3.5,24,16,0.5609,-152.0,120.0
 2027-01-01,02:11,BOS @ UTAH,Derrick White,player_rebounds,4.5,12,9,0.4199,,
-2027-01-01,11:11,BOS @ UTAH,Derrick White,player_threes,2.5,28,20,0.486,,
-2027-01-01,11:11,BOS @ UTAH,Jaren Jackson Jr.,player_assists,1.5,11,6,0.5016,,
+2027-01-01,14:02,BOS @ UTAH,Derrick White,player_threes,2.5,29,21,0.4913,-112.0,-112.0
+2027-01-01,14:02,BOS @ UTAH,Jaren Jackson Jr.,player_assists,1.5,19,12,0.4964,-105.0,-120.0
 2027-01-01,02:11,BOS @ UTAH,Jaren Jackson Jr.,player_points,11.5,16,12,0.5174,,
-2027-01-01,11:11,BOS @ UTAH,Jaren Jackson Jr.,player_points,12.5,30,21,0.478,,
-2027-01-01,11:11,BOS @ UTAH,Jaren Jackson Jr.,player_rebounds,4.5,32,23,0.4556,,
-2027-01-01,11:11,BOS @ UTAH,Jaren Jackson Jr.,player_threes,0.5,8,6,0.6399,,
-2027-01-01,11:11,BOS @ UTAH,Jayson Tatum,player_assists,6.5,18,13,0.5477,,
+2027-01-01,14:02,BOS @ UTAH,Jaren Jackson Jr.,player_points,12.5,24,16,0.4802,-112.0,-112.0
+2027-01-01,14:02,BOS @ UTAH,Jaren Jackson Jr.,player_rebounds,4.5,31,22,0.4571,105.0,-135.0
+2027-01-01,14:02,BOS @ UTAH,Jaren Jackson Jr.,player_threes,0.5,8,6,0.6394,-250.0,
+2027-01-01,14:02,BOS @ UTAH,Jayson Tatum,player_assists,6.5,20,14,0.5521,-132.0,-105.0
 2027-01-01,08:11,BOS @ UTAH,Jayson Tatum,player_assists,7.5,17,14,0.4346,,
-2027-01-01,02:11,BOS @ UTAH,Jayson Tatum,player_points,26.5,19,15,0.5129,,
+2027-01-01,14:02,BOS @ UTAH,Jayson Tatum,player_points,26.5,19,14,0.5145,,
 2027-01-01,11:11,BOS @ UTAH,Jayson Tatum,player_points,27.5,22,15,0.4889,,
-2027-01-01,11:11,BOS @ UTAH,Jayson Tatum,player_rebounds,7.5,32,23,0.4715,,
-2027-01-01,11:11,BOS @ UTAH,Jayson Tatum,player_threes,3.5,28,20,0.4385,,
-2027-01-01,11:11,BOS @ UTAH,Jordan Walsh,player_assists,0.5,7,4,0.5848,,
-2027-01-01,11:11,BOS @ UTAH,Jordan Walsh,player_points,4.5,16,10,0.5373,,
-2027-01-01,11:11,BOS @ UTAH,Jordan Walsh,player_rebounds,3.5,17,10,0.4473,,
-2027-01-01,11:11,BOS @ UTAH,Jordan Walsh,player_threes,0.5,9,6,0.6258,,
+2027-01-01,14:02,BOS @ UTAH,Jayson Tatum,player_rebounds,7.5,32,23,0.4724,102.0,-132.0
+2027-01-01,14:02,BOS @ UTAH,Jayson Tatum,player_threes,3.5,29,21,0.4396,110.0,-141.0
+2027-01-01,14:02,BOS @ UTAH,Jordan Walsh,player_assists,0.5,8,4,0.5862,-161.0,125.0
+2027-01-01,14:02,BOS @ UTAH,Jordan Walsh,player_points,4.5,16,10,0.5377,-132.0,102.0
+2027-01-01,14:02,BOS @ UTAH,Jordan Walsh,player_rebounds,3.5,17,10,0.4473,122.0,-156.0
+2027-01-01,14:02,BOS @ UTAH,Jordan Walsh,player_threes,0.5,9,6,0.6258,-312.0,
 2027-01-01,02:11,BOS @ UTAH,Jordan Walsh,player_threes,1.5,9,6,0.3516,,
-2027-01-01,11:11,BOS @ UTAH,Josh Okogie,player_assists,1.5,6,2,0.4859,,
-2027-01-01,11:11,BOS @ UTAH,Josh Okogie,player_points,5.5,19,14,0.5029,,
+2027-01-01,14:02,BOS @ UTAH,Josh Okogie,player_assists,1.5,2,1,0.4891,,
+2027-01-01,14:02,BOS @ UTAH,Josh Okogie,player_points,5.5,19,13,0.4855,,
 2027-01-01,08:11,BOS @ UTAH,Josh Okogie,player_points,6.5,21,15,0.4641,,
-2027-01-01,11:11,BOS @ UTAH,Josh Okogie,player_rebounds,3.5,21,15,0.4666,,
+2027-01-01,14:02,BOS @ UTAH,Josh Okogie,player_rebounds,3.5,20,14,0.4347,,
 2027-01-01,08:11,BOS @ UTAH,Josh Okogie,player_rebounds,4.5,16,12,0.4216,,
-2027-01-01,11:11,BOS @ UTAH,Josh Okogie,player_threes,1.5,17,13,0.362,,
-2027-01-01,11:11,BOS @ UTAH,Keyonte George,player_assists,7.5,26,18,0.4995,,
+2027-01-01,14:02,BOS @ UTAH,Josh Okogie,player_threes,1.5,17,13,0.3608,,
+2027-01-01,14:02,BOS @ UTAH,Keyonte George,player_assists,7.5,28,19,0.493,105.0,-135.0
 2027-01-01,08:11,BOS @ UTAH,Keyonte George,player_points,17.5,29,23,0.5196,,
-2027-01-01,11:11,BOS @ UTAH,Keyonte George,player_points,18.5,20,14,0.4972,,
-2027-01-01,11:11,BOS @ UTAH,Keyonte George,player_rebounds,3.5,30,21,0.5082,,
-2027-01-01,11:11,BOS @ UTAH,Keyonte George,player_threes,2.5,25,19,0.3967,,
-2027-01-01,11:11,BOS @ UTAH,Lauri Markkanen,player_assists,1.5,23,15,0.5338,,
-2027-01-01,11:11,BOS @ UTAH,Lauri Markkanen,player_points,19.5,32,23,0.4931,,
-2027-01-01,11:11,BOS @ UTAH,Lauri Markkanen,player_rebounds,6.5,33,24,0.505,,
-2027-01-01,11:11,BOS @ UTAH,Lauri Markkanen,player_threes,3.5,29,21,0.4696,,
+2027-01-01,14:02,BOS @ UTAH,Keyonte George,player_points,18.5,20,15,0.5184,-120.0,-105.0
+2027-01-01,14:02,BOS @ UTAH,Keyonte George,player_rebounds,3.5,26,19,0.5059,-112.0,-112.0
+2027-01-01,14:02,BOS @ UTAH,Keyonte George,player_threes,2.5,27,20,0.3966,140.0,-182.0
+2027-01-01,14:02,BOS @ UTAH,Lauri Markkanen,player_assists,1.5,23,15,0.5411,-147.0,115.0
+2027-01-01,14:02,BOS @ UTAH,Lauri Markkanen,player_points,19.5,27,18,0.4953,-105.0,-120.0
+2027-01-01,14:02,BOS @ UTAH,Lauri Markkanen,player_rebounds,6.5,33,24,0.5016,-120.0,-105.0
+2027-01-01,14:02,BOS @ UTAH,Lauri Markkanen,player_threes,3.5,30,22,0.4692,-105.0,-120.0
+2027-01-01,14:02,BOS @ UTAH,Mitchell Robinson,player_assists,0.5,6,4,0.6573,,
 2027-01-01,11:11,BOS @ UTAH,Mitchell Robinson,player_assists,1.5,5,3,0.3516,,
-2027-01-01,11:11,BOS @ UTAH,Mitchell Robinson,player_points,4.5,12,7,0.5055,,
-2027-01-01,11:11,BOS @ UTAH,Mitchell Robinson,player_rebounds,6.5,12,8,0.4953,,
-2027-01-01,11:11,BOS @ UTAH,Neemias Queta,player_assists,2.5,21,13,0.438,,
-2027-01-01,11:11,BOS @ UTAH,Neemias Queta,player_points,11.5,28,19,0.5159,,
-2027-01-01,11:11,BOS @ UTAH,Neemias Queta,player_rebounds,8.5,25,18,0.4887,,
-2027-01-01,11:11,BOS @ UTAH,Neemias Queta,player_threes,0.5,9,6,0.2912,,
-2027-01-01,11:11,BOS @ UTAH,Paul George,player_assists,4.5,26,19,0.4746,,
-2027-01-01,11:11,BOS @ UTAH,Paul George,player_points,21.5,22,15,0.503,,
-2027-01-01,11:11,BOS @ UTAH,Paul George,player_rebounds,5.5,26,17,0.4328,,
-2027-01-01,11:11,BOS @ UTAH,Paul George,player_threes,3.5,30,22,0.4598,,
-2027-01-01,11:11,BOS @ UTAH,Payton Pritchard,player_assists,5.5,30,22,0.4694,,
-2027-01-01,11:11,BOS @ UTAH,Payton Pritchard,player_points,18.5,34,25,0.5018,,
-2027-01-01,11:11,BOS @ UTAH,Payton Pritchard,player_rebounds,3.5,31,22,0.4554,,
-2027-01-01,11:11,BOS @ UTAH,Payton Pritchard,player_threes,2.5,17,13,0.5824,,
-2027-01-01,11:11,BOS @ UTAH,Svi Mykhailiuk,player_assists,2.5,15,10,0.4034,,
-2027-01-01,11:11,BOS @ UTAH,Svi Mykhailiuk,player_points,8.5,28,19,0.489,,
-2027-01-01,11:11,BOS @ UTAH,Svi Mykhailiuk,player_rebounds,2.5,22,14,0.5666,,
-2027-01-01,11:11,BOS @ UTAH,Svi Mykhailiuk,player_threes,2.5,19,13,0.3918,,
-2027-01-01,11:11,DAL @ HOU,Alperen Sengun,player_assists,6.5,35,26,0.511,,
-2027-01-01,11:11,DAL @ HOU,Alperen Sengun,player_points,22.5,31,22,0.4856,,
-2027-01-01,11:11,DAL @ HOU,Alperen Sengun,player_rebounds,8.5,28,21,0.5217,,
+2027-01-01,14:02,BOS @ UTAH,Mitchell Robinson,player_points,4.5,12,7,0.5055,-120.0,-105.0
+2027-01-01,14:02,BOS @ UTAH,Mitchell Robinson,player_rebounds,6.5,12,8,0.5013,-125.0,100.0
+2027-01-01,14:02,BOS @ UTAH,Neemias Queta,player_assists,2.5,21,13,0.4445,122.0,-156.0
+2027-01-01,14:02,BOS @ UTAH,Neemias Queta,player_points,11.5,27,18,0.5144,-111.0,-116.0
+2027-01-01,14:02,BOS @ UTAH,Neemias Queta,player_rebounds,8.5,25,18,0.4866,-105.0,-120.0
+2027-01-01,14:02,BOS @ UTAH,Neemias Queta,player_threes,0.5,10,7,0.3194,170.0,-222.0
+2027-01-01,14:02,BOS @ UTAH,Paul George,player_assists,4.5,25,18,0.4596,-105.0,-120.0
+2027-01-01,14:02,BOS @ UTAH,Paul George,player_points,21.5,23,15,0.5155,-105.0,-120.0
+2027-01-01,14:02,BOS @ UTAH,Paul George,player_rebounds,5.5,28,19,0.4338,120.0,-152.0
+2027-01-01,14:02,BOS @ UTAH,Paul George,player_threes,3.5,31,23,0.465,105.0,-135.0
+2027-01-01,14:02,BOS @ UTAH,Payton Pritchard,player_assists,5.5,32,23,0.4669,-116.0,-111.0
+2027-01-01,14:02,BOS @ UTAH,Payton Pritchard,player_points,18.5,34,25,0.4957,-112.0,-112.0
+2027-01-01,14:02,BOS @ UTAH,Payton Pritchard,player_rebounds,3.5,31,22,0.4516,110.0,-141.0
+2027-01-01,14:02,BOS @ UTAH,Payton Pritchard,player_threes,2.5,25,19,0.575,-233.0,
+2027-01-01,14:02,BOS @ UTAH,Svi Mykhailiuk,player_assists,2.5,15,10,0.4063,160.0,
+2027-01-01,14:02,BOS @ UTAH,Svi Mykhailiuk,player_points,8.5,23,16,0.491,,
+2027-01-01,14:02,BOS @ UTAH,Svi Mykhailiuk,player_rebounds,2.5,21,13,0.5592,-167.0,130.0
+2027-01-01,14:02,BOS @ UTAH,Svi Mykhailiuk,player_threes,2.5,20,14,0.3891,140.0,
+2027-01-01,14:02,DAL @ HOU,Alperen Sengun,player_assists,6.5,35,26,0.5142,-116.0,-111.0
+2027-01-01,14:02,DAL @ HOU,Alperen Sengun,player_points,22.5,21,14,0.4846,-105.0,-120.0
+2027-01-01,14:02,DAL @ HOU,Alperen Sengun,player_rebounds,8.5,30,22,0.5218,-135.0,105.0
 2027-01-01,02:11,DAL @ HOU,Alperen Sengun,player_rebounds,9.5,18,12,0.4584,,
-2027-01-01,11:11,DAL @ HOU,Alperen Sengun,player_threes,0.5,14,9,0.5107,,
-2027-01-01,11:11,DAL @ HOU,Amen Thompson,player_assists,3.5,33,24,0.5213,,
-2027-01-01,11:11,DAL @ HOU,Amen Thompson,player_points,15.5,34,25,0.4998,,
-2027-01-01,11:11,DAL @ HOU,Amen Thompson,player_rebounds,6.5,21,16,0.5442,,
+2027-01-01,14:02,DAL @ HOU,Alperen Sengun,player_threes,0.5,14,9,0.5145,-125.0,100.0
+2027-01-01,14:02,DAL @ HOU,Amen Thompson,player_assists,3.5,32,23,0.5187,-141.0,110.0
+2027-01-01,14:02,DAL @ HOU,Amen Thompson,player_points,15.5,34,25,0.494,-111.0,-116.0
+2027-01-01,14:02,DAL @ HOU,Amen Thompson,player_rebounds,6.5,26,19,0.5486,-141.0,110.0
 2027-01-01,02:11,DAL @ HOU,Amen Thompson,player_rebounds,7.5,20,12,0.4515,,
-2027-01-01,11:11,DAL @ HOU,Amen Thompson,player_threes,0.5,8,5,0.4564,,
-2027-01-01,11:11,DAL @ HOU,Fred VanVleet,player_assists,4.5,35,26,0.5125,,
-2027-01-01,11:11,DAL @ HOU,Fred VanVleet,player_points,10.5,32,23,0.5006,,
-2027-01-01,11:11,DAL @ HOU,Fred VanVleet,player_rebounds,2.5,27,18,0.4623,,
-2027-01-01,11:11,DAL @ HOU,Fred VanVleet,player_threes,2.5,30,23,0.4147,,
-2027-01-01,11:11,DAL @ HOU,Jabari Smith Jr.,player_assists,1.5,7,5,0.5501,,
-2027-01-01,11:11,DAL @ HOU,Jabari Smith Jr.,player_points,13.5,27,20,0.4998,,
-2027-01-01,11:11,DAL @ HOU,Jabari Smith Jr.,player_rebounds,5.5,31,22,0.523,,
-2027-01-01,11:11,DAL @ HOU,Jabari Smith Jr.,player_threes,1.5,28,21,0.5901,,
-2027-01-01,11:11,DAL @ HOU,Kevin Durant,player_assists,3.5,27,20,0.4705,,
-2027-01-01,11:11,DAL @ HOU,Kevin Durant,player_points,20.5,28,21,0.5057,,
-2027-01-01,11:11,DAL @ HOU,Kevin Durant,player_rebounds,4.5,27,20,0.455,,
-2027-01-01,11:11,DAL @ HOU,Kevin Durant,player_threes,1.5,31,23,0.5121,,
-2027-01-01,11:11,DAL @ HOU,Marcus Smart,player_assists,2.5,6,4,0.5089,,
-2027-01-01,11:11,DAL @ HOU,Marcus Smart,player_points,7.5,5,3,0.4691,,
-2027-01-01,11:11,DAL @ HOU,Marcus Smart,player_rebounds,2.5,5,3,0.4113,,
-2027-01-01,11:11,DAL @ HOU,Marcus Smart,player_threes,1.5,6,4,0.4351,,
-2027-01-01,11:11,DAL @ HOU,Max Christie,player_assists,1.5,9,5,0.5991,,
-2027-01-01,11:11,DAL @ HOU,Max Christie,player_points,11.5,31,22,0.5137,,
+2027-01-01,14:02,DAL @ HOU,Amen Thompson,player_threes,0.5,8,5,0.4533,135.0,-172.0
+2027-01-01,14:02,DAL @ HOU,Fred VanVleet,player_assists,4.5,35,26,0.527,-132.0,102.0
+2027-01-01,14:02,DAL @ HOU,Fred VanVleet,player_points,10.5,32,23,0.498,-125.0,100.0
+2027-01-01,14:02,DAL @ HOU,Fred VanVleet,player_rebounds,2.5,27,18,0.4675,-112.0,-112.0
+2027-01-01,14:02,DAL @ HOU,Fred VanVleet,player_threes,2.5,31,24,0.4077,110.0,-141.0
+2027-01-01,14:02,DAL @ HOU,Jabari Smith Jr.,player_assists,1.5,7,5,0.5504,,
+2027-01-01,14:02,DAL @ HOU,Jabari Smith Jr.,player_points,13.5,27,20,0.5096,,
+2027-01-01,14:02,DAL @ HOU,Jabari Smith Jr.,player_rebounds,5.5,32,23,0.5295,,
+2027-01-01,14:02,DAL @ HOU,Jabari Smith Jr.,player_threes,1.5,29,22,0.5907,,
+2027-01-01,14:02,DAL @ HOU,Kevin Durant,player_assists,3.5,33,24,0.4825,102.0,-132.0
+2027-01-01,14:02,DAL @ HOU,Kevin Durant,player_points,20.5,28,21,0.4975,,
+2027-01-01,14:02,DAL @ HOU,Kevin Durant,player_rebounds,4.5,27,20,0.4639,-116.0,-132.0
+2027-01-01,14:02,DAL @ HOU,Kevin Durant,player_threes,1.5,32,24,0.5075,-132.0,102.0
+2027-01-01,14:02,DAL @ HOU,Marcus Smart,player_assists,2.5,6,4,0.5187,-120.0,-105.0
+2027-01-01,14:02,DAL @ HOU,Marcus Smart,player_points,7.5,5,3,0.4799,100.0,-125.0
+2027-01-01,14:02,DAL @ HOU,Marcus Smart,player_rebounds,2.5,5,3,0.4161,125.0,-161.0
+2027-01-01,14:02,DAL @ HOU,Marcus Smart,player_threes,1.5,6,4,0.4278,120.0,-152.0
+2027-01-01,14:02,DAL @ HOU,Max Christie,player_assists,1.5,10,6,0.5971,-182.0,140.0
+2027-01-01,14:02,DAL @ HOU,Max Christie,player_points,11.5,22,13,0.4721,100.0,-125.0
+2027-01-01,14:02,DAL @ HOU,Max Christie,player_rebounds,2.5,18,13,0.5676,-185.0,
 2027-01-01,11:11,DAL @ HOU,Max Christie,player_rebounds,3.5,29,20,0.4497,,
-2027-01-01,11:11,DAL @ HOU,Max Christie,player_threes,2.5,29,21,0.4797,,
-2027-01-01,11:11,DAL @ HOU,Morez Johnson Jr.,player_assists,2.5,27,18,0.4823,,
-2027-01-01,11:11,DAL @ HOU,Morez Johnson Jr.,player_points,12.5,33,24,0.502,,
-2027-01-01,11:11,DAL @ HOU,Morez Johnson Jr.,player_rebounds,7.5,30,22,0.4827,,
-2027-01-01,11:11,DAL @ HOU,Morez Johnson Jr.,player_threes,0.5,10,7,0.4004,,
-2027-01-01,11:11,DAL @ HOU,Naji Marshall,player_assists,4.5,30,21,0.4417,,
-2027-01-01,11:11,DAL @ HOU,Naji Marshall,player_points,15.5,34,25,0.5023,,
-2027-01-01,11:11,DAL @ HOU,Naji Marshall,player_rebounds,3.5,28,20,0.4787,,
-2027-01-01,11:11,DAL @ HOU,Naji Marshall,player_threes,1.5,27,20,0.4083,,
-2027-01-01,11:11,DAL @ HOU,Reed Sheppard,player_assists,2.5,6,4,0.4671,,
-2027-01-01,11:11,DAL @ HOU,Reed Sheppard,player_points,9.5,5,3,0.4799,,
-2027-01-01,11:11,DAL @ HOU,Reed Sheppard,player_rebounds,1.5,5,3,0.5839,,
-2027-01-01,11:11,DAL @ HOU,Reed Sheppard,player_threes,2.5,5,3,0.3894,,
-2027-01-01,11:11,DAL @ HOU,Santi Aldama,player_assists,2.5,24,17,0.5735,,
+2027-01-01,14:02,DAL @ HOU,Max Christie,player_threes,2.5,30,22,0.4631,105.0,-135.0
+2027-01-01,14:02,DAL @ HOU,Morez Johnson Jr.,player_assists,2.5,25,16,0.4832,,
+2027-01-01,14:02,DAL @ HOU,Morez Johnson Jr.,player_points,12.5,30,21,0.487,,
+2027-01-01,14:02,DAL @ HOU,Morez Johnson Jr.,player_rebounds,7.5,24,18,0.5166,,
+2027-01-01,14:02,DAL @ HOU,Morez Johnson Jr.,player_threes,0.5,10,7,0.3954,,
+2027-01-01,14:02,DAL @ HOU,Moussa Cisse,player_assists,0.5,1,0,0.463,,
+2027-01-01,14:02,DAL @ HOU,Moussa Cisse,player_points,5.5,1,0,0.463,,
+2027-01-01,14:02,DAL @ HOU,Moussa Cisse,player_rebounds,3.5,1,0,0.463,,
+2027-01-01,14:02,DAL @ HOU,Naji Marshall,player_assists,4.5,25,17,0.4455,100.0,-125.0
+2027-01-01,14:02,DAL @ HOU,Naji Marshall,player_points,15.5,34,25,0.496,-116.0,-111.0
+2027-01-01,14:02,DAL @ HOU,Naji Marshall,player_rebounds,3.5,30,21,0.4858,-125.0,100.0
+2027-01-01,14:02,DAL @ HOU,Naji Marshall,player_threes,1.5,29,22,0.4081,150.0,-192.0
+2027-01-01,14:02,DAL @ HOU,Reed Sheppard,player_assists,2.5,6,4,0.5092,-116.0,-111.0
+2027-01-01,14:02,DAL @ HOU,Reed Sheppard,player_points,9.5,7,4,0.4901,-111.0,-116.0
+2027-01-01,14:02,DAL @ HOU,Reed Sheppard,player_rebounds,1.5,5,3,0.5937,-172.0,135.0
+2027-01-01,14:02,DAL @ HOU,Reed Sheppard,player_threes,2.5,5,3,0.3988,135.0,-172.0
+2027-01-01,14:02,DAL @ HOU,Santi Aldama,player_assists,2.5,19,13,0.541,-167.0,130.0
 2027-01-01,08:11,DAL @ HOU,Santi Aldama,player_assists,3.5,31,22,0.4285,,
+2027-01-01,14:02,DAL @ HOU,Santi Aldama,player_points,14.5,25,18,0.5015,-112.0,-112.0
 2027-01-01,11:11,DAL @ HOU,Santi Aldama,player_points,15.5,23,16,0.4787,,
+2027-01-01,14:02,DAL @ HOU,Santi Aldama,player_rebounds,5.5,24,17,0.5397,,
 2027-01-01,11:11,DAL @ HOU,Santi Aldama,player_rebounds,6.5,31,22,0.4449,,
-2027-01-01,11:11,DAL @ HOU,Santi Aldama,player_threes,1.5,31,23,0.5415,,
-2027-01-01,11:11,DAL @ HOU,Tari Eason,player_assists,1.5,11,6,0.4713,,
-2027-01-01,11:11,DAL @ HOU,Tari Eason,player_points,8.5,30,22,0.5195,,
-2027-01-01,11:11,DAL @ HOU,Tari Eason,player_rebounds,5.5,27,18,0.4325,,
-2027-01-01,11:11,DAL @ HOU,Tari Eason,player_threes,1.5,25,19,0.344,,
+2027-01-01,14:02,DAL @ HOU,Santi Aldama,player_threes,1.5,32,24,0.5386,-135.0,105.0
+2027-01-01,14:02,DAL @ HOU,Tari Eason,player_assists,1.5,9,5,0.5013,-116.0,-111.0
+2027-01-01,14:02,DAL @ HOU,Tari Eason,player_points,8.5,21,16,0.5214,,
+2027-01-01,14:02,DAL @ HOU,Tari Eason,player_rebounds,5.5,31,22,0.4467,105.0,-135.0
+2027-01-01,14:02,DAL @ HOU,Tari Eason,player_threes,1.5,26,20,0.3443,175.0,-233.0
 2027-01-01,11:11,DAL @ HOU,Walter Clayton,player_assists,4.5,5,3,0.4453,,
 2027-01-01,11:11,DAL @ HOU,Walter Clayton,player_points,10.5,6,4,0.5089,,
 2027-01-01,11:11,DAL @ HOU,Walter Clayton,player_rebounds,2.5,5,3,0.4113,,
 2027-01-01,11:11,DAL @ HOU,Walter Clayton,player_threes,1.5,6,4,0.4671,,
-2027-01-01,11:11,DAL @ HOU,Zaccharie Risacher,player_assists,1.5,9,6,0.5489,,
+2027-01-01,14:02,DAL @ HOU,Walter Clayton Jr.,player_assists,4.5,6,3,0.4363,115.0,
+2027-01-01,14:02,DAL @ HOU,Walter Clayton Jr.,player_points,10.5,6,4,0.4997,,
+2027-01-01,14:02,DAL @ HOU,Walter Clayton Jr.,player_rebounds,2.5,5,3,0.3988,135.0,
+2027-01-01,14:02,DAL @ HOU,Walter Clayton Jr.,player_threes,1.5,7,4,0.4671,102.0,
+2027-01-01,14:02,DAL @ HOU,Zaccharie Risacher,player_assists,1.5,9,6,0.5586,-116.0,-111.0
+2027-01-01,14:02,DAL @ HOU,Zaccharie Risacher,player_points,12.5,22,16,0.4939,,
 2027-01-01,11:11,DAL @ HOU,Zaccharie Risacher,player_points,13.5,22,17,0.4765,,
-2027-01-01,11:11,DAL @ HOU,Zaccharie Risacher,player_rebounds,4.5,22,15,0.5576,,
-2027-01-01,11:11,DAL @ HOU,Zaccharie Risacher,player_threes,1.5,30,22,0.498,,
-2027-01-01,11:11,ORL @ DET,Anthony Black,player_assists,4.5,25,19,0.426,,
-2027-01-01,11:11,ORL @ DET,Anthony Black,player_points,12.5,32,23,0.5006,,
+2027-01-01,14:02,DAL @ HOU,Zaccharie Risacher,player_rebounds,4.5,28,19,0.5381,-141.0,110.0
+2027-01-01,14:02,DAL @ HOU,Zaccharie Risacher,player_threes,1.5,31,23,0.4799,-116.0,-111.0
+2027-01-01,14:02,ORL @ DET,Anthony Black,player_assists,4.5,27,20,0.429,140.0,
+2027-01-01,14:02,ORL @ DET,Anthony Black,player_points,12.5,33,24,0.5036,-116.0,-111.0
 2027-01-01,08:11,ORL @ DET,Anthony Black,player_rebounds,3.5,21,15,0.5619,,
-2027-01-01,11:11,ORL @ DET,Anthony Black,player_rebounds,4.5,17,12,0.4174,,
-2027-01-01,11:11,ORL @ DET,Anthony Black,player_threes,1.5,27,20,0.4065,,
-2027-01-01,11:11,ORL @ DET,Ausar Thompson,player_assists,5.5,33,25,0.4498,,
-2027-01-01,11:11,ORL @ DET,Ausar Thompson,player_points,10.5,21,16,0.5084,,
+2027-01-01,14:02,ORL @ DET,Anthony Black,player_rebounds,4.5,29,20,0.4329,135.0,
+2027-01-01,14:02,ORL @ DET,Anthony Black,player_threes,1.5,28,21,0.4052,135.0,-172.0
+2027-01-01,14:02,ORL @ DET,Ausar Thompson,player_assists,5.5,33,25,0.4548,110.0,-141.0
+2027-01-01,14:02,ORL @ DET,Ausar Thompson,player_points,10.5,25,20,0.5077,,
 2027-01-01,08:11,ORL @ DET,Ausar Thompson,player_points,11.5,18,12,0.4758,,
-2027-01-01,11:11,ORL @ DET,Ausar Thompson,player_rebounds,7.5,34,26,0.4704,,
-2027-01-01,11:11,ORL @ DET,Daniss Jenkins,player_assists,4.5,33,24,0.5194,,
-2027-01-01,11:11,ORL @ DET,Daniss Jenkins,player_points,13.5,26,20,0.5084,,
-2027-01-01,11:11,ORL @ DET,Daniss Jenkins,player_rebounds,3.5,26,19,0.4076,,
-2027-01-01,11:11,ORL @ DET,Daniss Jenkins,player_threes,1.5,25,18,0.5491,,
+2027-01-01,14:02,ORL @ DET,Ausar Thompson,player_rebounds,7.5,34,26,0.474,-105.0,-120.0
+2027-01-01,14:02,ORL @ DET,Daniss Jenkins,player_assists,4.5,33,25,0.539,-161.0,
+2027-01-01,14:02,ORL @ DET,Daniss Jenkins,player_points,13.5,28,21,0.504,,
+2027-01-01,14:02,ORL @ DET,Daniss Jenkins,player_rebounds,3.5,25,17,0.4052,,
+2027-01-01,14:02,ORL @ DET,Daniss Jenkins,player_threes,1.5,28,20,0.5611,-156.0,122.0
 2027-01-01,02:11,ORL @ DET,Desmond Bane,player_assists,2.5,5,3,0.5851,,
-2027-01-01,11:11,ORL @ DET,Desmond Bane,player_assists,3.5,27,20,0.415,,
-2027-01-01,11:11,ORL @ DET,Desmond Bane,player_points,18.5,35,26,0.4968,,
-2027-01-01,11:11,ORL @ DET,Desmond Bane,player_rebounds,3.5,32,23,0.4304,,
+2027-01-01,14:02,ORL @ DET,Desmond Bane,player_assists,3.5,28,21,0.4148,100.0,-125.0
+2027-01-01,14:02,ORL @ DET,Desmond Bane,player_points,18.5,35,26,0.4978,-116.0,-111.0
+2027-01-01,14:02,ORL @ DET,Desmond Bane,player_rebounds,3.5,32,23,0.4279,115.0,-147.0
 2027-01-01,08:11,ORL @ DET,Desmond Bane,player_threes,2.5,18,13,0.583,,
-2027-01-01,11:11,ORL @ DET,Desmond Bane,player_threes,3.5,20,14,0.4028,,
-2027-01-01,11:11,ORL @ DET,Duncan Robinson,player_assists,2.5,25,17,0.3934,,
-2027-01-01,11:11,ORL @ DET,Duncan Robinson,player_points,13.5,30,23,0.4801,,
-2027-01-01,11:11,ORL @ DET,Duncan Robinson,player_rebounds,2.5,29,20,0.4331,,
-2027-01-01,11:11,ORL @ DET,Duncan Robinson,player_threes,2.5,27,21,0.5742,,
-2027-01-01,11:11,ORL @ DET,Isaiah Joe,player_assists,2.5,20,13,0.5636,,
-2027-01-01,11:11,ORL @ DET,Isaiah Joe,player_points,15.5,29,21,0.4856,,
-2027-01-01,11:11,ORL @ DET,Isaiah Joe,player_rebounds,2.5,21,14,0.5517,,
-2027-01-01,11:11,ORL @ DET,Isaiah Joe,player_threes,2.5,19,15,0.5824,,
-2027-01-01,11:11,ORL @ DET,Jalen Suggs,player_assists,5.5,22,15,0.4301,,
-2027-01-01,11:11,ORL @ DET,Jalen Suggs,player_points,13.5,24,18,0.4821,,
-2027-01-01,11:11,ORL @ DET,Jalen Suggs,player_rebounds,4.5,33,24,0.4717,,
-2027-01-01,11:11,ORL @ DET,Jalen Suggs,player_threes,1.5,29,21,0.5524,,
-2027-01-01,11:11,ORL @ DET,Kevin Huerter,player_assists,3.5,18,13,0.4087,,
+2027-01-01,14:02,ORL @ DET,Desmond Bane,player_threes,3.5,22,16,0.4041,122.0,-156.0
+2027-01-01,14:02,ORL @ DET,Duncan Robinson,player_assists,2.5,23,15,0.399,115.0,-147.0
+2027-01-01,14:02,ORL @ DET,Duncan Robinson,player_points,13.5,29,22,0.4793,-112.0,-112.0
+2027-01-01,14:02,ORL @ DET,Duncan Robinson,player_rebounds,2.5,26,17,0.4381,110.0,-141.0
+2027-01-01,14:02,ORL @ DET,Duncan Robinson,player_threes,2.5,28,22,0.5753,-161.0,125.0
+2027-01-01,14:02,ORL @ DET,Isaiah Joe,player_assists,2.5,20,13,0.5629,-152.0,120.0
+2027-01-01,14:02,ORL @ DET,Isaiah Joe,player_points,15.5,34,25,0.4842,-112.0,-112.0
+2027-01-01,14:02,ORL @ DET,Isaiah Joe,player_rebounds,2.5,21,14,0.5496,-192.0,
+2027-01-01,14:02,ORL @ DET,Isaiah Joe,player_threes,2.5,21,17,0.5851,-182.0,
+2027-01-01,14:02,ORL @ DET,Jalen Suggs,player_assists,5.5,25,19,0.4291,110.0,-141.0
+2027-01-01,14:02,ORL @ DET,Jalen Suggs,player_points,13.5,27,20,0.4826,,
+2027-01-01,14:02,ORL @ DET,Jalen Suggs,player_rebounds,4.5,33,24,0.4682,-112.0,-112.0
+2027-01-01,14:02,ORL @ DET,Jalen Suggs,player_threes,1.5,30,22,0.5478,-156.0,122.0
+2027-01-01,14:02,ORL @ DET,Kevin Huerter,player_assists,3.5,24,16,0.4121,130.0,-167.0
 2027-01-01,11:11,ORL @ DET,Kevin Huerter,player_points,8.5,19,13,0.5285,,
-2027-01-01,11:11,ORL @ DET,Kevin Huerter,player_rebounds,2.5,27,18,0.5679,,
-2027-01-01,11:11,ORL @ DET,Kevin Huerter,player_threes,1.5,29,21,0.4502,,
+2027-01-01,14:02,ORL @ DET,Kevin Huerter,player_points,9.5,27,18,0.4819,100.0,
+2027-01-01,14:02,ORL @ DET,Kevin Huerter,player_rebounds,2.5,26,18,0.574,-161.0,125.0
+2027-01-01,14:02,ORL @ DET,Kevin Huerter,player_threes,1.5,31,23,0.4567,105.0,-135.0
 2027-01-01,11:11,ORL @ DET,Kevin Porter Jr.,player_assists,2.5,15,11,0.5921,,
-2027-01-01,11:11,ORL @ DET,Kevin Porter Jr.,player_points,11.5,30,21,0.4962,,
-2027-01-01,11:11,ORL @ DET,Kevin Porter Jr.,player_rebounds,2.5,20,13,0.5586,,
-2027-01-01,11:11,ORL @ DET,Kevin Porter Jr.,player_threes,0.5,9,5,0.5362,,
-2027-01-01,11:11,ORL @ DET,Nikola Vucevic,player_assists,2.5,21,14,0.4294,,
+2027-01-01,14:02,ORL @ DET,Kevin Porter Jr.,player_assists,3.5,17,13,0.4122,,
+2027-01-01,14:02,ORL @ DET,Kevin Porter Jr.,player_points,11.5,30,21,0.4969,,
+2027-01-01,14:02,ORL @ DET,Kevin Porter Jr.,player_rebounds,2.5,22,15,0.5601,,
+2027-01-01,14:02,ORL @ DET,Kevin Porter Jr.,player_threes,0.5,9,5,0.5347,,
+2027-01-01,14:02,ORL @ DET,Nikola Vucevic,player_assists,2.5,23,16,0.4463,-105.0,-120.0
 2027-01-01,08:11,ORL @ DET,Nikola Vucevic,player_points,8.5,23,17,0.5163,,
-2027-01-01,11:11,ORL @ DET,Nikola Vucevic,player_points,9.5,28,20,0.4862,,
+2027-01-01,14:02,ORL @ DET,Nikola Vucevic,player_points,9.5,30,21,0.495,-105.0,-120.0
 2027-01-01,11:11,ORL @ DET,Nikola Vucevic,player_rebounds,6.5,17,11,0.5506,,
-2027-01-01,08:11,ORL @ DET,Nikola Vucevic,player_rebounds,7.5,26,19,0.4371,,
-2027-01-01,11:11,ORL @ DET,Nikola Vucevic,player_threes,1.5,28,21,0.3718,,
-2027-01-01,11:11,ORL @ DET,Paul Reed,player_assists,1.5,8,5,0.5772,,
-2027-01-01,11:11,ORL @ DET,Paul Reed,player_points,9.5,31,22,0.4918,,
-2027-01-01,11:11,ORL @ DET,Paul Reed,player_rebounds,5.5,26,19,0.5045,,
-2027-01-01,11:11,ORL @ DET,Paul Reed,player_threes,0.5,7,5,0.2511,,
-2027-01-01,11:11,ORL @ DET,Ronald Holland II,player_assists,1.5,2,2,0.5082,,
-2027-01-01,11:11,ORL @ DET,Ronald Holland II,player_points,7.5,2,2,0.5189,,
-2027-01-01,11:11,ORL @ DET,Ronald Holland II,player_rebounds,3.5,2,2,0.5097,,
-2027-01-01,11:11,ORL @ DET,Ronald Holland II,player_threes,0.5,2,2,0.4848,,
-2027-01-01,11:11,ORL @ DET,Tristan da Silva,player_assists,1.5,8,5,0.5584,,
-2027-01-01,11:11,ORL @ DET,Tristan da Silva,player_points,12.5,35,26,0.4944,,
-2027-01-01,11:11,ORL @ DET,Tristan da Silva,player_rebounds,3.5,29,20,0.5489,,
-2027-01-01,11:11,ORL @ DET,Tristan da Silva,player_threes,2.5,30,22,0.5052,,
-2027-01-01,11:11,ORL @ DET,Wendell Carter Jr.,player_assists,1.5,23,15,0.5207,,
+2027-01-01,14:02,ORL @ DET,Nikola Vucevic,player_rebounds,7.5,23,15,0.4499,100.0,-125.0
+2027-01-01,14:02,ORL @ DET,Nikola Vucevic,player_threes,1.5,22,18,0.3718,150.0,-192.0
+2027-01-01,14:02,ORL @ DET,Paul Reed,player_assists,1.5,9,6,0.5523,-141.0,110.0
+2027-01-01,14:02,ORL @ DET,Paul Reed,player_points,9.5,32,23,0.4839,100.0,
+2027-01-01,14:02,ORL @ DET,Paul Reed,player_rebounds,5.5,27,20,0.5025,-147.0,115.0
+2027-01-01,14:02,ORL @ DET,Paul Reed,player_threes,0.5,7,5,0.2512,275.0,-385.0
+2027-01-01,14:02,ORL @ DET,Ronald Holland II,player_assists,1.5,2,2,0.5082,,
+2027-01-01,14:02,ORL @ DET,Ronald Holland II,player_points,7.5,2,2,0.5195,,
+2027-01-01,14:02,ORL @ DET,Ronald Holland II,player_rebounds,3.5,2,2,0.5195,,
+2027-01-01,14:02,ORL @ DET,Ronald Holland II,player_threes,0.5,2,2,0.4949,,
+2027-01-01,14:02,ORL @ DET,Tristan da Silva,player_assists,1.5,7,5,0.5661,-152.0,120.0
+2027-01-01,14:02,ORL @ DET,Tristan da Silva,player_points,12.5,35,26,0.4926,-111.0,-116.0
+2027-01-01,14:02,ORL @ DET,Tristan da Silva,player_rebounds,3.5,29,20,0.544,-141.0,110.0
+2027-01-01,14:02,ORL @ DET,Tristan da Silva,player_threes,2.5,31,23,0.504,-120.0,-105.0
+2027-01-01,14:02,ORL @ DET,Wendell Carter Jr.,player_assists,1.5,23,15,0.5284,-125.0,100.0
 2027-01-01,02:11,ORL @ DET,Wendell Carter Jr.,player_points,9.5,16,11,0.5277,,
-2027-01-01,11:11,ORL @ DET,Wendell Carter Jr.,player_points,10.5,24,17,0.4704,,
-2027-01-01,11:11,ORL @ DET,Wendell Carter Jr.,player_rebounds,7.5,33,24,0.4648,,
-2027-01-01,11:11,ORL @ DET,Wendell Carter Jr.,player_threes,0.5,16,11,0.6208,,
-2027-01-01,11:11,PHI @ MIL,AJ Green,player_assists,1.5,5,3,0.6106,,
-2027-01-01,11:11,PHI @ MIL,AJ Green,player_points,9.5,11,8,0.4837,,
-2027-01-01,11:11,PHI @ MIL,AJ Green,player_rebounds,2.5,7,5,0.4992,,
-2027-01-01,11:11,PHI @ MIL,AJ Green,player_threes,2.5,8,6,0.5199,,
-2027-01-01,11:11,PHI @ MIL,Anfernee Simons,player_assists,1.5,7,5,0.4315,,
+2027-01-01,14:02,ORL @ DET,Wendell Carter Jr.,player_points,10.5,31,22,0.4699,100.0,-125.0
+2027-01-01,14:02,ORL @ DET,Wendell Carter Jr.,player_rebounds,7.5,33,24,0.4572,100.0,-125.0
+2027-01-01,14:02,ORL @ DET,Wendell Carter Jr.,player_threes,0.5,15,10,0.6208,-227.0,172.0
+2027-01-01,14:02,PHI @ MIL,AJ Green,player_assists,1.5,5,3,0.6031,-182.0,140.0
+2027-01-01,14:02,PHI @ MIL,AJ Green,player_points,9.5,12,8,0.4842,-105.0,-120.0
+2027-01-01,14:02,PHI @ MIL,AJ Green,player_rebounds,2.5,9,5,0.4935,-111.0,-116.0
+2027-01-01,14:02,PHI @ MIL,AJ Green,player_threes,2.5,10,6,0.5195,-120.0,
+2027-01-01,14:02,PHI @ MIL,Anfernee Simons,player_assists,1.5,7,5,0.4649,100.0,-125.0
 2027-01-01,11:11,PHI @ MIL,Anfernee Simons,player_points,7.5,22,16,0.517,,
-2027-01-01,11:11,PHI @ MIL,Anfernee Simons,player_rebounds,1.5,7,5,0.5158,,
-2027-01-01,11:11,PHI @ MIL,Anfernee Simons,player_threes,1.5,21,15,0.5517,,
-2027-01-01,11:11,PHI @ MIL,Dominick Barlow,player_assists,0.5,6,4,0.625,,
-2027-01-01,11:11,PHI @ MIL,Dominick Barlow,player_points,6.5,5,3,0.4688,,
-2027-01-01,11:11,PHI @ MIL,Dominick Barlow,player_rebounds,3.5,7,5,0.5082,,
-2027-01-01,11:11,PHI @ MIL,Dominick Barlow,player_threes,0.5,6,4,0.2356,,
-2027-01-01,11:11,PHI @ MIL,Jaylen Brown,player_assists,3.5,31,22,0.5042,,
-2027-01-01,11:11,PHI @ MIL,Jaylen Brown,player_points,20.5,30,22,0.4984,,
-2027-01-01,11:11,PHI @ MIL,Jaylen Brown,player_rebounds,5.5,33,24,0.4994,,
-2027-01-01,11:11,PHI @ MIL,Jaylen Brown,player_threes,1.5,24,18,0.4347,,
-2027-01-01,11:11,PHI @ MIL,Joel Embiid,player_assists,3.5,29,21,0.4429,,
-2027-01-01,11:11,PHI @ MIL,Joel Embiid,player_points,21.5,28,21,0.4887,,
-2027-01-01,11:11,PHI @ MIL,Joel Embiid,player_rebounds,8.5,35,26,0.4758,,
-2027-01-01,11:11,PHI @ MIL,Joel Embiid,player_threes,0.5,12,7,0.5491,,
-2027-01-01,11:11,PHI @ MIL,Kel'el Ware,player_assists,1.5,8,5,0.6044,,
-2027-01-01,11:11,PHI @ MIL,Kel'el Ware,player_points,15.5,18,14,0.5148,,
+2027-01-01,14:02,PHI @ MIL,Anfernee Simons,player_points,8.5,18,12,0.4702,,
+2027-01-01,14:02,PHI @ MIL,Anfernee Simons,player_rebounds,1.5,7,5,0.5425,-132.0,102.0
+2027-01-01,14:02,PHI @ MIL,Anfernee Simons,player_threes,1.5,22,16,0.5519,-233.0,
+2027-01-01,14:02,PHI @ MIL,Dominick Barlow,player_assists,0.5,6,4,0.6367,-213.0,160.0
+2027-01-01,14:02,PHI @ MIL,Dominick Barlow,player_points,6.5,6,4,0.4926,-111.0,-116.0
+2027-01-01,14:02,PHI @ MIL,Dominick Barlow,player_rebounds,3.5,5,3,0.5426,-135.0,105.0
+2027-01-01,14:02,PHI @ MIL,Dominick Barlow,player_threes,0.5,6,4,0.2413,290.0,-400.0
+2027-01-01,14:02,PHI @ MIL,Jaylen Brown,player_assists,3.5,29,22,0.4966,-116.0,-111.0
+2027-01-01,14:02,PHI @ MIL,Jaylen Brown,player_points,20.5,34,25,0.5032,-111.0,-116.0
+2027-01-01,14:02,PHI @ MIL,Jaylen Brown,player_rebounds,5.5,33,24,0.4991,-125.0,100.0
+2027-01-01,14:02,PHI @ MIL,Jaylen Brown,player_threes,1.5,29,21,0.4525,115.0,-147.0
+2027-01-01,14:02,PHI @ MIL,Joel Embiid,player_assists,3.5,25,18,0.4476,-112.0,-112.0
+2027-01-01,14:02,PHI @ MIL,Joel Embiid,player_points,21.5,32,23,0.4936,-116.0,-111.0
+2027-01-01,14:02,PHI @ MIL,Joel Embiid,player_rebounds,8.5,35,26,0.4892,-112.0,-112.0
+2027-01-01,14:02,PHI @ MIL,Joel Embiid,player_threes,0.5,12,7,0.5591,-147.0,115.0
+2027-01-01,14:02,PHI @ MIL,Kel'el Ware,player_assists,1.5,8,5,0.6028,-172.0,135.0
+2027-01-01,14:02,PHI @ MIL,Kel'el Ware,player_points,15.5,18,15,0.5117,-116.0,-111.0
 2027-01-01,08:11,PHI @ MIL,Kel'el Ware,player_points,16.5,23,16,0.4794,,
-2027-01-01,11:11,PHI @ MIL,Kel'el Ware,player_rebounds,9.5,31,23,0.5413,,
-2027-01-01,11:11,PHI @ MIL,Kel'el Ware,player_threes,1.5,25,17,0.4459,,
-2027-01-01,11:11,PHI @ MIL,Kentavious Caldwell-Pope,player_assists,1.5,5,3,0.3767,,
+2027-01-01,14:02,PHI @ MIL,Kel'el Ware,player_rebounds,9.5,26,21,0.5403,-112.0,-112.0
+2027-01-01,14:02,PHI @ MIL,Kel'el Ware,player_threes,1.5,26,18,0.4475,115.0,-147.0
+2027-01-01,14:02,PHI @ MIL,Kentavious Caldwell-Pope,player_assists,1.5,5,3,0.3969,140.0,-182.0
 2027-01-01,08:11,PHI @ MIL,Kentavious Caldwell-Pope,player_points,3.5,12,8,0.5273,,
 2027-01-01,11:11,PHI @ MIL,Kentavious Caldwell-Pope,player_points,4.5,19,13,0.4883,,
-2027-01-01,11:11,PHI @ MIL,Kentavious Caldwell-Pope,player_rebounds,1.5,5,3,0.5759,,
+2027-01-01,14:02,PHI @ MIL,Kentavious Caldwell-Pope,player_points,5.5,23,15,0.488,100.0,-125.0
+2027-01-01,14:02,PHI @ MIL,Kentavious Caldwell-Pope,player_rebounds,1.5,5,3,0.5997,-182.0,140.0
 2027-01-01,08:11,PHI @ MIL,Kentavious Caldwell-Pope,player_threes,0.5,10,6,0.6441,,
-2027-01-01,11:11,PHI @ MIL,Kentavious Caldwell-Pope,player_threes,1.5,6,4,0.3628,,
-2027-01-01,11:11,PHI @ MIL,LeBron James,player_assists,6.5,34,25,0.4756,,
-2027-01-01,11:11,PHI @ MIL,LeBron James,player_points,16.5,32,23,0.4802,,
-2027-01-01,11:11,PHI @ MIL,LeBron James,player_rebounds,6.5,35,26,0.4694,,
-2027-01-01,11:11,PHI @ MIL,LeBron James,player_threes,1.5,24,18,0.4909,,
-2027-01-01,11:11,PHI @ MIL,Ryan Rollins,player_assists,4.5,11,9,0.5448,,
-2027-01-01,11:11,PHI @ MIL,Ryan Rollins,player_points,13.5,9,7,0.4891,,
-2027-01-01,11:11,PHI @ MIL,Ryan Rollins,player_rebounds,3.5,8,5,0.4672,,
-2027-01-01,11:11,PHI @ MIL,Ryan Rollins,player_threes,1.5,10,8,0.5138,,
-2027-01-01,11:11,PHI @ MIL,Tyler Herro,player_assists,4.5,34,26,0.5267,,
-2027-01-01,11:11,PHI @ MIL,Tyler Herro,player_points,20.5,26,18,0.4853,,
-2027-01-01,11:11,PHI @ MIL,Tyler Herro,player_rebounds,3.5,28,21,0.5579,,
-2027-01-01,11:11,PHI @ MIL,Tyler Herro,player_threes,2.5,26,19,0.5442,,
-2027-01-01,11:11,PHI @ MIL,Tyrese Maxey,player_assists,4.5,34,25,0.5513,,
-2027-01-01,11:11,PHI @ MIL,Tyrese Maxey,player_points,23.5,31,23,0.4889,,
-2027-01-01,11:11,PHI @ MIL,Tyrese Maxey,player_rebounds,3.5,29,21,0.4165,,
-2027-01-01,11:11,PHI @ MIL,Tyrese Maxey,player_threes,2.5,31,23,0.4793,,
-2027-01-01,11:11,PHI @ MIL,VJ Edgecombe,player_assists,3.5,26,19,0.5152,,
-2027-01-01,11:11,PHI @ MIL,VJ Edgecombe,player_points,12.5,31,23,0.4961,,
-2027-01-01,11:11,PHI @ MIL,VJ Edgecombe,player_rebounds,5.5,29,21,0.4441,,
-2027-01-01,11:11,PHI @ MIL,VJ Edgecombe,player_threes,1.5,29,21,0.4675,,
+2027-01-01,14:02,PHI @ MIL,Kentavious Caldwell-Pope,player_threes,1.5,10,6,0.3859,155.0,-200.0
+2027-01-01,14:02,PHI @ MIL,LeBron James,player_assists,6.5,34,25,0.4826,-125.0,100.0
+2027-01-01,14:02,PHI @ MIL,LeBron James,player_points,16.5,33,24,0.4878,-112.0,-112.0
+2027-01-01,14:02,PHI @ MIL,LeBron James,player_rebounds,6.5,35,26,0.464,-112.0,-112.0
+2027-01-01,14:02,PHI @ MIL,LeBron James,player_threes,1.5,31,23,0.495,-125.0,100.0
+2027-01-01,14:02,PHI @ MIL,Ryan Rollins,player_assists,4.5,14,10,0.5325,-120.0,-105.0
+2027-01-01,14:02,PHI @ MIL,Ryan Rollins,player_points,13.5,10,8,0.4942,-111.0,-116.0
+2027-01-01,14:02,PHI @ MIL,Ryan Rollins,player_rebounds,3.5,8,5,0.47,102.0,-132.0
+2027-01-01,14:02,PHI @ MIL,Ryan Rollins,player_threes,1.5,12,8,0.5187,-116.0,-111.0
+2027-01-01,14:02,PHI @ MIL,Tyler Herro,player_assists,4.5,34,26,0.5187,-125.0,100.0
+2027-01-01,14:02,PHI @ MIL,Tyler Herro,player_points,20.5,20,14,0.4883,,
+2027-01-01,14:02,PHI @ MIL,Tyler Herro,player_rebounds,3.5,33,25,0.5571,-132.0,102.0
+2027-01-01,14:02,PHI @ MIL,Tyler Herro,player_threes,2.5,26,20,0.5456,-161.0,125.0
+2027-01-01,14:02,PHI @ MIL,Tyrese Maxey,player_assists,4.5,27,20,0.5522,-161.0,
+2027-01-01,14:02,PHI @ MIL,Tyrese Maxey,player_points,23.5,34,25,0.4926,-105.0,-120.0
+2027-01-01,14:02,PHI @ MIL,Tyrese Maxey,player_rebounds,3.5,29,21,0.4169,125.0,-161.0
+2027-01-01,14:02,PHI @ MIL,Tyrese Maxey,player_threes,2.5,32,24,0.4786,-116.0,-111.0
+2027-01-01,14:02,PHI @ MIL,VJ Edgecombe,player_assists,3.5,30,21,0.5175,-161.0,125.0
+2027-01-01,14:02,PHI @ MIL,VJ Edgecombe,player_points,12.5,33,24,0.4924,-111.0,-116.0
+2027-01-01,14:02,PHI @ MIL,VJ Edgecombe,player_rebounds,5.5,31,22,0.4422,115.0,-147.0
+2027-01-01,14:02,PHI @ MIL,VJ Edgecombe,player_threes,1.5,30,22,0.4579,-111.0,-116.0
 2027-01-01,02:11,SA @ WSH,AJ Dybantsa,player_assists,2.5,12,7,0.5905,,
-2027-01-01,11:11,SA @ WSH,AJ Dybantsa,player_assists,3.5,18,12,0.4224,,
-2027-01-01,11:11,SA @ WSH,AJ Dybantsa,player_points,17.5,19,15,0.5183,,
+2027-01-01,14:02,SA @ WSH,AJ Dybantsa,player_assists,3.5,24,16,0.4238,122.0,-156.0
+2027-01-01,14:02,SA @ WSH,AJ Dybantsa,player_points,17.5,27,20,0.5139,-112.0,-112.0
 2027-01-01,02:11,SA @ WSH,AJ Dybantsa,player_points,18.5,14,9,0.488,,
-2027-01-01,11:11,SA @ WSH,AJ Dybantsa,player_rebounds,6.5,33,24,0.5012,,
-2027-01-01,11:11,SA @ WSH,AJ Dybantsa,player_threes,1.5,24,18,0.3556,,
-2027-01-01,11:11,SA @ WSH,Alex Sarr,player_assists,1.5,2,2,0.487,,
+2027-01-01,14:02,SA @ WSH,AJ Dybantsa,player_rebounds,6.5,34,25,0.5116,-125.0,100.0
+2027-01-01,14:02,SA @ WSH,AJ Dybantsa,player_threes,1.5,27,21,0.3575,160.0,-213.0
+2027-01-01,14:02,SA @ WSH,Alex Sarr,player_assists,1.5,2,2,0.5018,-105.0,-120.0
 2027-01-01,08:11,SA @ WSH,Alex Sarr,player_points,12.5,6,5,0.5227,,
-2027-01-01,11:11,SA @ WSH,Alex Sarr,player_points,13.5,10,9,0.4856,,
-2027-01-01,11:11,SA @ WSH,Alex Sarr,player_rebounds,6.5,7,7,0.5538,,
+2027-01-01,14:02,SA @ WSH,Alex Sarr,player_points,13.5,12,11,0.4873,100.0,-125.0
+2027-01-01,14:02,SA @ WSH,Alex Sarr,player_rebounds,6.5,11,10,0.5457,-141.0,110.0
 2027-01-01,02:11,SA @ WSH,Alex Sarr,player_rebounds,7.5,5,4,0.4531,,
-2027-01-01,11:11,SA @ WSH,Alex Sarr,player_threes,1.5,9,8,0.4545,,
-2027-01-01,11:11,SA @ WSH,Bilal Coulibaly,player_assists,1.5,7,5,0.406,,
-2027-01-01,11:11,SA @ WSH,Bilal Coulibaly,player_points,7.5,24,17,0.5039,,
-2027-01-01,11:11,SA @ WSH,Bilal Coulibaly,player_rebounds,3.5,24,17,0.5356,,
-2027-01-01,11:11,SA @ WSH,Bilal Coulibaly,player_threes,0.5,17,12,0.6289,,
-2027-01-01,11:11,SA @ WSH,Bub Carrington,player_assists,2.5,10,6,0.4538,,
+2027-01-01,14:02,SA @ WSH,Alex Sarr,player_threes,1.5,11,10,0.4653,-116.0,-111.0
+2027-01-01,14:02,SA @ WSH,Bilal Coulibaly,player_assists,1.5,5,3,0.3969,140.0,-182.0
+2027-01-01,14:02,SA @ WSH,Bilal Coulibaly,player_points,7.5,23,17,0.5172,,
+2027-01-01,14:02,SA @ WSH,Bilal Coulibaly,player_rebounds,3.5,24,17,0.5222,-120.0,-105.0
+2027-01-01,14:02,SA @ WSH,Bilal Coulibaly,player_threes,0.5,17,12,0.6284,-200.0,155.0
+2027-01-01,14:02,SA @ WSH,Bub Carrington,player_assists,2.5,10,6,0.4548,,
 2027-01-01,02:11,SA @ WSH,Bub Carrington,player_points,5.5,5,4,0.5433,,
-2027-01-01,11:11,SA @ WSH,Bub Carrington,player_points,6.5,8,5,0.4719,,
-2027-01-01,11:11,SA @ WSH,Bub Carrington,player_rebounds,2.5,8,4,0.4476,,
-2027-01-01,11:11,SA @ WSH,Bub Carrington,player_threes,1.5,9,5,0.4183,,
-2027-01-01,11:11,SA @ WSH,Carter Bryant,player_assists,1.5,7,5,0.4848,,
+2027-01-01,14:02,SA @ WSH,Bub Carrington,player_points,6.5,10,6,0.4726,,
+2027-01-01,14:02,SA @ WSH,Bub Carrington,player_rebounds,2.5,10,6,0.4605,,
+2027-01-01,14:02,SA @ WSH,Bub Carrington,player_threes,1.5,13,9,0.4236,,
+2027-01-01,14:02,SA @ WSH,Carter Bryant,player_assists,1.5,5,3,0.5952,-172.0,135.0
 2027-01-01,11:11,SA @ WSH,Carter Bryant,player_points,7.5,7,5,0.511,,
+2027-01-01,14:02,SA @ WSH,Carter Bryant,player_points,9.5,23,17,0.4882,100.0,
 2027-01-01,11:11,SA @ WSH,Carter Bryant,player_rebounds,4.5,7,5,0.4774,,
-2027-01-01,11:11,SA @ WSH,Carter Bryant,player_threes,1.5,7,5,0.4684,,
+2027-01-01,14:02,SA @ WSH,Carter Bryant,player_rebounds,5.5,22,16,0.4493,,
+2027-01-01,14:02,SA @ WSH,Carter Bryant,player_threes,1.5,27,20,0.5715,-132.0,102.0
 2027-01-01,11:11,SA @ WSH,Devin Vassell,player_assists,2.5,26,17,0.5333,,
+2027-01-01,14:02,SA @ WSH,Devin Vassell,player_assists,3.5,24,17,0.4342,115.0,-147.0
 2027-01-01,11:11,SA @ WSH,Devin Vassell,player_points,11.5,26,19,0.492,,
-2027-01-01,11:11,SA @ WSH,Devin Vassell,player_rebounds,3.5,24,17,0.5636,,
-2027-01-01,11:11,SA @ WSH,Devin Vassell,player_threes,1.5,25,18,0.5761,,
+2027-01-01,14:02,SA @ WSH,Devin Vassell,player_points,13.5,24,18,0.4892,100.0,-125.0
+2027-01-01,14:02,SA @ WSH,Devin Vassell,player_rebounds,3.5,26,17,0.5587,-156.0,122.0
+2027-01-01,14:02,SA @ WSH,Devin Vassell,player_threes,1.5,22,17,0.5921,-161.0,125.0
 2027-01-01,11:11,SA @ WSH,Dylan Harper,player_assists,5.5,17,13,0.5571,,
+2027-01-01,14:02,SA @ WSH,Dylan Harper,player_assists,7.5,16,11,0.4444,,
 2027-01-01,11:11,SA @ WSH,Dylan Harper,player_points,19.5,24,18,0.4812,,
+2027-01-01,14:02,SA @ WSH,Dylan Harper,player_points,21.5,23,17,0.4914,,
 2027-01-01,11:11,SA @ WSH,Dylan Harper,player_rebounds,4.5,16,12,0.5653,,
-2027-01-01,08:11,SA @ WSH,Dylan Harper,player_rebounds,5.5,15,10,0.4282,,
-2027-01-01,11:11,SA @ WSH,Dylan Harper,player_threes,1.5,27,20,0.413,,
+2027-01-01,14:02,SA @ WSH,Dylan Harper,player_rebounds,5.5,32,23,0.4441,115.0,-147.0
+2027-01-01,14:02,SA @ WSH,Dylan Harper,player_threes,1.5,31,23,0.442,110.0,-141.0
 2027-01-01,11:11,SA @ WSH,Julian Champagnie,player_assists,1.5,7,5,0.5568,,
 2027-01-01,08:11,SA @ WSH,Julian Champagnie,player_points,9.5,21,17,0.5248,,
 2027-01-01,11:11,SA @ WSH,Julian Champagnie,player_points,10.5,25,17,0.4927,,
@@ -279,21 +304,26 @@ jour,heure,match,joueur,stat,ligne,n_sites,n_avis,p_plus,bet365_plus,bet365_moin
 2027-01-01,11:11,SA @ WSH,Stephon Castle,player_points,18.5,28,20,0.4952,,
 2027-01-01,11:11,SA @ WSH,Stephon Castle,player_rebounds,4.5,30,21,0.5649,,
 2027-01-01,11:11,SA @ WSH,Stephon Castle,player_threes,1.5,25,18,0.5828,,
-2027-01-01,11:11,SA @ WSH,Trae Young,player_assists,7.5,26,19,0.5178,,
-2027-01-01,11:11,SA @ WSH,Trae Young,player_points,18.5,22,16,0.4821,,
-2027-01-01,11:11,SA @ WSH,Trae Young,player_rebounds,2.5,26,18,0.5141,,
-2027-01-01,08:11,SA @ WSH,Trae Young,player_threes,1.5,16,11,0.613,,
+2027-01-01,14:02,SA @ WSH,Tobias Harris,player_assists,2.5,7,4,0.4903,-111.0,-116.0
+2027-01-01,14:02,SA @ WSH,Tobias Harris,player_points,11.5,26,19,0.5105,,
+2027-01-01,14:02,SA @ WSH,Tobias Harris,player_rebounds,6.5,23,16,0.4643,102.0,-132.0
+2027-01-01,14:02,SA @ WSH,Tobias Harris,player_threes,1.5,24,17,0.3598,125.0,-161.0
+2027-01-01,14:02,SA @ WSH,Trae Young,player_assists,7.5,31,23,0.5182,-125.0,100.0
+2027-01-01,14:02,SA @ WSH,Trae Young,player_points,18.5,18,14,0.4835,-111.0,-116.0
+2027-01-01,14:02,SA @ WSH,Trae Young,player_rebounds,2.5,28,20,0.5222,-125.0,100.0
+2027-01-01,14:02,SA @ WSH,Trae Young,player_threes,1.5,17,14,0.614,-250.0,
 2027-01-01,11:11,SA @ WSH,Trae Young,player_threes,2.5,17,12,0.395,,
-2027-01-01,11:11,SA @ WSH,Tre Johnson,player_assists,1.5,7,5,0.4569,,
-2027-01-01,11:11,SA @ WSH,Tre Johnson,player_points,11.5,30,21,0.4895,,
-2027-01-01,11:11,SA @ WSH,Tre Johnson,player_rebounds,2.5,26,17,0.4591,,
-2027-01-01,11:11,SA @ WSH,Tre Johnson,player_threes,1.5,19,13,0.5634,,
-2027-01-01,11:11,SA @ WSH,Victor Wembanyama,player_assists,2.5,28,19,0.5011,,
+2027-01-01,14:02,SA @ WSH,Tre Johnson,player_assists,1.5,6,4,0.4441,115.0,-147.0
+2027-01-01,14:02,SA @ WSH,Tre Johnson,player_points,11.5,32,23,0.4861,-105.0,-120.0
+2027-01-01,14:02,SA @ WSH,Tre Johnson,player_rebounds,2.5,20,13,0.4616,-135.0,105.0
+2027-01-01,14:02,SA @ WSH,Tre Johnson,player_threes,1.5,26,18,0.5612,-182.0,140.0
+2027-01-01,14:02,SA @ WSH,Victor Wembanyama,player_assists,2.5,27,19,0.5795,-161.0,125.0
 2027-01-01,11:11,SA @ WSH,Victor Wembanyama,player_points,29.5,30,21,0.4901,,
-2027-01-01,11:11,SA @ WSH,Victor Wembanyama,player_rebounds,11.5,28,20,0.5303,,
-2027-01-01,11:11,SA @ WSH,Victor Wembanyama,player_threes,1.5,27,19,0.5653,,
-2027-01-01,11:11,SA @ WSH,Will Riley,player_assists,1.5,6,4,0.4455,,
+2027-01-01,14:02,SA @ WSH,Victor Wembanyama,player_points,30.5,20,14,0.4879,,
+2027-01-01,14:02,SA @ WSH,Victor Wembanyama,player_rebounds,11.5,34,25,0.5216,-105.0,-120.0
+2027-01-01,14:02,SA @ WSH,Victor Wembanyama,player_threes,1.5,29,22,0.5842,-152.0,120.0
+2027-01-01,14:02,SA @ WSH,Will Riley,player_assists,1.5,7,5,0.4291,120.0,-152.0
 2027-01-01,08:11,SA @ WSH,Will Riley,player_points,9.5,16,12,0.5182,,
-2027-01-01,11:11,SA @ WSH,Will Riley,player_points,10.5,17,12,0.4745,,
-2027-01-01,11:11,SA @ WSH,Will Riley,player_rebounds,2.5,22,15,0.5524,,
-2027-01-01,11:11,SA @ WSH,Will Riley,player_threes,1.5,25,18,0.3509,,
+2027-01-01,14:02,SA @ WSH,Will Riley,player_points,10.5,19,13,0.4731,100.0,-125.0
+2027-01-01,14:02,SA @ WSH,Will Riley,player_rebounds,2.5,21,14,0.5419,-147.0,115.0
+2027-01-01,14:02,SA @ WSH,Will Riley,player_threes,1.5,27,20,0.3551,155.0,-200.0
