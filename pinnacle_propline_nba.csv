@@ -571,3 +571,6 @@ jour,heure,match,joueur,stat,ligne,plus,moins
 2027-01-01,18:42,76ers @ Bucks,Tyrese Maxey,player_points,23.5,1.935,1.813
 2027-01-01,18:42,76ers @ Bucks,Jaylen Brown,player_threes,1.5,2.02,1.741
 2027-01-01,18:42,76ers @ Bucks,Brayden Burries,player_points,17.5,1.87,1.87
+2027-01-01,18:48,Magic @ Pistons,Kevin Huerter,player_points,8.5,1.746,2.01
+2027-01-01,18:48,Magic @ Pistons,Isaiah Joe,player_points,15.5,2.0,1.758
+2027-01-01,18:48,Clippers @ Raptors,Brook Lopez,player_threes,1.5,2.14,1.658
