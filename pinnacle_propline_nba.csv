@@ -307,3 +307,8 @@ jour,heure,match,joueur,stat,ligne,plus,moins
 2027-01-01,14:00,Magic @ Pistons,Wendell Carter Jr,player_rebounds,7.5,1.935,1.806
 2027-01-01,14:00,Magic @ Pistons,Nikola Vucevic,player_threes,1.5,2.54,1.478
 2027-01-01,14:00,Mavericks @ Rockets,Santi Aldama,player_rebounds,6.5,2.42,1.524
+2027-01-01,14:06,Spurs @ Wizards,Dylan Harper,player_assists,6.5,1.633,2.18
+2027-01-01,14:06,Magic @ Pistons,Anthony Black,player_assists,4.5,2.17,1.645
+2027-01-01,14:06,Magic @ Pistons,Daniss Jenkins,player_assists,4.5,1.735,2.02
+2027-01-01,14:06,Magic @ Pistons,Daniss Jenkins,player_threes,1.5,1.741,2.02
+2027-01-01,14:06,76ers @ Bucks,LeBron James,player_assists,6.5,1.971,1.775
