@@ -645,3 +645,30 @@ jour,heure,match,joueur,stat,ligne,plus,moins
 2027-01-01,19:48,Mavericks @ Rockets,Zaccharie Risacher,player_rebounds,4.5,1.87,1.87
 2027-01-01,19:48,Mavericks @ Rockets,Morez Johnson Jr,player_points,11.5,1.87,1.87
 2027-01-01,19:48,Celtics @ Jazz,Neemias Queta,player_points,12.5,1.909,1.833
+2027-01-01,19:54,76ers @ Bucks,LeBron James,player_assists,6.5,1.935,1.806
+2027-01-01,19:54,76ers @ Bucks,LeBron James,player_threes,1.5,1.763,1.99
+2027-01-01,19:54,Mavericks @ Rockets,Zaccharie Risacher,player_threes,1.5,2.03,1.735
+2027-01-01,20:01,Celtics @ Jazz,Paul George,player_points,22.5,1.952,1.794
+2027-01-01,20:01,Celtics @ Jazz,Jaren Jackson Jr,player_rebounds,4.5,2.14,1.658
+2027-01-01,20:06,Mavericks @ Rockets,Max Christie,player_points,10.5,1.98,1.775
+2027-01-01,20:06,Mavericks @ Rockets,Santi Aldama,player_points,15.5,2.21,1.621
+2027-01-01,20:06,Mavericks @ Rockets,Santi Aldama,player_rebounds,5.5,2.01,1.752
+2027-01-01,20:06,Mavericks @ Rockets,Fred VanVleet,player_threes,2.5,2.21,1.617
+2027-01-01,20:06,Mavericks @ Rockets,Max Christie,player_threes,2.5,2.29,1.578
+2027-01-01,20:06,Celtics @ Jazz,Derrick White,player_points,17.5,2.08,1.694
+2027-01-01,20:12,Mavericks @ Rockets,Max Christie,player_points,10.5,2.03,1.735
+2027-01-01,20:12,Mavericks @ Rockets,Santi Aldama,player_points,15.5,2.24,1.602
+2027-01-01,20:12,Mavericks @ Rockets,Amen Thompson,player_rebounds,6.5,1.73,2.03
+2027-01-01,20:12,Mavericks @ Rockets,Santi Aldama,player_rebounds,5.5,1.952,1.787
+2027-01-01,20:12,Mavericks @ Rockets,Santi Aldama,player_threes,1.5,1.87,1.87
+2027-01-01,20:18,Mavericks @ Rockets,Alperen Sengun,player_assists,6.5,1.893,1.847
+2027-01-01,20:18,Mavericks @ Rockets,Santi Aldama,player_points,15.5,2.37,1.546
+2027-01-01,20:18,Mavericks @ Rockets,Kevin Durant,player_rebounds,4.5,2.33,1.562
+2027-01-01,20:18,Mavericks @ Rockets,Santi Aldama,player_threes,1.5,1.893,1.847
+2027-01-01,20:18,Mavericks @ Rockets,Kevin Durant,player_assists,3.5,1.909,1.833
+2027-01-01,20:24,Mavericks @ Rockets,Santi Aldama,player_points,15.5,2.33,1.559
+2027-01-01,20:24,Mavericks @ Rockets,Santi Aldama,player_rebounds,5.5,2.0,1.752
+2027-01-01,20:36,Celtics @ Jazz,Lauri Markkanen,player_points,19.5,1.84,1.901
+2027-01-01,20:43,Celtics @ Jazz,Derrick White,player_points,17.5,2.08,1.699
+2027-01-01,20:43,Celtics @ Jazz,Keyonte George,player_points,17.5,1.654,2.15
+2027-01-01,20:48,Celtics @ Jazz,Keyonte George,player_points,17.5,1.658,2.14
