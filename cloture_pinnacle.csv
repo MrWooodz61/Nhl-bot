@@ -642,3 +642,84 @@ NFL,2026-12-31,BAL @ CIN,Chase Brown · plus de 3.5 attrapés,0.4486,ok,2027-01-
 NFL,2026-12-31,BAL @ CIN,Zay Flowers · marque un touché,,pari pas reconnu,2027-01-01T09:25-05:00
 NFL,2026-12-31,BAL @ CIN,BAL,0.1801,ok,2027-01-01T09:25-05:00
 NFL,2026-12-31,BAL @ CIN,Plus de 51.5,0.5508,ok,2027-01-01T09:25-05:00
+NBA,2027-01-01,ORL @ DET,Desmond Bane · moins de 3.5 passes,0.5957,ok,2027-01-02T09:12-05:00
+NBA,2027-01-01,ORL @ DET,Jalen Suggs · moins de 1.5 tirs de 3,0.4748,ok,2027-01-02T09:12-05:00
+NBA,2027-01-01,ORL @ DET,Paul Reed · moins de 5.5 rebonds,0.4858,ok,2027-01-02T09:12-05:00
+NBA,2027-01-01,ORL @ DET,Anthony Black · plus de 4.5 passes,0.4176,ok,2027-01-02T09:12-05:00
+NBA,2027-01-01,ORL @ DET,Anthony Black · plus de 4.5 rebonds,0.427,ok,2027-01-02T09:12-05:00
+NBA,2027-01-01,ORL @ DET,Nikola Vucevic · moins de 7.5 rebonds,0.5688,ok,2027-01-02T09:12-05:00
+NBA,2027-01-01,ORL @ DET,Daniss Jenkins · moins de 1.5 tirs de 3,0.458,ok,2027-01-02T09:12-05:00
+NBA,2027-01-01,ORL @ DET,Wendell Carter Jr. · moins de 0.5 tirs de 3,0.3769,ok,2027-01-02T09:12-05:00
+NBA,2027-01-01,ORL @ DET,Desmond Bane · moins de 3.5 tirs de 3,0.6231,ok,2027-01-02T09:12-05:00
+NBA,2027-01-01,ORL @ DET,Anthony Black · plus de 1.5 tirs de 3,0.408,ok,2027-01-02T09:12-05:00
+NBA,2027-01-01,ORL @ DET,Duncan Robinson · moins de 13.5 points,0.5372,ok,2027-01-02T09:12-05:00
+NBA,2027-01-01,ORL @ DET,Ausar Thompson · moins de 7.5 rebonds,0.5485,ok,2027-01-02T09:12-05:00
+NBA,2027-01-01,ORL @ DET,Isaiah Joe · moins de 15.5 points,0.5323,ok,2027-01-02T09:12-05:00
+NBA,2027-01-01,LAC @ TOR,Aaron Gordon · plus de 13.5 points,0.5212,ok,2027-01-02T09:12-05:00
+NBA,2027-01-01,LAC @ TOR,Keaton Wagler · plus de 1.5 tirs de 3,0.5102,ok,2027-01-02T09:12-05:00
+NBA,2027-01-01,LAC @ TOR,Brandon Ingram · plus de 3.5 passes,0.502,ok,2027-01-02T09:12-05:00
+NBA,2027-01-01,LAC @ TOR,RJ Barrett · moins de 4.5 passes,0.515,ok,2027-01-02T09:12-05:00
+NBA,2027-01-01,SA @ WSH,Alex Sarr · moins de 1.5 tirs de 3,0.5439,ok,2027-01-02T09:12-05:00
+NBA,2027-01-01,SA @ WSH,Victor Wembanyama · plus de 11.5 rebonds,0.573,ok,2027-01-02T09:12-05:00
+NBA,2027-01-01,SA @ WSH,Tre Johnson · moins de 1.5 tirs de 3,0.4176,ok,2027-01-02T09:12-05:00
+NBA,2027-01-01,SA @ WSH,Will Riley · moins de 2.5 rebonds,,joueur absent chez Pinnacle,2027-01-02T09:12-05:00
+NBA,2027-01-01,SA @ WSH,Tobias Harris · moins de 1.5 tirs de 3,,joueur absent chez Pinnacle,2027-01-02T09:12-05:00
+NBA,2027-01-01,SA @ WSH,Tre Johnson · moins de 2.5 rebonds,,joueur absent chez Pinnacle,2027-01-02T09:12-05:00
+NBA,2027-01-01,SA @ WSH,Alex Sarr · plus de 1.5 passes,,joueur absent chez Pinnacle,2027-01-02T09:12-05:00
+NBA,2027-01-01,SA @ WSH,Dylan Harper · plus de 6.5 passes,0.5937,ok,2027-01-02T09:12-05:00
+NBA,2027-01-01,SA @ WSH,Trae Young · moins de 18.5 points,0.5399,ok,2027-01-02T09:12-05:00
+NBA,2027-01-01,SA @ WSH,Carter Bryant · plus de 9.5 points,0.492,ok,2027-01-02T09:12-05:00
+NBA,2027-01-01,BOS @ UTAH,Derrick White · moins de 17.5 points,0.5191,ok,2027-01-02T09:12-05:00
+NBA,2027-01-01,BOS @ UTAH,Keyonte George · plus de 17.5 points,0.5531,ok,2027-01-02T09:12-05:00
+NBA,2027-01-01,BOS @ UTAH,Svi Mykhailiuk · moins de 2.5 rebonds,,joueur absent chez Pinnacle,2027-01-02T09:12-05:00
+NBA,2027-01-01,BOS @ UTAH,Payton Pritchard · moins de 5.5 passes,0.5343,ok,2027-01-02T09:12-05:00
+NBA,2027-01-01,BOS @ UTAH,Keyonte George · plus de 7.5 passes,,Pinnacle n'avait plus cette ligne,2027-01-02T09:12-05:00
+NBA,2027-01-01,BOS @ UTAH,Paul George · moins de 4.5 passes,0.5302,ok,2027-01-02T09:12-05:00
+NBA,2027-01-01,BOS @ UTAH,Neemias Queta · plus de 8.5 rebonds,0.555,ok,2027-01-02T09:12-05:00
+NBA,2027-01-01,BOS @ UTAH,Paul George · moins de 5.5 rebonds,0.507,ok,2027-01-02T09:12-05:00
+NBA,2027-01-01,BOS @ UTAH,Brice Sensabaugh · moins de 2.5 passes,,joueur absent chez Pinnacle,2027-01-02T09:12-05:00
+NBA,2027-01-01,BOS @ UTAH,Payton Pritchard · moins de 3.5 tirs de 3,,Pinnacle n'avait plus cette ligne,2027-01-02T09:12-05:00
+NBA,2027-01-01,BOS @ UTAH,Lauri Markkanen · moins de 6.5 rebonds,0.4898,ok,2027-01-02T09:12-05:00
+NBA,2027-01-01,BOS @ UTAH,Cam Thomas · moins de 1.5 tirs de 3,,joueur absent chez Pinnacle,2027-01-02T09:12-05:00
+NBA,2027-01-01,BOS @ UTAH,Sam Hauser · moins de 3.5 rebonds,,joueur absent chez Pinnacle,2027-01-02T09:12-05:00
+NBA,2027-01-01,BOS @ UTAH,Lauri Markkanen · moins de 1.5 passes,0.4628,ok,2027-01-02T09:12-05:00
+NBA,2027-01-01,BOS @ UTAH,Jaren Jackson Jr. · moins de 12.5 points,0.5399,ok,2027-01-02T09:12-05:00
+NBA,2027-01-01,DAL @ HOU,Zaccharie Risacher · moins de 13.5 points,,Pinnacle n'avait plus cette ligne,2027-01-02T09:12-05:00
+NBA,2027-01-01,DAL @ HOU,Fred VanVleet · moins de 2.5 tirs de 3,0.5775,ok,2027-01-02T09:12-05:00
+NBA,2027-01-01,DAL @ HOU,Santi Aldama · moins de 2.5 passes,,joueur absent chez Pinnacle,2027-01-02T09:12-05:00
+NBA,2027-01-01,DAL @ HOU,Amen Thompson · plus de 0.5 tirs de 3,0.3622,ok,2027-01-02T09:12-05:00
+NBA,2027-01-01,DAL @ HOU,Naji Marshall · moins de 3.5 rebonds,,joueur absent chez Pinnacle,2027-01-02T09:12-05:00
+NBA,2027-01-01,DAL @ HOU,Zaccharie Risacher · moins de 1.5 tirs de 3,0.5391,ok,2027-01-02T09:12-05:00
+NBA,2027-01-01,DAL @ HOU,Max Christie · moins de 1.5 passes,,joueur absent chez Pinnacle,2027-01-02T09:12-05:00
+NBA,2027-01-01,DAL @ HOU,Kevin Durant · moins de 1.5 tirs de 3,0.494,ok,2027-01-02T09:12-05:00
+NBA,2027-01-01,DAL @ HOU,Naji Marshall · plus de 1.5 tirs de 3,0.4095,ok,2027-01-02T09:12-05:00
+NBA,2027-01-01,DAL @ HOU,Naji Marshall · moins de 4.5 passes,0.6334,ok,2027-01-02T09:12-05:00
+NBA,2027-01-01,DAL @ HOU,Santi Aldama · moins de 6.5 rebonds,,Pinnacle n'avait plus cette ligne,2027-01-02T09:12-05:00
+NBA,2027-01-01,DAL @ HOU,Zaccharie Risacher · moins de 4.5 rebonds,0.5,ok,2027-01-02T09:12-05:00
+NBA,2027-01-01,DAL @ HOU,Fred VanVleet · moins de 2.5 rebonds,,joueur absent chez Pinnacle,2027-01-02T09:12-05:00
+NBA,2027-01-01,DAL @ HOU,Tari Eason · plus de 9.5 points,,Pinnacle n'avait plus cette ligne,2027-01-02T09:12-05:00
+NBA,2027-01-01,DAL @ HOU,Jabari Smith Jr. · moins de 1.5 tirs de 3,0.4137,ok,2027-01-02T09:12-05:00
+NBA,2027-01-01,DAL @ HOU,Alperen Sengun · moins de 0.5 tirs de 3,0.506,ok,2027-01-02T09:12-05:00
+NBA,2027-01-01,DAL @ HOU,Tari Eason · moins de 5.5 rebonds,0.5752,ok,2027-01-02T09:12-05:00
+NBA,2027-01-01,PHI @ MIL,Tyrese Maxey · moins de 2.5 tirs de 3,0.5391,ok,2027-01-02T09:12-05:00
+NBA,2027-01-01,PHI @ MIL,Jaylen Brown · moins de 5.5 rebonds,0.498,ok,2027-01-02T09:12-05:00
+NBA,2027-01-01,PHI @ MIL,LeBron James · moins de 6.5 passes,0.5171,ok,2027-01-02T09:12-05:00
+NBA,2027-01-01,PHI @ MIL,Brayden Burries · moins de 3.5 passes,0.3882,ok,2027-01-02T09:12-05:00
+NBA,2027-01-01,PHI @ MIL,Tyler Herro · moins de 2.5 tirs de 3,0.4542,ok,2027-01-02T09:12-05:00
+NBA,2027-01-01,PHI @ MIL,Anfernee Simons · moins de 2.5 tirs de 3,,joueur absent chez Pinnacle,2027-01-02T09:12-05:00
+NBA,2027-01-01,PHI @ MIL,Joel Embiid · plus de 3.5 passes,0.5212,ok,2027-01-02T09:12-05:00
+NBA,2027-01-01,PHI @ MIL,Nate Ament · plus de 1.5 tirs de 3,,joueur absent chez Pinnacle,2027-01-02T09:12-05:00
+NBA,2027-01-01,PHI @ MIL,Kel'el Ware · moins de 16.5 points,0.5302,ok,2027-01-02T09:12-05:00
+NBA,2027-01-01,PHI @ MIL,Ousmane Dieng · moins de 0.5 tirs de 3,,joueur absent chez Pinnacle,2027-01-02T09:12-05:00
+NBA,2027-01-01,PHI @ MIL,VJ Edgecombe · moins de 1.5 tirs de 3,,joueur absent chez Pinnacle,2027-01-02T09:12-05:00
+LNH,2027-01-01,BOS @ CHI,Tyler Bertuzzi plus de 0.5,0.5335,ok,2027-01-02T09:12-05:00
+LNH,2027-01-01,BOS @ CHI,David Pastrnak plus de 0.5 passes,0.5609,ok,2027-01-02T09:12-05:00
+LNH,2027-01-01,BOS @ CHI,JJ Peterka plus de 0.5 passes,0.3607,ok,2027-01-02T09:12-05:00
+LNH,2027-01-01,BOS @ CHI,Tyler Bertuzzi plus de 1.5,0.5799,ok,2027-01-02T09:12-05:00
+LNH,2027-01-01,BOS @ CHI,Morgan Geekie plus de 0.5 passes,0.3979,ok,2027-01-02T09:12-05:00
+LNH,2027-01-01,BOS @ CHI,Anton Frondell plus de 0.5,0.4568,ok,2027-01-02T09:12-05:00
+LNH,2027-01-01,FLA @ NSH,Matthew Tkachuk plus de 0.5 passes,0.5235,ok,2027-01-02T09:12-05:00
+LNH,2027-01-01,PHI @ SJS,Tyler Toffoli plus de 0.5,0.4078,ok,2027-01-02T09:12-05:00
+LNH,2027-01-01,MIN @ PIT,Kris Letang plus de 1.5,,joueur absent chez Pinnacle,2027-01-02T09:12-05:00
+LNH,2027-01-01,NJD @ ANA,Moins de 6.5,0.5271,ok,2027-01-02T09:12-05:00
+LNH,2027-01-01,NJD @ ANA,Mikael Granlund plus de 0.5 passes,0.4257,ok,2027-01-02T09:12-05:00
